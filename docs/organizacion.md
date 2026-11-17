@@ -1,6 +1,6 @@
 # Organigrama
 
-Estado: **en revisión** (2026-11-17). Qué agentes se construyen, con qué herramientas y cuándo trabajan
+Estado: **aprobado** (2026-11-17, decisiones 8, 9 y 15). Qué agentes se construyen, con qué herramientas y cuándo trabajan
 es de la fase operativa y técnica; aquí solo se fija qué puestos hay, qué deciden y de qué tipo es cada uno.
 
 ## Departamentos, puestos y funciones

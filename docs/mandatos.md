@@ -1,6 +1,6 @@
-# Mandatos (propuesta)
+# Mandatos
 
-Estado: **propuesta** (2026-11-17). Un mandato por puesto: es el contrato del empleado, lo que le hace
+Estado: **aprobados** (2026-11-17, decisión 16). Un mandato por puesto: es el contrato del empleado, lo que le hace
 ser él y no otro. Cuando exista `hq`, cada uno pasa a `roles/<puesto>/mandato.md`.
 
 ## Común a todos

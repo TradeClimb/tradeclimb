@@ -1,7 +1,7 @@
 # 2026-11-17 · Refundación: definir la empresa
 
 **Asistentes:** CEO, Oficina del CEO (Claude).
-**Decisiones:** 1 a 15 del [registro](../decisiones.md).
+**Decisiones:** 1 a 16 del [registro](../decisiones.md).
 
 ## Temas
 
@@ -20,7 +20,7 @@
   - CRO, CFO, Investigador (I+D) y CTO.
 
   El CRO y el CFO tienen veto, con un catálogo de límites en cuatro niveles: operación, día, cuenta y
-  cartera. Mandatos propuestos en `mandatos.md`.
+  cartera. Mandatos aprobados en `mandatos.md`.
 - **Skills y agentes.** Todo puesto tiene su skill. El CRO, el CFO y el Investigador tendrán además un agente.
 - **HQ.** Memoria común en un repo `hq` dentro de una organización de GitHub, con carpetas comunes,
   de conocimiento, exclusivas por rol y una restringida para psicología, más una matriz de acceso.
