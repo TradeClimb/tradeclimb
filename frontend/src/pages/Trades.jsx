@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Panel, Status, Empty, Segmented, Dot } from "../components/ui.jsx";
+import { PageHead, Section, Status, Empty, Segmented, Swatch, Live } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
 import { put, errorText } from "../api/client.js";
 import { ACCOUNT_COLORS, dayKey, dayLabel, duration, money, shortAcct, timeLabel, tone } from "../lib/format.js";
@@ -12,8 +12,8 @@ function EditCell({ trade, field, type = "text", width = 110, placeholder, onSav
   const [v, setV] = useState(trade[field] ?? "");
   return (
     <input
-      className="input num"
-      style={{ width, minHeight: 30 }}
+      className="input"
+      style={{ width, minHeight: 32 }}
       type={type}
       step={type === "number" ? "0.25" : undefined}
       min={type === "number" ? "0" : undefined}
@@ -61,27 +61,28 @@ export default function Trades() {
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-bold tracking-tight">Trades</h1>
-          <p className="mt-1 text-[13px] text-muted">Se sincronizan desde Tradovate. Aquí añades el stop inicial y el setup.</p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["all", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />
-          <Segmented label="Periodo" value={period} onChange={setPeriod} options={[["all", "Todo"], ["30", "30 días"], ["7", "7 días"], ["today", "Hoy"]]} />
-        </div>
-      </header>
-      <p role="status" aria-live="polite" className="min-h-[1em] text-xs text-muted">{msg}</p>
+      <PageHead title="Trades">
+        Llegan solos desde Tradovate. Lo único que pones tú es el stop inicial, para medir en R, y el setup.
+      </PageHead>
 
       <Status error={error} loading={loading && !data}>
-        <Panel title="Registro" note={`${rows.length} trades`}>
+        <Section
+          title={`${rows.length} trades`}
+          hint={<Live text={msg} fallback="Los cambios se guardan al salir del campo." />}
+          aside={
+            <div className="flex flex-wrap gap-3">
+              <Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["all", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />
+              <Segmented label="Periodo" value={period} onChange={setPeriod} options={[["all", "Todo"], ["30", "30 días"], ["7", "7 días"], ["today", "Hoy"]]} />
+            </div>
+          }
+        >
           {rows.length ? (
-            <div className="-mx-4 overflow-x-auto px-4">
-              <table className="text-[13px]">
+            <div className="overflow-x-auto">
+              <table className="text-[14px]">
                 <thead>
                   <tr>
                     {["Día", "Hora", "Cuenta", "Contrato", "Lado"].map((h) => <th key={h} className="th">{h}</th>)}
-                    {["Qty", "Entrada", "Salida", "Duración", "Neto", "Stop (pts)", "R"].map((h) => <th key={h} className="th text-right">{h}</th>)}
+                    {["Qty", "Entrada", "Salida", "Duración", "Neto", "Stop (pts)", "R"].map((h) => <th key={h} className="th r">{h}</th>)}
                     <th className="th">Setup</th>
                   </tr>
                 </thead>
@@ -90,22 +91,22 @@ export default function Trades() {
                     const pv = PV[root(t.symbol)];
                     return (
                       <tr key={t._id}>
-                        <td className="td num">{dayLabel(dayKey(t.entryAt))}</td>
-                        <td className="td num">{timeLabel(t.entryAt)}</td>
-                        <td className="td"><span className="inline-flex items-center gap-1.5"><Dot color={ACCOUNT_COLORS[ids.indexOf(String(t.account)) % 5]} />{shortAcct(numberOf[String(t.account)])}</span></td>
+                        <td className="td">{dayLabel(dayKey(t.entryAt))}</td>
+                        <td className="td">{timeLabel(t.entryAt)}</td>
+                        <td className="td"><span className="inline-flex items-center gap-1.5"><Swatch color={ACCOUNT_COLORS[ids.indexOf(String(t.account)) % 5]} />{shortAcct(numberOf[String(t.account)])}</span></td>
                         <td className="td">{t.symbol}</td>
                         <td className="td">{t.direction === "short" ? "Corto" : "Largo"}</td>
-                        <td className="td num text-right">{t.qty}</td>
-                        <td className="td num text-right">{t.entryPrice?.toFixed(2)}</td>
-                        <td className="td num text-right">{t.exitPrice?.toFixed(2)}</td>
-                        <td className="td num text-right">{duration(t.durationSec)}</td>
-                        <td className={`td num text-right ${tone(t.netPnl)}`} title={`Bruto ${money(t.grossPnl)} · comisión ${money(-t.commission)}`}>{money(t.netPnl)}</td>
+                        <td className="td r">{t.qty}</td>
+                        <td className="td r">{t.entryPrice?.toFixed(2)}</td>
+                        <td className="td r">{t.exitPrice?.toFixed(2)}</td>
+                        <td className="td r">{duration(t.durationSec)}</td>
+                        <td className={`td r ${tone(t.netPnl)}`} title={`Bruto ${money(t.grossPnl)} · comisión ${money(-t.commission)}`}>{money(t.netPnl)}</td>
                         <td className="td text-right">
                           <EditCell trade={t} field="initialStopPts" type="number" width={80} placeholder="Stop"
                             toPayload={(v) => { const n = parseFloat(v); return { initialStopPts: n > 0 ? n : null, riskAmount: n > 0 && pv ? n * t.qty * pv : null }; }}
                             onSaved={saved} onError={failed} />
                         </td>
-                        <td className={`td num text-right ${t.rMultiple == null ? "text-muted" : tone(t.rMultiple)}`}>
+                        <td className={`td r ${t.rMultiple == null ? "text-muted" : tone(t.rMultiple)}`}>
                           {t.rMultiple == null ? "—" : `${t.rMultiple > 0 ? "+" : t.rMultiple < 0 ? "−" : ""}${Math.abs(t.rMultiple).toFixed(2)}R`}
                         </td>
                         <td className="td"><EditCell trade={t} field="setup" placeholder="Setup" onSaved={saved} onError={failed} /></td>
@@ -118,7 +119,7 @@ export default function Trades() {
           ) : (
             <Empty>Sin trades en este filtro.</Empty>
           )}
-        </Panel>
+        </Section>
       </Status>
     </>
   );

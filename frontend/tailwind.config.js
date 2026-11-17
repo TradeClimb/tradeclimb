@@ -4,27 +4,20 @@ export default {
   // Sin preflight: el reset global romperia la app anfitriona (Investments-Manager).
   // La base minima vive en styles/theme.css, colgada de .tc-root.
   corePlugins: { preflight: false },
+  // Tonos que se eligen en tiempo de ejecucion (text-${tone}).
+  safelist: ["text-pos", "text-neg", "text-warn"],
   theme: {
     extend: {
       colors: {
-        bg: "var(--bg)",
-        surface: "var(--surface)",
-        "surface-2": "var(--surface-2)",
-        line: "var(--line)",
-        fg: "var(--fg)",
-        muted: "var(--muted)",
-        accent: "var(--accent)",
-        "accent-ink": "var(--accent-ink)",
-        pos: "var(--pos)",
-        neg: "var(--neg)",
-        warn: "var(--warn)",
-        "pos-bg": "var(--pos-bg)",
-        "neg-bg": "var(--neg-bg)",
-        "warn-bg": "var(--warn-bg)",
+        bg: "var(--bg)", surface: "var(--surface)", "surface-2": "var(--surface-2)",
+        line: "var(--line)", "line-strong": "var(--line-strong)",
+        fg: "var(--fg)", muted: "var(--muted)", faint: "var(--faint)",
+        gold: "var(--gold)", futures: "var(--futures)",
+        pos: "var(--pos)", neg: "var(--neg)", warn: "var(--warn)",
       },
       fontFamily: {
-        sans: ["Instrument Sans", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "Consolas", "monospace"],
+        sans: ["IBM Plex Sans", "system-ui", "sans-serif"],
+        brand: ["Montserrat", "IBM Plex Sans", "sans-serif"],
       },
     },
   },

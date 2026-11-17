@@ -1,13 +1,28 @@
 /** Piezas pequenas reutilizadas por todas las pantallas. */
 
-export function Panel({ title, note, actions, children, className = "" }) {
+export function PageHead({ title, children, aside }) {
   return (
-    <section className={`card flex min-w-0 flex-col gap-3 p-4 ${className}`}>
-      {(title || note || actions) && (
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          {title && <h2 className="text-[15px] font-semibold">{title}</h2>}
-          {note && <span className="text-xs text-muted">{note}</span>}
-          {actions}
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex max-w-[640px] flex-col gap-2">
+        <h1>{title}</h1>
+        {children && <p className="text-[14px] text-muted">{children}</p>}
+      </div>
+      {aside}
+    </header>
+  );
+}
+
+/** Seccion separada por espacio y una linea fina (no una caja). */
+export function Section({ title, hint, aside, children, className = "" }) {
+  return (
+    <section className={`section ${className}`}>
+      {(title || hint || aside) && (
+        <div className="section-head">
+          <div className="flex flex-col gap-1">
+            {title && <h2>{title}</h2>}
+            {hint && <span className="hint">{hint}</span>}
+          </div>
+          {aside}
         </div>
       )}
       {children}
@@ -15,59 +30,43 @@ export function Panel({ title, note, actions, children, className = "" }) {
   );
 }
 
-export function Kpi({ label, value, detail, toneClass = "" }) {
+/** Cifra con su etiqueta debajo. `big` para la cifra principal de una pantalla. */
+export function Figure({ label, value, note, toneClass = "", big = false }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 bg-surface px-4 py-3.5">
-      <span className="label">{label}</span>
-      <span className={`num whitespace-nowrap text-[21px] font-semibold ${toneClass}`}>{value}</span>
-      {detail && <span className="text-xs text-muted">{detail}</span>}
-    </div>
-  );
-}
-
-export function KpiGrid({ children }) {
-  return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-px overflow-hidden rounded-[10px] border border-line bg-line">
-      {children}
-    </div>
-  );
-}
-
-export function Meter({ value, color = "var(--pos)", label, height = 8 }) {
-  const w = Math.round(Math.max(0, Math.min(1, value || 0)) * 100);
-  return (
-    <div className="overflow-hidden rounded bg-surface-2" style={{ height }} role="img" aria-label={label}>
-      <i className="block h-full rounded" style={{ width: `${w}%`, background: color }} />
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className={`${big ? "text-[40px] leading-none" : "text-[22px] leading-tight"} font-semibold ${toneClass}`}>{value}</span>
+      <span className="text-[13px] text-muted">{label}</span>
+      {note && <span className="text-[12px] text-faint">{note}</span>}
     </div>
   );
 }
 
 export function Empty({ children }) {
-  return <div className="py-6 text-center text-[13px] text-muted">{children}</div>;
+  return <p className="py-6 text-[14px] text-muted">{children}</p>;
 }
 
 export function Status({ error, loading, children }) {
-  if (error) return <div role="status" className="rounded-lg bg-neg-bg px-3 py-2.5 text-[13px] text-neg">No se pudo cargar: {error}</div>;
-  if (loading) return <div role="status" className="py-6 text-center text-[13px] text-muted">Cargando…</div>;
+  if (error) return <p role="status" className="rounded-md bg-[var(--neg-soft)] px-4 py-3 text-[14px] text-neg">No se pudo cargar: {error}</p>;
+  if (loading) return <p role="status" className="py-10 text-[14px] text-muted">Cargando…</p>;
   return children;
 }
 
-export function Dot({ color }) {
-  return <span className="inline-block h-2.5 w-2.5 flex-none rounded-full" style={{ background: color }} aria-hidden="true" />;
+export function Swatch({ color }) {
+  return <span className="inline-block h-2 w-2 flex-none rounded-full" style={{ background: color }} aria-hidden="true" />;
 }
 
 /** Selector segmentado accesible (aria-pressed). */
 export function Segmented({ label, options, value, onChange }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-0.5 rounded-lg border border-line bg-surface-2 p-0.5">
+    <div role="group" aria-label={label} className="inline-flex flex-wrap gap-1">
       {options.map(([v, l]) => (
         <button
           key={v}
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`min-h-[30px] rounded-md border-0 px-2.5 text-[13px] ${
-            value === v ? "bg-surface font-semibold text-fg shadow-sm" : "bg-transparent text-muted"
+          className={`min-h-[32px] rounded-md border px-3 text-[13px] ${
+            value === v ? "border-gold bg-[var(--gold-soft)] font-medium text-fg" : "border-line-strong bg-transparent text-muted hover:text-fg"
           }`}
         >
           {l}
@@ -75,4 +74,9 @@ export function Segmented({ label, options, value, onChange }) {
       ))}
     </div>
   );
+}
+
+/** Mensaje de estado anunciado a lectores de pantalla. */
+export function Live({ text, fallback = "" }) {
+  return <span role="status" aria-live="polite" className="text-[13px] text-muted">{text || fallback}</span>;
 }

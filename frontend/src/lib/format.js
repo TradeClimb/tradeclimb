@@ -41,4 +41,4 @@ export function duration(sec) {
 /** LFE02599636700001 -> "…001" */
 export const shortAcct = (n) => (n ? `…${String(n).slice(-3)}` : "—");
 
-export const ACCOUNT_COLORS = ["var(--a1)", "var(--a2)", "var(--a3)", "var(--a4)", "var(--a5)"];
+export const ACCOUNT_COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];

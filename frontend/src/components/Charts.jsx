@@ -3,13 +3,13 @@ import {
 } from "recharts";
 import { dayLabel, money, money0, shortAcct } from "../lib/format.js";
 
-const axis = { stroke: "var(--muted)", fontSize: 11, tickLine: false, axisLine: false };
-const grid = <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />;
+const axis = { stroke: "var(--faint)", fontSize: 12, tickLine: false, axisLine: false, fontFamily: "IBM Plex Sans" };
+const grid = <CartesianGrid stroke="var(--line)" vertical={false} />;
 
 function TipBox({ active, payload, label, render }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="num whitespace-pre-line rounded-md bg-fg px-2.5 py-1.5 text-xs text-bg shadow">{render(payload, label)}</div>
+    <div className="whitespace-pre-line rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] text-fg">{render(payload, label)}</div>
   );
 }
 
@@ -23,15 +23,14 @@ export function EquityChart({ trades, accounts, colors }) {
     cum[k] = (cum[k] || 0) + (t.netPnl || 0);
     rows.push({ i: i + 1, ...Object.fromEntries(accounts.map((a) => [a, cum[a] ?? 0])), t });
   });
-  const ends = accounts.map((a) => `${a.label || a}`);
   return (
-    <div role="img" aria-label={`Curva de P&L acumulado. ${ends.length} cuentas. El detalle está en Trades.`} className="h-60">
+    <div role="img" aria-label={`Curva de P&L acumulado de ${accounts.length} cuentas. El detalle está en Trades.`} className="h-64">
       <ResponsiveContainer>
         <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
           {grid}
           <XAxis dataKey="i" {...axis} />
           <YAxis {...axis} tickFormatter={money0} width={64} />
-          <ReferenceLine y={0} stroke="var(--line)" strokeWidth={1.5} />
+          <ReferenceLine y={0} stroke="var(--line-strong)" />
           <Tooltip
             content={
               <TipBox
@@ -65,10 +64,10 @@ export function DailyChart({ rows, accounts, colors, names, dll }) {
           {grid}
           <XAxis dataKey="day" tickFormatter={dayLabel} {...axis} />
           <YAxis {...axis} tickFormatter={money0} width={64} />
-          <ReferenceLine y={0} stroke="var(--line)" strokeWidth={1.5} />
+          <ReferenceLine y={0} stroke="var(--line-strong)" />
           {dll && <ReferenceLine y={-dll} stroke="var(--neg)" strokeDasharray="6 4" strokeWidth={1.5} />}
           <Tooltip
-            cursor={{ fill: "var(--surface-2)" }}
+            cursor={{ fill: "var(--surface)" }}
             content={<TipBox render={(p, d) => [dayLabel(d), ...p.filter((x) => x.value != null).map((x) => `${names[x.dataKey]} ${money(x.value)}`)].join("\n")} />}
           />
           {accounts.map((a, k) => (
@@ -90,9 +89,9 @@ export function HourChart({ rows }) {
           {grid}
           <XAxis dataKey="label" {...axis} />
           <YAxis {...axis} tickFormatter={money0} width={64} />
-          <ReferenceLine y={0} stroke="var(--line)" strokeWidth={1.5} />
+          <ReferenceLine y={0} stroke="var(--line-strong)" />
           <Tooltip
-            cursor={{ fill: "var(--surface-2)" }}
+            cursor={{ fill: "var(--surface)" }}
             content={<TipBox render={(p) => { const r = p[0].payload; return `${r.label}\n${r.trades} trades · ${Math.round((r.wins / r.trades) * 100)}% ganadores\n${money(r.pnl)}`; }} />}
           />
           <Bar dataKey="pnl" radius={2} maxBarSize={56} isAnimationActive={false}>

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Panel, Status, Empty } from "../components/ui.jsx";
+import { PageHead, Section, Status, Empty, Live } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
 import { post, del, errorText } from "../api/client.js";
 import { dayLabel, dayKey, money } from "../lib/format.js";
 
 const PHASES = [["phase_1", "Fase 1 (evaluación)"], ["phase_2", "Fase 2"], ["funded", "Fondeada"], ["standalone", "Sin fases"]];
-const STATUS = { active: ["Activa", "pill-ok"], passed: ["Pasada", "pill-ok"], burned: ["Quemada", "pill-dead"], closed: ["Cerrada", "pill-muted"] };
+const STATUS = { active: ["Activa", "tag-ok"], passed: ["Pasada", "tag-ok"], burned: ["Quemada", "tag-dead"], closed: ["Cerrada", "tag-quiet"] };
 const RULE_LABELS = {
   max_drawdown: "DD máximo ($)", dd_type: "Tipo de DD", floor_lock: "Suelo bloqueado en ($ saldo)", profit_target: "Objetivo ($)",
   consistency: "Consistencia (fracción)", daily_loss_limit: "DLL ($)", min_winning_days: "Días ganadores mínimos",
@@ -15,9 +15,7 @@ const RULE_LABELS = {
 };
 const DD_TYPES = [["trailing_eod", "Trailing a cierre"], ["trailing_intraday", "Trailing intradía"], ["static", "Estático"]];
 
-function Msg({ text }) {
-  return <span role="status" aria-live="polite" className="text-xs text-muted">{text}</span>;
-}
+const Msg = ({ text }) => <Live text={text} />;
 
 export default function Accounts() {
   const { data, error, loading, reload } = useApi(["/prop-firms", "/accounts", "/rules"]);
@@ -76,30 +74,27 @@ export default function Accounts() {
 
   return (
     <>
-      <header>
-        <h1 className="text-[26px] font-bold tracking-tight">Cuentas</h1>
-        <p className="mt-1 text-[13px] text-muted">Firmas, cuentas y las reglas con las que se calcula su estado.</p>
-      </header>
+      <PageHead title="Cuentas">Firmas, cuentas y las reglas con las que se calcula el suelo, el DLL y la cima de cada una.</PageHead>
 
       <Status error={error} loading={loading && !data}>
-        <Panel title="Cuentas" note={<Msg text={msg.acc} />}>
+        <Section title="Cuentas" hint={<Msg text={msg.acc} />}>
           {accounts.length ? (
-            <div className="-mx-4 overflow-x-auto px-4">
-              <table className="text-[13px]">
-                <thead><tr>{["Cuenta", "Firma", "Plan", "Fase", "Estado", "Desde"].map((h) => <th key={h} className="th">{h}</th>)}<th className="th text-right">Saldo</th><th className="th"><span className="sr-only">Acciones</span></th></tr></thead>
+            <div className="overflow-x-auto">
+              <table className="text-[14px]">
+                <thead><tr>{["Cuenta", "Firma", "Plan", "Fase", "Estado", "Desde"].map((h) => <th key={h} className="th">{h}</th>)}<th className="th r">Saldo</th><th className="th"><span className="sr-only">Acciones</span></th></tr></thead>
                 <tbody>
                   {accounts.map((a) => (
                     <tr key={a._id}>
-                      <td className="td num">{a.externalAccountNumber}</td>
+                      <td className="td">{a.externalAccountNumber}</td>
                       <td className="td">{a.group?.propFirm?.name || "—"}</td>
                       <td className="td">{a.group?.label}</td>
                       <td className="td">{PHASES.find(([p]) => p === a.phase)?.[1] || a.phase}</td>
-                      <td className="td"><span className={`pill ${STATUS[a.status]?.[1]}`}>{STATUS[a.status]?.[0]}</span></td>
-                      <td className="td num">{dayLabel(dayKey(a.createdAt))}</td>
-                      <td className="td num text-right">{money(a.state.balance, false)}</td>
+                      <td className="td"><span className={`tag ${STATUS[a.status]?.[1]}`}>{STATUS[a.status]?.[0]}</span></td>
+                      <td className="td">{dayLabel(dayKey(a.createdAt))}</td>
+                      <td className="td r">{money(a.state.balance, false)}</td>
                       <td className="td">
                         {a.status === "active" && (
-                          <button type="button" className={`btn-ghost ${armed === a._id ? "btn-danger" : ""}`} onClick={() => burn(a)}>
+                          <button type="button" className={`btn-quiet`} onClick={() => burn(a)}>
                             {armed === a._id ? "¿Seguro?" : "Marcar quemada"}
                           </button>
                         )}
@@ -110,10 +105,10 @@ export default function Accounts() {
               </table>
             </div>
           ) : <Empty>Sin cuentas.</Empty>}
-        </Panel>
+        </Section>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-3">
-          <Panel title="Añadir cuentas">
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+          <Section title="Añadir cuentas">
             <form onSubmit={addGroup} className="grid grid-cols-2 gap-3" noValidate>
               <div className="field"><label htmlFor="ag-firm">Firma</label>
                 <select id="ag-firm" className="input" value={grp.propFirm} onChange={(e) => setGrp({ ...grp, propFirm: e.target.value })}>
@@ -122,31 +117,31 @@ export default function Accounts() {
               <div className="field"><label htmlFor="ag-label">Plan</label><input id="ag-label" className="input" placeholder="Flex 25K…" value={grp.label} onChange={(e) => setGrp({ ...grp, label: e.target.value })} /></div>
               <div className="field"><label htmlFor="ag-phase">Fase</label>
                 <select id="ag-phase" className="input" value={grp.phase} onChange={(e) => setGrp({ ...grp, phase: e.target.value })}>{PHASES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
-              <div className="field"><label htmlFor="ag-bal">Saldo inicial ($)</label><input id="ag-bal" className="input num" type="number" min="0" value={grp.initialBalance} onChange={(e) => setGrp({ ...grp, initialBalance: e.target.value })} /></div>
+              <div className="field"><label htmlFor="ag-bal">Saldo inicial ($)</label><input id="ag-bal" className="input" type="number" min="0" value={grp.initialBalance} onChange={(e) => setGrp({ ...grp, initialBalance: e.target.value })} /></div>
               <div className="field col-span-2"><label htmlFor="ag-numbers">Números de cuenta (uno por compra, separados por comas)</label>
-                <input id="ag-numbers" className="input num" spellCheck={false} autoComplete="off" placeholder="LFE02599636700004…" value={grp.numbers} onChange={(e) => setGrp({ ...grp, numbers: e.target.value })} /></div>
+                <input id="ag-numbers" className="input" spellCheck={false} autoComplete="off" placeholder="LFE02599636700004…" value={grp.numbers} onChange={(e) => setGrp({ ...grp, numbers: e.target.value })} /></div>
               <div className="col-span-2 flex flex-wrap items-center gap-3"><button className="btn" type="submit">Añadir</button><Msg text={msg.grp} /></div>
             </form>
-          </Panel>
+          </Section>
 
-          <Panel title="Firmas">
+          <Section title="Firmas">
             <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
-              {firms.map((f) => <li key={f._id} className="flex justify-between"><span>{f.name}</span><span className="num text-muted">{money(f.commissionPerContract, false)} por contrato</span></li>)}
+              {firms.map((f) => <li key={f._id} className="flex justify-between"><span>{f.name}</span><span className="text-muted">{money(f.commissionPerContract, false)} por contrato</span></li>)}
             </ul>
             <form onSubmit={addFirm} className="grid grid-cols-2 gap-3" noValidate>
               <div className="field"><label htmlFor="pf-name">Nombre</label><input id="pf-name" className="input" value={firm.name} onChange={(e) => setFirm({ ...firm, name: e.target.value })} /></div>
-              <div className="field"><label htmlFor="pf-fee">Comisión por contrato ($)</label><input id="pf-fee" className="input num" type="number" min="0" step="0.01" value={firm.commissionPerContract} onChange={(e) => setFirm({ ...firm, commissionPerContract: e.target.value })} /></div>
+              <div className="field"><label htmlFor="pf-fee">Comisión por contrato ($)</label><input id="pf-fee" className="input" type="number" min="0" step="0.01" value={firm.commissionPerContract} onChange={(e) => setFirm({ ...firm, commissionPerContract: e.target.value })} /></div>
               <div className="col-span-2 flex flex-wrap items-center gap-3"><button className="btn" type="submit">Crear firma</button><Msg text={msg.firm} /></div>
             </form>
-          </Panel>
+          </Section>
         </div>
 
-        <Panel title="Reglas por firma" note="Se aplican a todas las cuentas de la firma">
+        <Section title="Reglas por firma" hint="Se aplican a todas las cuentas de la firma">
           {firms.map((f) => {
             const rs = rules.filter((r) => r.scope === "prop_firm" && String(r.propFirm) === String(f._id));
             return (
               <div key={f._id} className="flex flex-col gap-1 border-t border-line py-2 first:border-t-0">
-                <strong className="text-[13px]">{f.name}</strong>
+                <strong className="text-[14px]">{f.name}</strong>
                 {rs.length ? (
                   <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6 gap-y-1 p-0 text-[13px]">
                     {rs.map((r) => <li key={r._id} className="flex justify-between gap-2"><span className="text-muted">{RULE_LABELS[r.ruleType] || r.label}</span><span className="num">{r.textValue ? DD_TYPES.find(([v]) => v === r.textValue)?.[1] || r.textValue : r.value}</span></li>)}
@@ -168,11 +163,11 @@ export default function Accounts() {
               <div className="field"><label htmlFor="ru-text">Valor</label>
                 <select id="ru-text" className="input" value={rule.textValue} onChange={(e) => setRule({ ...rule, textValue: e.target.value })}>{DD_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
             ) : (
-              <div className="field"><label htmlFor="ru-value">Valor</label><input id="ru-value" className="input num" type="number" step="any" value={rule.value} onChange={(e) => setRule({ ...rule, value: e.target.value })} /></div>
+              <div className="field"><label htmlFor="ru-value">Valor</label><input id="ru-value" className="input" type="number" step="any" value={rule.value} onChange={(e) => setRule({ ...rule, value: e.target.value })} /></div>
             )}
             <div className="flex flex-wrap items-end gap-3"><button className="btn" type="submit">Guardar regla</button><Msg text={msg.rule} /></div>
           </form>
-        </Panel>
+        </Section>
       </Status>
     </>
   );
