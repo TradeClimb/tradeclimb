@@ -18,7 +18,7 @@ Línea dura para todos: **ninguno pone órdenes, mueve dinero ni introduce crede
 ```
 Javier · CEO y trader (decide y ejecuta)
 │
-├── Dirección ..................... tradeclimb-ceo        asesor   prioridades, plan de resurrección, decisiones
+├── Dirección ..................... tradeclimb-ceo        asesor   prioridades, planes, decisiones
 │
 ├── Mesa
 │   ├── Estrategia ................ tradeclimb-strategy   asesor   setups, edge, validación
@@ -27,27 +27,16 @@ Javier · CEO y trader (decide y ejecuta)
 │   └── Psicología ................ elite-performance-psychologist  asesor   protocolo antes y después de la sesión
 │
 ├── Back-office
-│   ├── Operaciones ............... NUEVO                 agente   sincroniza, apunta, archiva
-│   ├── Finanzas .................. tradeclimb-finance    asesor   tope de 350 €, EV por evaluación, reparto de payouts
+│   ├── Operaciones ............... NUEVO                 agente   registros, archivo, conciliación
+│   ├── Finanzas .................. tradeclimb-finance    asesor   caja, presupuesto, EV por evaluación
 │   └── Fiscal .................... tradeclimb-fiscal     asesor   dormido hasta que haya ingresos
 │
 └── Tecnología .................... tradeclimb-cto        asesor   la app, integraciones
 ```
 
-## Agentes que hacen falta ahora
-
-Con una sola mesa viva y caja 0, solo dos trabajos se repiten a diario:
-
-| Agente | Cuándo | Qué hace | Qué necesita de ti |
-|---|---|---|---|
-| **Operaciones** | Al cerrar la sesión | Lee la tabla de trades de Tradovate y la importa en la app. Apunta cuotas y payouts a partir de capturas. Archiva los justificantes en Drive. Comprueba que la app cuadra con la plataforma | Tener iniciada la sesión de Tradovate en el navegador integrado (caduca cada día) |
-| **Parte del día** | Antes de abrir | Para cada cuenta: cuánto puedes perder hoy, distancia al suelo y al objetivo, y en qué fase del plan estás | Nada |
-
-El resto se queda como asesores hasta que haya trabajo recurrente que justifique un agente. Por ejemplo,
-Finanzas pasará a agente cuando haya payouts y cierre mensual que preparar.
+Qué agentes se crean, cuándo trabajan y con qué herramientas se decide en la fase operativa y técnica.
 
 ## Pendiente de decidir
 
-- Dónde viven los agentes: subagentes de Claude Code en el repositorio, tareas programadas, o ambos
-  (la tarea programada lanza al agente).
+- Si el organigrama es correcto: roles que sobran, que faltan o que van en otro sitio.
 - Actualizar el contexto de las skills `tradeclimb-*`: siguen describiendo los CFDs como negocio principal.
