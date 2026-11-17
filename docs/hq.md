@@ -81,24 +81,93 @@ GitHub encaja con esto sin herramientas extra:
   asigna a Riesgo.
 - **Historial = memoria.** Cada versión de cada plan y cada política queda guardada con su fecha y su motivo.
 
+## Oficina del CEO: la sesión principal
+
+La Oficina del CEO **no es un agente aparte**: es la sesión principal de Claude con la que trabaja el CEO.
+- Orquesta: llama a cada empleado (subagente) cuando hace falta.
+- Recoge las posiciones a ciegas.
+- Redacta actas y decisiones.
+- Mantiene `estado.md`.
+
+Es el único rol que lo lee todo, igual que el CEO. Su límite: no opina en nombre de otro rol. Si hace falta
+la opinión de Riesgo, se le pregunta a Riesgo.
+
+*A explorar:* qué costaría que los agentes fueran **proactivos**, es decir, que se lanzaran solos por
+calendario o por eventos en vez de esperar a que se les llame. De momento son reactivos.
+
+## Carpetas y acceso
+
+Tres tipos de carpeta:
+
+| Tipo | Quién lee | Quién escribe | Para qué |
+|---|---|---|---|
+| **Común** (`comun/`) | Todos, al empezar si su mandato lo pide | El dueño de cada documento | Lo que alinea: constitución, estado, decisiones, políticas, hojas de ruta, resultados |
+| **Conocimiento** (`conocimiento/`) | Todos, **solo cuando lo necesitan** | El rol dueño de cada tema | Base global de consulta: playbook, firmas, mercado, formación |
+| **Exclusiva** (`roles/<rol>/`) | Solo ese rol, la Oficina y el CEO | Solo ese rol | Su mandato, su cuaderno, sus borradores y sus posiciones a ciegas |
+
+Más una carpeta **restringida**, `privado/psicologia/`. La leen solo Rendimiento del trader, la Oficina y el CEO.
+
+**Publicar.** Un rol trabaja en su carpeta exclusiva. Cuando un informe está terminado, lo publica en
+`comun/informes/<rol>/` y desde ahí lo pueden leer los demás. Las posiciones a ciegas no se publican: las
+recoge la Oficina cuando todos han entregado.
+
+### Matriz de acceso (propuesta)
+
+Lectura. Escribir, cada uno en su carpeta exclusiva. Los datos de la app son de solo lectura, salvo para
+Operaciones.
+
+| Rol | Común | Conocimiento | Psicología | Relato del trader (diario, notas y emoción de cada trade) | Datos de la app |
+|---|---|---|---|---|---|
+| Oficina del CEO | Sí | Sí | Sí | Sí | Todo |
+| Estrategia | Sí | Sí | No | Solo notas de setup | Trades |
+| Rendimiento del trader | Sí | Sí | **Sí** | Sí | Trades, sesiones |
+| **Riesgo** | Sí | Sí | **No** | **No** | Cuentas, reglas, trades (sin notas) |
+| Firmas | Sí | Sí | No | No | Firmas, planes, reglas |
+| Análisis | Sí | Sí | No | Sí: proceso frente a resultado | Trades, sesiones |
+| Operaciones | Sí | Sí | No | No | **Escribe** trades y movimientos |
+| Finanzas | Sí | Sí | No | No | Movimientos, cuentas |
+| Fiscal | Sí | Sí | No | No | Movimientos |
+| Desarrollo | Sí | Sí | No | No | Esquema; sin datos personales |
+| Innovación | Sí | Sí | No | No | Ninguno |
+
+Cómo se hace cumplir (permisos de cada agente) es de la fase técnica. La matriz dice qué debe cumplirse.
+
 ## Estructura del repo `hq`
 
 ```
 hq/
-├── README.md               constitución
-├── estado.md               estado actual (índice para los agentes)
-├── empresa/                definición, organigrama, políticas (límites, vetos)
-├── decisiones/             AAAA-MM-DD-asunto.md (inmutables)
-├── reuniones/              AAAA-MM-DD-tipo.md
-├── informes/<rol>/         AAAA-MM-DD-informe.md
-├── hojas-de-ruta/          empresa.md, fondeo.md, …
-├── resultados/             cierres mensuales y trimestrales
-├── conocimiento/           playbook, firmas/<firma>.md, psicologia/, formacion/
-├── roles/<rol>/            mandato.md, cuaderno.md
-└── .claude/                agents/ y skills/ (cómo se construyen: fase técnica)
+├── comun/
+│   ├── README.md           constitución
+│   ├── estado.md           estado actual (una página)
+│   ├── empresa/            definición, organigrama, políticas (límites, vetos)
+│   ├── decisiones/         AAAA-MM-DD-asunto.md (inmutables)
+│   ├── reuniones/          actas
+│   ├── hojas-de-ruta/
+│   ├── resultados/
+│   └── informes/<rol>/     informes publicados
+├── conocimiento/           playbook, firmas/<firma>.md, mercado/, formacion/
+├── roles/<rol>/            mandato.md, cuaderno.md, borradores/, posiciones/
+├── privado/psicologia/
+└── .claude/                agents/ y skills/ (fase técnica)
 ```
 
 **Qué no va en `hq`:**
 - los datos de la app: viven en MongoDB, y los informes los citan y congelan;
 - los ficheros: viven en Drive y se enlazan por código de referencia;
 - los secretos.
+
+## A estudiar: formato para los agentes
+
+Objetivo: que cada agente lea poco y preciso, y que el CEO lea cómodo. Opciones sobre la mesa:
+
+- **Markdown esquemático, con campos al principio.** El agente lee los campos y el CEO lee el texto, en un
+  solo fichero.
+- **Duplicar en JSON para los agentes y PDF para el CEO.**
+- **Estilo comprimido** (caveman).
+
+Inclinación inicial: **una sola fuente**. Duplicar en JSON y PDF crea dos versiones que acaban
+contradiciéndose. El PDF o la página para el CEO se generan desde el Markdown cuando hagan falta.
+
+Reglas candidatas:
+- `estado.md` cabe en una página;
+- cada cuaderno se resume cada mes.

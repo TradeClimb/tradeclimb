@@ -134,7 +134,7 @@ No hay que elegir entre una cosa y otra: son piezas distintas.
 
 | Rol | Skill | Agente | Por qué |
 |---|---|---|---|
-| Oficina del CEO | `tradeclimb-ceo` | No | Necesita el contexto de la conversación |
+| Oficina del CEO | `tradeclimb-ceo` | No: es la sesión principal | Orquesta y llama a los demás; necesita el contexto de la conversación |
 | Estrategia | `tradeclimb-strategy` | No | Se trabaja contigo, en conversación |
 | Rendimiento del trader | `elite-performance-psychologist` | No | Igual |
 | **Riesgo** | `tradeclimb-risk` | **Sí** | Independencia: tiene veto y no debe leer el relato del trader |

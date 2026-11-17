@@ -1,0 +1,63 @@
+# Fase 0: refundación de TradeClimb
+
+**Qué es la fase 0:** definir la empresa antes de reabrirla. Es arquitectura, organigrama, contratación de
+empleados (agentes) y sistemas.
+
+**Qué es la fase 1:** reabrir tras el default con capital del CEO. Ahí entran el plan de negocio, los valores
+de los límites, el presupuesto y el calendario de gobierno.
+
+Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` sin empezar.
+
+## Empresa
+
+- [x] Identidad: marca de persona física, en default desde junio de 2026, en resurrección (`empresa.md`)
+- [x] Divisiones por origen del capital, con su estado (`empresa.md`)
+- [x] Investing fuera de la empresa
+- [x] Qué cubre cada sistema: app, Investments-Manager, Manager.io, Notion, Drive (`empresa.md`)
+- [ ] Tesorería: qué cuentas son de TradeClimb (Revolut, Wise, Imagin, Santander)
+- [ ] Contabilidad: migrar desde Manager.io o integrarlo; qué hacer con el histórico y con lo que falta
+  por registrar. Consultar con Fiscal qué registros pide Hacienda
+- [ ] Marca y comunidad: aparcado, no está decidido construir una marca
+
+## Organigrama y empleados
+
+- [x] Organigrama: front, middle y back office, tecnología (`organizacion.md`)
+- [x] Vetos y tipos de límite (`organizacion.md`)
+- [x] Criterio de skill frente a agente (`organizacion.md`)
+- [~] Oficina del CEO = la sesión principal, que llama a los subagentes (`hq.md`)
+- [ ] **Mandato de cada rol**: misión, qué optimiza, qué lee, qué escribe, qué veta, a quién informa,
+  qué no hace nunca. Es el contrato de cada empleado
+- [ ] Skills nuevas: Firmas, Operaciones, Innovación. Sacar Firmas de `tradeclimb-risk`
+- [ ] Actualizar las skills `tradeclimb-*`: siguen con los CFDs como negocio principal y no conocen
+  divisiones, vetos ni HQ
+- [ ] Explorar el coste y la viabilidad de agentes proactivos (por calendario o eventos) frente a reactivos
+
+## Memoria de la empresa (HQ)
+
+- [~] Modelo de HQ: tipos de documento, independencia, alineación, cómo se decide (`hq.md`)
+- [~] Carpetas comunes, de conocimiento, exclusivas y restringidas, con la matriz de acceso (`hq.md`)
+- [ ] Formato para los agentes: Markdown con campos, JSON y PDF, o estilo comprimido. Regla de una página
+  y resumen mensual del cuaderno
+- [ ] Organización de GitHub `tradeclimb` (la crea el CEO) y repos privados `hq` y `app`
+- [ ] Mover a `hq` los documentos de la empresa (`empresa.md`, `organizacion.md`, `hq.md`, este fichero)
+
+## Sistemas
+
+- [~] Estructura de carpetas de Google Drive (`arquitectura.md`)
+- [ ] Conectar Drive con la cuenta javier.tradeclimb, nunca la personal: Drive para escritorio o un
+  servidor MCP propio
+- [ ] Notion: migrar las sesiones de psicología a `hq/privado/psicologia/` y dejar de depender de él
+  para la empresa
+- [ ] Esquema de datos de la app: cuatro decisiones abiertas en `esquema.md` (reglas por plan, límites
+  propios, diario de sesiones, `lastSync`). Revisar con los límites de `organizacion.md`
+- [ ] MongoDB Atlas: base de datos `tradeclimb` y `MONGODB_URI` (lo pone el CEO)
+
+## Sueltos
+
+- [ ] Cuenta Tradeify 50K: ¿sigue activa o se cierra? Hoy cuenta en el margen del día
+
+## Pasa a la fase 1
+
+Plan de negocio y hoja de ruta de la reapertura · valores de los límites · presupuesto de la aportación
+(tope de 350 €) · reparto de payouts · calendario de gobierno · historias operativas y técnicas de cada
+agente.
