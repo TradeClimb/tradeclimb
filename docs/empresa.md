@@ -9,6 +9,17 @@ TradeClimb es una empresa de trading de una sola persona. *Decidido:* hoy es **s
 entidad legal; se opera como persona física. Por eso la frontera entre el dinero de la empresa y el
 personal no la marca la ley: hay que fijarla nosotros (ver Tesorería).
 
+## Situación: resurrección
+
+*Decidido:* la empresa **entró en default en junio de 2026** y el objetivo ahora es resucitarla. Hoy solo
+hay una cosa en marcha: **Fondeo, mesa Futures** (tres evaluaciones Lucid Flex 25K abiertas el
+2026-11-16, más la Tradeify 50K). Todo lo demás está en pausa.
+
+*Abierto:*
+- qué dejó el default: deuda pendiente y caja disponible;
+- con qué presupuesto se paga la resurrección;
+- qué cuenta como "resucitada".
+
 ## Divisiones
 
 *Decidido:* las divisiones se parten **por de quién es el capital**, no por instrumento. Futures y CFDs
@@ -20,7 +31,7 @@ Futures…) se conservan como nombre de la mesa.
 |---|---|---|---|---|
 | **Fondeo** | Cuota de evaluación, capital de la firma, reparto del beneficio | **Futures** (Lucid, Tradeify) · **CFDs** (The 5%ers, FTMO, Orion, Alpha…) | Futures activa · CFDs en pausa | Prop Trading, Futures |
 | **Capital externo** | Capital asignado por historial, sin evaluación (Axi Select, Darwinex Zero) | — | En pausa | Capital Externo |
-| **Capital** | Trading con dinero propio | — | Limitada por el capital disponible | Ganancias de capital propio |
+| **Capital** | Trading con dinero propio | — | En pausa | Ganancias de capital propio |
 | **Apuestas** | Apuestas deportivas | — | En pausa | Apuestas |
 | **Technology** | Herramientas internas: esta app, bots. No es un producto | — | Interna | Tecnología |
 | *Operaciones* | No es división: costes comunes (software, formación, comisiones bancarias, retribución) | — | — | Operaciones |
