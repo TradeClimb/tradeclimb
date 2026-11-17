@@ -1,7 +1,7 @@
 # 2026-11-17 · Refundación: definir la empresa
 
 **Asistentes:** CEO, Oficina del CEO (Claude).
-**Decisiones:** 1 a 14 del [registro](../decisiones.md).
+**Decisiones:** 1 a 15 del [registro](../decisiones.md).
 
 ## Temas
 
@@ -14,11 +14,14 @@
   - Investing, fuera de la empresa.
 - **Hallazgo en Manager.io.** Ya tenía la estructura: segmentos, cuentas por firma y códigos de
   referencia. Pero no tiene apuntes desde el 15 de abril de 2026.
-- **Organigrama.** Front, middle y back office, más Tecnología.
-  - Entran dos roles nuevos: Firmas e Innovación.
-  - Riesgo y Finanzas tienen veto, con un catálogo de límites en cuatro niveles: operación, día, cuenta y cartera.
-- **Skills y agentes.** Todo rol tiene su skill. Riesgo, Firmas, Operaciones, Finanzas e Innovación
-  tendrán además un agente.
+- **Organigrama.** Departamentos con un responsable; cada uno empieza con un solo empleado. Ocho puestos:
+  - Jefe de gabinete;
+  - en la Mesa: Estratega de prop firms, Estratega operativo y Psicólogo;
+  - CRO, CFO, Investigador (I+D) y CTO.
+
+  El CRO y el CFO tienen veto, con un catálogo de límites en cuatro niveles: operación, día, cuenta y
+  cartera. Mandatos propuestos en `mandatos.md`.
+- **Skills y agentes.** Todo puesto tiene su skill. El CRO, el CFO y el Investigador tendrán además un agente.
 - **HQ.** Memoria común en un repo `hq` dentro de una organización de GitHub, con carpetas comunes,
   de conocimiento, exclusivas por rol y una restringida para psicología, más una matriz de acceso.
   Google Drive para ficheros y Notion solo para lo personal.

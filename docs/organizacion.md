@@ -1,75 +1,80 @@
 # Organigrama
 
 Estado: **en revisión** (2026-11-17). Qué agentes se construyen, con qué herramientas y cuándo trabajan
-es de la fase operativa y técnica; aquí solo se fija qué roles hay, qué deciden y de qué tipo es cada uno.
+es de la fase operativa y técnica; aquí solo se fija qué puestos hay, qué deciden y de qué tipo es cada uno.
 
-## Organigrama
+## Departamentos, puestos y funciones
 
-Las divisiones aparecen como **mesas**: todas las opera la misma persona y comparten las funciones de
-apoyo. El control (Riesgo, Firmas) va **fuera de la mesa**, porque quien opera no puede autorizarse a sí
-mismo a saltarse una regla.
+Hay dos niveles:
+- **Departamento:** tiene un responsable al frente.
+- **Función:** lo que se hace dentro de un departamento.
+
+Cada departamento empieza con **un solo empleado, su responsable**, que cubre todas sus funciones. Una
+función pasa a tener empleado propio solo cuando lo pide el volumen de trabajo o la independencia.
+
+Las divisiones son **mesas**: todas las opera la misma persona. El control va **fuera de la mesa**, porque
+quien opera no puede autorizarse a sí mismo a saltarse una regla.
 
 ```
 Javier · CEO
 │
-├── Oficina del CEO .............. estrategia, prioridades, decisiones, conflictos entre funciones
+├── OFICINA DEL CEO · Jefe de gabinete (la sesión principal)
+│     estrategia de empresa, prioridades, decisiones, alineación
 │
-├── FRONT OFFICE · Mesas (Javier como trader)
-│   ├── Fondeo · Futures ......... activa
-│   ├── Fondeo · CFDs ............ en pausa
-│   ├── Capital externo .......... en pausa
-│   ├── Capital .................. en pausa
-│   ├── Apuestas ................. en pausa
-│   ├── Estrategia ............... setups, edge, investigación de mercado
-│   └── Rendimiento del trader ... psicología: antes, durante y después de la sesión
+├── MESA · Head trader: Javier
+│   ├── Mesas: Fondeo·Futures (activa) · Fondeo·CFDs · Capital externo · Capital · Apuestas (en pausa)
+│   ├── Estratega de prop firms ... qué firmas y productos, rotación de cuentas, cuándo comprar, payouts
+│   ├── Estratega operativo ....... limpieza de la ejecución, puntos técnicos a mejorar
+│   └── Psicólogo ................. rendimiento del trader, tilt, protocolos
 │
-├── MIDDLE OFFICE · Control (independiente de las mesas)
-│   ├── Riesgo ................... límites, sizing, exposición · VETO sobre la mesa
-│   ├── Firmas ................... selección de prop firms y productos, reglas al día, contraparte
-│   └── Análisis ................. KPIs, proceso frente a resultado
+├── CONTROL · CRO · VETO sobre la mesa
+│     funciones: riesgo y límites · análisis de rendimiento (proceso frente a resultado)
 │
-├── BACK OFFICE
-│   ├── Operaciones .............. registros, archivo, conciliación con las plataformas
-│   ├── Finanzas y tesorería ..... caja, presupuesto, EV por evaluación · VETO sobre el gasto
-│   └── Fiscal ................... dormido hasta que haya ingresos
+├── FINANZAS Y OPERACIONES · CFO · VETO sobre el gasto
+│     funciones: tesorería y presupuesto · operaciones (registros, archivo, conciliación) · fiscal (sin activar)
 │
-└── TECNOLOGÍA
-    ├── Desarrollo ............... la app, integraciones, bots propios
-    └── Innovación ............... sondea el mercado: bots, automatización e IA aplicable a cada departamento
+├── I+D · Investigador
+│     funciones: nuevas estrategias · nuevas formas de gestionar el riesgo · optimizar las que ya hay
+│
+└── TECNOLOGÍA · CTO
+      funciones: desarrollo (la app, integraciones, bots) · innovación (herramientas, automatización, IA para cada departamento)
 ```
 
-**Fuera por ahora:** Marca y comunidad (redes, contenido, track record público). Interesa, pero no está
-decidido construir una marca.
+**Plantilla inicial: ocho puestos.** Jefe de gabinete, Estratega de prop firms, Estratega operativo,
+Psicólogo, CRO, CFO, Investigador y CTO.
 
-### Qué hace cada rol nuevo
+**Fuera por ahora:**
+- **Fiscal:** sin puesto. La función queda en el CFO y se activa con el primer ingreso.
+- **Marca y comunidad:** interesa, pero no está decidido construir una marca.
 
-- **Firmas.** Antes lo repartían Riesgo (contraparte) y Finanzas (valor esperado). Es la única función
-  que decide **con quién** se trabaja:
-  - qué firmas y productos están aprobados;
-  - qué reglas tiene cada uno y si han cambiado;
-  - qué firma es fiable;
-  - qué cupones hay.
+### Cómo se reparten la estrategia y la investigación
 
-  Riesgo fija los límites a partir de esas reglas, y Finanzas decide si hay dinero.
-- **Innovación.** No construye nada. Vigila qué existe (bots, herramientas, usos de IA) y propone casos
-  concretos para cada departamento, con su coste. Si un caso se aprueba, pasa a Desarrollo.
-  - Es compatible con Technology en pausa, porque solo cuesta tiempo.
+- **El Investigador (I+D) investiga.** Busca y valida estrategias y formas de gestionar el riesgo, nuevas o
+  mejoras de las actuales. Lo que valida, lo propone.
+  - Una estrategia validada pasa al playbook de la mesa.
+  - Un método de riesgo validado pasa al CRO, que decide si lo convierte en política.
+- **El Estratega operativo ejecuta mejor lo que ya hay.** No inventa setups: limpia cómo se operan los del
+  playbook. Trabaja con los diagnósticos del CRO.
+- **El Estratega de prop firms gestiona la cartera de cuentas.** Decide con qué firmas y productos, cuándo
+  rotar y cuándo pedir el payout. Propone las firmas; el CRO puede vetarlas por riesgo y el CFO, por gasto.
+- **El Psicólogo cubre lo emocional; el Estratega operativo, lo técnico.** Si una entrada mala viene
+  del tilt, es del Psicólogo. Si viene de una mala colocación del stop, es del Estratega operativo.
 
 ## Vetos
 
-Un veto es un **no que obliga**. Solo lo tienen dos funciones de control:
+Un veto es un **no que obliga**. Solo lo tienen dos puestos:
 
-| | Riesgo | Finanzas |
+| | CRO | CFO |
 |---|---|---|
-| **Veta** | Abrir una operación fuera de los límites; seguir operando una cuenta que ha tocado su límite del día; operar una firma o producto que Firmas no ha aprobado | Cualquier gasto sin caja o fuera de presupuesto: evaluaciones, resets, activaciones, suscripciones |
+| **Veta** | Abrir una operación fuera de los límites; seguir operando una cuenta que ha tocado su límite del día; operar una firma o producto que no esté aprobado | Cualquier gasto sin caja o fuera de presupuesto: evaluaciones, resets, activaciones, suscripciones |
 | **No puede** | Obligar a operar, poner o cerrar órdenes, mover dinero | Obligar a gastar, mover dinero |
 
 ### Qué límites
 
 Los límites van en cuatro niveles. En cada uno conviven dos capas:
 
-- **la regla de la firma**: externa, la mantiene Firmas, y saltársela cuesta la cuenta;
-- **el límite propio**: lo fija Riesgo y lo aprueba el CEO.
+- **la regla de la firma**: externa, la tiene al día el Estratega de prop firms, y saltársela cuesta la cuenta;
+- **el límite propio**: lo fija el CRO y lo aprueba el CEO.
 
 **El propio nunca puede ser más flojo que el de la firma.** Aquí solo se fija qué tipos de límite hay;
 los valores son del plan de negocio.
@@ -87,9 +92,9 @@ los valores son del plan de negocio.
 | **Cuenta** | Distancia mínima al suelo | Drawdown máximo | Con menos colchón se reduce el tamaño o se para |
 | **Cartera** (todas las cuentas) | Pérdida máxima del día sumando todas | — | Sí: la misma entrada copiada en tres cuentas es una sola decisión con el triple de riesgo |
 | | Cuentas activas a la vez | — | Sí |
-| | Firmas y productos permitidos | — | Los que haya aprobado Firmas |
+| | Firmas y productos permitidos | — | Los aprobados (propone el Estratega de prop firms; el CRO puede vetar) |
 
-Finanzas tiene su propia lista, sobre el gasto:
+El CFO tiene su propia lista, sobre el gasto:
 - tope de aportación del CEO;
 - coste máximo por evaluación;
 - evaluaciones en paralelo;
@@ -108,12 +113,12 @@ Finanzas tiene su propia lista, sobre el gasto:
 3. **Cada veto se apoya en algo que no depende de la fuerza de voluntad**, en este orden:
    - la regla de la propia firma (el DLL de Lucid te bloquea solo);
    - los límites de la plataforma, que configuras tú fuera de la sesión;
-   - el registro: lo que no se respeta queda anotado y lo ve Análisis.
+   - el registro: lo que no se respeta queda anotado y lo ve el CRO en su análisis.
 
    Un agente puede decir "no", pero no puede impedir físicamente un clic. Por eso un veto sin un bloqueo
    detrás es solo una opinión.
-4. **Conflictos entre funciones** (Riesgo dice sí y Finanzas dice no, por ejemplo): los resuelve la Oficina
-   del CEO, y la última palabra es del CEO, con la regla 2.
+4. **Conflictos entre puestos** (el CRO dice sí y el CFO dice no, por ejemplo): los resuelve el Jefe de
+   gabinete, y la última palabra es del CEO, con la regla 2.
 
 ## Skills o agentes
 
@@ -129,25 +134,22 @@ No hay que elegir entre una cosa y otra: son piezas distintas.
 - **No existe un agente "al 100%"** que esté trabajando todo el día. Un agente actúa cuando algo lo
   dispara: tú, un horario o un evento.
 
-**Criterio:** todo rol tiene su skill. Solo tiene además un agente si necesita **independencia**
-(controla al trader) o hace **trabajo recurrente** (se repite sin que nadie lo pida).
+**Criterio:** todo puesto tiene su skill. Solo tiene además un agente si necesita **independencia**
+(controla o valida sin dejarse llevar por el trader) o hace **trabajo recurrente**.
 
-| Rol | Skill | Agente | Por qué |
+| Puesto | Skill | Agente | Por qué |
 |---|---|---|---|
-| Oficina del CEO | `tradeclimb-ceo` | No: es la sesión principal | Orquesta y llama a los demás; necesita el contexto de la conversación |
-| Estrategia | `tradeclimb-strategy` | No | Se trabaja contigo, en conversación |
-| Rendimiento del trader | `elite-performance-psychologist` | No | Igual |
-| **Riesgo** | `tradeclimb-risk` | **Sí** | Independencia: tiene veto y no debe leer el relato del trader |
-| **Firmas** | nueva | **Sí** | Recurrente: comprobar reglas y cambios de cada firma |
-| Análisis | `tradeclimb-analytics` | Más adelante | Cuando haya cierres periódicos |
-| **Operaciones** | nueva | **Sí** | Recurrente: registros, archivo, conciliación |
-| **Finanzas** | `tradeclimb-finance` | **Sí** | Independencia: tiene veto sobre el gasto |
-| Fiscal | `tradeclimb-fiscal` | No | Dormido |
-| Desarrollo | `tradeclimb-cto` | No | Se trabaja contigo |
-| **Innovación** | nueva | **Sí** | Recurrente: sondear el mercado |
+| Jefe de gabinete | `tradeclimb-ceo` | No: es la sesión principal | Orquesta y llama a los demás |
+| Estratega de prop firms | nueva (sale de la parte de cartera de `tradeclimb-risk` y del EV por evaluación de `tradeclimb-finance`) | Más adelante | Será recurrente cuando haya varias firmas que vigilar |
+| Estratega operativo | nueva | No | Se trabaja contigo, en conversación |
+| Psicólogo | `elite-performance-psychologist` | No | Igual |
+| **CRO** | `tradeclimb-risk` + `tradeclimb-analytics` | **Sí** | Independencia: tiene veto y no lee el relato del trader |
+| **CFO** | `tradeclimb-finance` (+ operaciones; `tradeclimb-fiscal` sin activar) | **Sí** | Independencia (veto sobre el gasto) y trabajo recurrente (registros, conciliación) |
+| **Investigador** | `tradeclimb-strategy` | **Sí** | Independencia: valida sin el sesgo del trader |
+| CTO | `tradeclimb-cto` | No | Se trabaja contigo |
 
 ## Pendiente
 
-- Actualizar el contexto de las skills `tradeclimb-*`: siguen describiendo los CFDs como negocio principal
-  y no conocen estas divisiones ni los vetos.
-- Escribir las skills nuevas (Firmas, Operaciones, Innovación) y sacar Firmas de `tradeclimb-risk`.
+- Actualizar las skills `tradeclimb-*`. Siguen con los CFDs como negocio principal y no conocen
+  departamentos, vetos ni HQ.
+- Escribir las skills nuevas: Estratega de prop firms y Estratega operativo.

@@ -21,13 +21,13 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 
 ## Organigrama y empleados
 
-- [x] Organigrama: front, middle y back office, tecnología (`organizacion.md`)
+- [x] Organigrama: departamentos con su responsable y plantilla inicial de 8 puestos (`organizacion.md`)
 - [x] Vetos y tipos de límite (`organizacion.md`)
 - [x] Criterio de skill frente a agente (`organizacion.md`)
 - [~] Oficina del CEO = la sesión principal, que llama a los subagentes (`hq.md`)
 - [~] **Mandato de cada rol** (`mandatos.md`): misión, qué optimiza, qué lee, qué escribe, qué veta, a quién informa,
   qué no hace nunca. Es el contrato de cada empleado
-- [ ] Skills nuevas: Firmas, Operaciones, Innovación. Sacar Firmas de `tradeclimb-risk`
+- [ ] Skills nuevas: Estratega de prop firms y Estratega operativo
 - [ ] Actualizar las skills `tradeclimb-*`: siguen con los CFDs como negocio principal y no conocen
   divisiones, vetos ni HQ
 - [ ] Explorar el coste y la viabilidad de agentes proactivos (por calendario o eventos) frente a reactivos

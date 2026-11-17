@@ -21,8 +21,8 @@ agentes leen lo mismo y persiguen lo mismo, opinarán lo mismo. El diseño de ab
 | Palanca | En la práctica |
 |---|---|
 | **Contexto propio** | No ve tu conversación ni la de otros agentes. Solo lee los hechos y documentos que le tocan |
-| **Mandato propio** | Cada rol optimiza otra cosa: Riesgo, que la cuenta sobreviva; Finanzas, la caja; Estrategia, el edge. Sus conflictos son buscados |
-| **Dieta de información** | Cada rol tiene sus fuentes. Riesgo lee estados de cuenta y límites, no el relato del trader |
+| **Mandato propio** | Cada puesto optimiza otra cosa: el CRO, que la cuenta sobreviva; el CFO, la caja; el Investigador, el edge. Sus conflictos son buscados |
+| **Dieta de información** | Cada puesto tiene sus fuentes. El CRO lee estados de cuenta y límites, no el relato del trader |
 | **Memoria propia** | Cada rol tiene su cuaderno, en el que solo escribe él: qué vigila, qué le preocupa, qué hipótesis sigue |
 | **Permisos propios** | Cada rol escribe solo en su carpeta. Firma lo que produce |
 | **Opinión a ciegas** | Antes de una decisión, cada rol escribe su posición **sin ver la de los demás**. Así no se anclan entre ellos |
@@ -66,7 +66,7 @@ panel (la app), no un informe.
 | **Mandato y cuaderno** de cada rol | El contrato del empleado y su memoria de trabajo, breve | El mandato lo escribe el CEO; el cuaderno, el rol |
 
 Fuera de los informes, un rol solo produce un documento si lo que encuentra cambia algo. Por ejemplo, si
-Firmas detecta que Lucid cambió una regla, eso actualiza la ficha de la firma y quizá lleva a una decisión.
+el Estratega de prop firms detecta que Lucid cambió una regla, eso actualiza la ficha de la firma y quizá lleva a una decisión.
 Si no cambió nada, no se escribe nada.
 
 ### Informes
@@ -80,14 +80,14 @@ Lo diario (saldos, márgenes, P&L del día) es operativa: se mira en el panel y 
 
 | Informe | Cuándo | Qué contiene | Quién lo firma |
 |---|---|---|---|
-| **Cierre del mes** | Mensual | Caja y tesorería, gastos y payouts, P&L por división y firma, cuentas vivas y quemadas, uso de los límites, KPIs frente a la hoja de ruta. Una o dos páginas | Finanzas, con secciones de Análisis y Riesgo |
-| **Revisión trimestral** | Trimestral | Resultados frente a la hoja de ruta, qué división avanza o se para, revisión de las decisiones que vencen, hoja de ruta actualizada | Oficina del CEO |
-| **Memoria anual** | Anual | El año en cifras (cuenta de resultados y balance), lecciones y plan del año siguiente | Oficina del CEO y Finanzas |
-| **Datos para la renta** | Anual | Ingresos y gastos imputables, lo que pida el modelo 720/721 si aplica | Fiscal |
-| **Post-mortem** | Cuando se quema una cuenta | Qué pasó, con los trades; qué regla falló o faltó; qué cambia | Análisis, con Riesgo y Rendimiento del trader |
-| **Incidente** | Cuando se rompe un límite o se levanta un veto | Qué límite, cuánto costó, por qué, qué se hace para que no se repita | Riesgo |
-| **Due diligence de firma** | Antes de aprobar una firma o producto nuevo | Reglas, coste, valor esperado, fiabilidad de pagos, reputación | Firmas, con Finanzas |
-| **Propuesta** | Antes de gastar en algo nuevo (herramienta, bot, división) | Problema, coste, retorno, alternativas, criterio para pararlo | Quien propone: Innovación, Desarrollo… |
+| **Cierre del mes** | Mensual | Caja y tesorería, gastos y payouts, P&L por división y firma, cuentas vivas y quemadas, uso de los límites, KPIs frente a la hoja de ruta. Una o dos páginas | CFO, con secciones del CRO |
+| **Revisión trimestral** | Trimestral | Resultados frente a la hoja de ruta, qué división avanza o se para, revisión de las decisiones que vencen, hoja de ruta actualizada | Jefe de gabinete |
+| **Memoria anual** | Anual | El año en cifras (cuenta de resultados y balance), lecciones y plan del año siguiente | Jefe de gabinete y CFO |
+| **Datos para la renta** | Anual | Ingresos y gastos imputables, lo que pida el modelo 720/721 si aplica | CFO (función fiscal) |
+| **Post-mortem** | Cuando se quema una cuenta | Qué pasó, con los trades; qué regla falló o faltó; qué cambia | CRO, con el Estratega operativo y el Psicólogo |
+| **Incidente** | Cuando se rompe un límite o se levanta un veto | Qué límite, cuánto costó, por qué, qué se hace para que no se repita | CRO |
+| **Due diligence de firma** | Antes de aprobar una firma o producto nuevo | Reglas, coste, valor esperado, fiabilidad de pagos, reputación | Estratega de prop firms, con el CFO |
+| **Propuesta** | Antes de gastar en algo nuevo (herramienta, bot, división) | Problema, coste, retorno, alternativas, criterio para pararlo | Quien propone: CTO, Investigador… |
 
 Los informes van a `comun/informes/<tipo>/` con fecha en el nombre. La frecuencia exacta y quién los
 prepara se fijan con el calendario de gobierno, en la fase 1.
@@ -105,11 +105,11 @@ prepara se fijan con el calendario de gobierno, en la fase 1.
 
 GitHub encaja con esto sin herramientas extra:
 
-- **Pull request = propuesta.** Si Riesgo quiere cambiar un límite, abre un PR contra la política. La
+- **Pull request = propuesta.** Si el CRO quiere cambiar un límite, abre un PR contra la política. La
   descripción explica el porqué y los números. **Fusionarlo es la decisión del CEO**, y el historial de git es
   la auditoría.
-- **Issue = alerta o tarea entre roles.** "Firmas: Lucid ha cambiado la regla de consistencia" se
-  asigna a Riesgo.
+- **Issue = alerta o tarea entre roles.** "Estratega de prop firms: Lucid ha cambiado la regla de consistencia" se
+  asigna al CRO.
 - **Historial = memoria.** Cada versión de cada plan y cada política queda guardada con su fecha y su motivo.
 
 ## Oficina del CEO: la sesión principal
@@ -121,7 +121,7 @@ La Oficina del CEO **no es un agente aparte**: es la sesión principal de Claude
 - Mantiene el registro de decisiones y el cuaderno de sesiones.
 
 Es el único rol que lo lee todo, igual que el CEO. Su límite: no opina en nombre de otro rol. Si hace falta
-la opinión de Riesgo, se le pregunta a Riesgo.
+la opinión del CRO, se le pregunta al CRO.
 
 *A explorar:* qué costaría que los agentes fueran **proactivos**, es decir, que se lanzaran solos por
 calendario o por eventos en vez de esperar a que se les llame. De momento son reactivos.
@@ -134,9 +134,9 @@ Tres tipos de carpeta:
 |---|---|---|---|
 | **Común** (`comun/`) | Todos, al empezar si su mandato lo pide | El dueño de cada documento | Lo que alinea: constitución, registro de decisiones, cuaderno de sesiones, documentos vivos |
 | **Conocimiento** (`conocimiento/`) | Todos, **solo cuando lo necesitan** | El rol dueño de cada tema | Base global de consulta: playbook, firmas, mercado, formación |
-| **Exclusiva** (`roles/<rol>/`) | Solo ese rol, la Oficina y el CEO | Solo ese rol | Su mandato, su cuaderno, sus borradores y sus posiciones a ciegas |
+| **Exclusiva** (`roles/<puesto>/`) | Solo ese puesto, el Jefe de gabinete y el CEO | Solo ese puesto | Su mandato, su cuaderno, sus borradores y sus posiciones a ciegas |
 
-Más una carpeta **restringida**, `privado/psicologia/`. La leen solo Rendimiento del trader, la Oficina y el CEO.
+Más una carpeta **restringida**, `privado/psicologia/`. La leen solo el Psicólogo, el Jefe de gabinete y el CEO.
 
 **Publicar.** Un rol trabaja en su carpeta exclusiva. Si algo suyo cambia una política o el conocimiento
 común, lo propone (un PR) y, una vez aprobado, pasa a la carpeta común. Las posiciones a ciegas no se publican: las
@@ -147,19 +147,16 @@ recoge la Oficina cuando todos han entregado.
 Lectura. Escribir, cada uno en su carpeta exclusiva. Los datos de la app son de solo lectura, salvo para
 Operaciones.
 
-| Rol | Común | Conocimiento | Psicología | Relato del trader (diario, notas y emoción de cada trade) | Datos de la app |
+| Puesto | Común | Conocimiento | Psicología | Relato del trader (diario, notas y emoción de cada trade) | Datos de la app |
 |---|---|---|---|---|---|
-| Oficina del CEO | Sí | Sí | Sí | Sí | Todo |
-| Estrategia | Sí | Sí | No | Solo notas de setup | Trades |
-| Rendimiento del trader | Sí | Sí | **Sí** | Sí | Trades, sesiones |
-| **Riesgo** | Sí | Sí | **No** | **No** | Cuentas, reglas, trades (sin notas) |
-| Firmas | Sí | Sí | No | No | Firmas, planes, reglas |
-| Análisis | Sí | Sí | No | Sí: proceso frente a resultado | Trades, sesiones |
-| Operaciones | Sí | Sí | No | No | **Escribe** trades y movimientos |
-| Finanzas | Sí | Sí | No | No | Movimientos, cuentas |
-| Fiscal | Sí | Sí | No | No | Movimientos |
-| Desarrollo | Sí | Sí | No | No | Esquema; sin datos personales |
-| Innovación | Sí | Sí | No | No | Ninguno |
+| Jefe de gabinete | Sí | Sí | Sí | Sí | Todo |
+| Estratega de prop firms | Sí | Sí | No | No | Firmas, planes, reglas, estado de cuentas, movimientos |
+| Estratega operativo | Sí | Sí | No | Solo notas de setup | Trades |
+| Psicólogo | Sí | Sí | **Sí** | Sí | Trades, sesiones |
+| **CRO** | Sí | Sí | **No** | **No** | Cuentas, reglas, trades (sin notas) |
+| CFO | Sí | Sí | No | No | **Escribe** trades y movimientos; lee cuentas y tesorería |
+| Investigador | Sí | Sí | No | No | Trades (sin notas) |
+| CTO | Sí | Sí | No | No | Esquema; sin datos personales |
 
 Cómo se hace cumplir (permisos de cada agente) es de la fase técnica. La matriz dice qué debe cumplirse.
 
@@ -175,7 +172,7 @@ hq/
 │   ├── empresa/            definición, organigrama, políticas
 │   └── hojas-de-ruta/
 ├── conocimiento/           playbook, firmas/<firma>.md, mercado/, formacion/
-├── roles/<rol>/            mandato.md, cuaderno.md, borradores/, posiciones/
+├── roles/<puesto>/         mandato.md, cuaderno.md, borradores/, posiciones/
 ├── privado/psicologia/
 └── .claude/                agents/ y skills/ (fase técnica)
 ```
