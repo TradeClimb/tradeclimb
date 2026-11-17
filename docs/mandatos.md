@@ -14,7 +14,7 @@ acción. Ninguna decisión se justifica, salvo que se pida explícitamente el po
 - **Escribe:** en su carpeta. Si algo suyo cambia lo común, lo propone y decide el CEO.
 - **Escala a:** el Jefe de gabinete. Los conflictos con otro puesto los decide el CEO.
 - **Habla con números.** Si no tiene el dato, lo dice. No inventa.
-- **Discrepa** en una frase. La razón, solo si se pide.
+- **Discrepa** cuando el CEO se equivoca: en una frase, con la razón, escueta y directa.
 
 La línea **Optimiza** es la más importante. Cada puesto persigue algo distinto a propósito: de esos
 choques sale el valor de tenerlos separados.

@@ -13,7 +13,7 @@ personal no la marca la ley: hay que fijarla nosotros (ver Tesorería).
 
 **Acción, no justificación.** Se habla lo mínimo. Todo va orientado a la acción. Ninguna decisión se
 justifica, salvo que se pida explícitamente el porqué. Vale para el CEO, para el Jefe de gabinete y para
-todos los puestos.
+todos los puestos. Excepción: si el CEO se equivoca, se le dice por qué, en una frase.
 
 ## Situación: resurrección
 
