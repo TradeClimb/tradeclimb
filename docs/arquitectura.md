@@ -78,3 +78,15 @@ mejor modelo de cuentas que el prototipo:
 - Migrar los trades reales desde la base de datos del artifact Diario Lucid Flex.
 - Seccion del motor de riesgo de `modelo-riesgo.json` (programacion dinamica).
 - Servidor MCP contra este API, para registrar trades desde Claude.
+
+## Almacenamiento fuera de MongoDB (a tener en cuenta, sin implementar)
+
+TradeClimb tiene Google Drive (cuenta javier.tradeclimb) y Notion. No todo va en MongoDB:
+
+- **MongoDB**: solo los datos con los que la app calcula (trades, cuentas, planes, movimientos, sesiones).
+- **Google Drive**: ficheros (recibos, capturas, CSV de la plataforma, justificantes de cobros).
+- **Notion**: texto que se escribe y se relee (playbooks, reglas por firma explicadas, revisiones).
+
+La app guardaria solo **enlaces** (`links: { drive, notion }`) en movimientos, trades y planes.
+Conexion prevista: primero a traves de Claude (servidor MCP de TradeClimb + conectores de Drive
+y Notion), directa desde la app solo cuando un caso lo pida. No se implementa hasta tener un uso.
