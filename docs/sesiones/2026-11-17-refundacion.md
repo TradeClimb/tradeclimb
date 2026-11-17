@@ -1,7 +1,7 @@
 # 2026-11-17 · Refundación: definir la empresa
 
 **Asistentes:** CEO, Oficina del CEO (Claude).
-**Decisiones:** 1 a 16 del [registro](../decisiones.md).
+**Decisiones:** 1 a 17 del [registro](../decisiones.md).
 
 ## Temas
 
@@ -28,6 +28,8 @@
 - **Memoria.** Solo lo relevante: decisiones, resúmenes de sesión e informes. Los informes son
   periódicos, por evento u obligatorios, nunca diarios. Lo que alinea: constitución, registro de decisiones
   y cuaderno de sesiones. Sin papeleo de más.
+
+- **Política global.** Acción, no justificación.
 
 ## Abierto
 

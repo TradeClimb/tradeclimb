@@ -9,6 +9,12 @@ TradeClimb es una empresa de trading de una sola persona. *Decidido:* hoy es **s
 entidad legal; se opera como persona física. Por eso la frontera entre el dinero de la empresa y el
 personal no la marca la ley: hay que fijarla nosotros (ver Tesorería).
 
+## Política global
+
+**Acción, no justificación.** Se habla lo mínimo. Todo va orientado a la acción. Ninguna decisión se
+justifica, salvo que se pida explícitamente el porqué. Vale para el CEO, para el Jefe de gabinete y para
+todos los puestos.
+
 ## Situación: resurrección
 
 *Decidido:* la empresa **entró en default en junio de 2026** y el objetivo ahora es resucitarla. Hoy solo

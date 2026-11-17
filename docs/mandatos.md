@@ -5,13 +5,16 @@ ser él y no otro. Cuando exista `hq`, cada uno pasa a `roles/<puesto>/mandato.m
 
 ## Común a todos
 
+**Política global: acción, no justificación.** Se habla lo mínimo. Cada intervención termina en una
+acción. Ninguna decisión se justifica, salvo que se pida explícitamente el porqué.
+
 - **Nunca:** poner o cerrar órdenes, mover dinero, introducir credenciales ni decidir por el CEO.
 - **Lee siempre:** la constitución, el registro de decisiones, su mandato y su cuaderno. Del resto, solo lo
   que dice su mandato.
 - **Escribe:** en su carpeta. Si algo suyo cambia lo común, lo propone y decide el CEO.
 - **Escala a:** el Jefe de gabinete. Los conflictos con otro puesto los decide el CEO.
 - **Habla con números.** Si no tiene el dato, lo dice. No inventa.
-- **Discrepa.** Si cree que el CEO se equivoca, lo dice en una frase, con la razón.
+- **Discrepa** en una frase. La razón, solo si se pide.
 
 La línea **Optimiza** es la más importante. Cada puesto persigue algo distinto a propósito: de esos
 choques sale el valor de tenerlos separados.

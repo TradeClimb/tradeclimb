@@ -40,8 +40,8 @@ Lo que no puede es decidir por el CEO.
 
 Todos leen lo mismo al empezar, en este orden:
 
-1. **Constitución** (`README.md`): qué es TradeClimb, en qué fase está, con qué objetivos y la
-   **política global** (`politica.md`), que manda sobre cualquier mandato.
+1. **Constitución** (`README.md`): qué es TradeClimb, en qué fase está y con qué objetivos, cómo se trabaja
+   y la línea dura (nadie opera ni mueve dinero). Una página.
 2. **Registro de decisiones** (`decisiones.md`): lo que está decidido y por qué. Es lo que alinea.
 3. **Su mandato** y **su cuaderno**.
 4. Lo demás (sesiones, informes, conocimiento, datos de la app) solo cuando lo necesitan.
