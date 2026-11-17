@@ -163,13 +163,13 @@ export function byDayAndAccount(trades, tz = TRADING_TZ) {
   for (const t of trades) {
     const day = dayKey(t.entryAt, tz);
     const k = `${day}|${t.account}`;
-    out[k] ??= { day, account: String(t.account), pnl: 0, trades: 0, wins: 0, worst: 0, commission: 0 };
+    out[k] ??= { day, account: String(t.account), pnl: 0, trades: 0, wins: 0, worst: null, commission: 0 };
     const r = out[k];
     r.pnl += t.netPnl || 0;
     r.trades += 1;
     r.commission += t.commission || 0;
     if ((t.netPnl || 0) > 0) r.wins += 1;
-    r.worst = Math.min(r.worst, t.netPnl || 0);
+    r.worst = r.worst == null ? t.netPnl || 0 : Math.min(r.worst, t.netPnl || 0);
   }
   return Object.values(out).sort((a, b) => a.day.localeCompare(b.day));
 }

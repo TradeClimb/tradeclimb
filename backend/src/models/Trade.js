@@ -42,9 +42,7 @@ tradeSchema.index({ account: 1, entryAt: -1 });
 // netPnl y rMultiple se derivan siempre, nunca se confia en lo que llega.
 tradeSchema.pre("validate", function deriveFields(next) {
   if (this.grossPnl != null) this.netPnl = this.grossPnl - (this.commission || 0);
-  if (this.riskAmount && this.netPnl != null && this.riskAmount > 0) {
-    this.rMultiple = this.netPnl / this.riskAmount;
-  }
+  this.rMultiple = this.riskAmount > 0 && this.netPnl != null ? this.netPnl / this.riskAmount : null;
   if (this.entryAt && this.exitAt) {
     this.durationSec = Math.round((this.exitAt - this.entryAt) / 1000);
   }

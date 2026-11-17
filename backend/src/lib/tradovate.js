@@ -90,7 +90,8 @@ export function parseTradovatePaste(text, feePerContract = 0) {
     const buyAt = parseTradovateDate(buyTimeRaw);
     const sellAt = parseTradovateDate(sellTimeRaw);
 
-    if (!symbol || !qty || Number.isNaN(buyPrice) || Number.isNaN(sellPrice) || !buyAt || !sellAt) {
+    const pnlOk = pnlRaw == null || /^-?\$?\(?-?\$?[\d,]+(\.\d+)?\)?$/.test(pnlRaw);
+    if (!symbol || !qty || Number.isNaN(buyPrice) || Number.isNaN(sellPrice) || !buyAt || !sellAt || !pnlOk || cells.length > 8) {
       errors.push({ line: i + 1, text: line, reason: "No se pudo leer simbolo, contratos, precios o fechas." });
       return;
     }

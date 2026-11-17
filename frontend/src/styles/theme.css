@@ -1,0 +1,84 @@
+/*
+ * Tokens de TradeClimb. Contrato visual que se compartira con Investments-Manager.
+ * Nada aqui toca body ni html: todo cuelga de .tc-root.
+ */
+.tc-root {
+  --bg: #f2f3f6; --surface: #ffffff; --surface-2: #eaecf2; --line: #d8dbe4; --fg: #151923; --muted: #5b6274;
+  --accent: #2f5bd3; --accent-ink: #ffffff;
+  --pos: #14794a; --neg: #bf3a32; --warn: #9a6512;
+  --pos-bg: #e0f2e8; --neg-bg: #fae6e4; --warn-bg: #f8eed8;
+  --a1: #2f5bd3; --a2: #c27c0e; --a3: #8b4fc4; --a4: #0f8a8a; --a5: #c2410c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  .tc-root:not([data-theme="light"]) {
+    --bg: #10131a; --surface: #171b24; --surface-2: #1f2431; --line: #2b3141; --fg: #e6e9f0; --muted: #949bad;
+    --accent: #7398ff; --accent-ink: #0c1120;
+    --pos: #45c487; --neg: #f27065; --warn: #e2a843;
+    --pos-bg: #14301f; --neg-bg: #3a1c1b; --warn-bg: #362a13;
+    --a1: #7398ff; --a2: #e5a53c; --a3: #b78ff2; --a4: #3cc4c4; --a5: #f08a4b;
+    color-scheme: dark;
+  }
+}
+.tc-root[data-theme="dark"] {
+  --bg: #10131a; --surface: #171b24; --surface-2: #1f2431; --line: #2b3141; --fg: #e6e9f0; --muted: #949bad;
+  --accent: #7398ff; --accent-ink: #0c1120;
+  --pos: #45c487; --neg: #f27065; --warn: #e2a843;
+  --pos-bg: #14301f; --neg-bg: #3a1c1b; --warn-bg: #362a13;
+  --a1: #7398ff; --a2: #e5a53c; --a3: #b78ff2; --a4: #3cc4c4; --a5: #f08a4b;
+  color-scheme: dark;
+}
+
+/* Base minima (sustituye al preflight de Tailwind, solo dentro de la app) */
+.tc-root {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.tc-root *, .tc-root *::before, .tc-root *::after { box-sizing: border-box; }
+.tc-root h1, .tc-root h2, .tc-root h3, .tc-root p { margin: 0; }
+.tc-root h1, .tc-root h2 { text-wrap: balance; }
+.tc-root button, .tc-root input, .tc-root select, .tc-root textarea { font: inherit; color: inherit; }
+.tc-root button { cursor: pointer; touch-action: manipulation; }
+.tc-root button:disabled { cursor: not-allowed; opacity: 0.5; }
+.tc-root a { color: inherit; }
+.tc-root table { border-collapse: collapse; width: 100%; }
+.tc-root :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tc-root .num { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+/* Piezas reutilizadas */
+.tc-root .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.tc-root .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+.tc-root .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tc-root .field > label { font-size: 12px; color: var(--muted); font-weight: 500; }
+.tc-root .input {
+  min-height: 34px; width: 100%; min-width: 0; padding: 6px 9px;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; font-size: 13px;
+}
+.tc-root .btn {
+  min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+  border-radius: 7px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 13px;
+}
+.tc-root .btn-ghost {
+  min-height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 12px;
+}
+.tc-root .btn-ghost:hover { color: var(--fg); border-color: var(--muted); }
+.tc-root .btn-danger { border-color: var(--neg); color: var(--neg); background: var(--neg-bg); }
+.tc-root .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tc-root .pill-ok { background: var(--pos-bg); color: var(--pos); }
+.tc-root .pill-warn { background: var(--warn-bg); color: var(--warn); }
+.tc-root .pill-bad { background: var(--neg-bg); color: var(--neg); }
+.tc-root .pill-dead { background: var(--fg); color: var(--bg); }
+.tc-root .pill-muted { background: var(--surface-2); color: var(--muted); }
+.tc-root .th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tc-root .td { padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tc-root tbody tr:hover { background: var(--surface-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-root *, .tc-root *::before, .tc-root *::after { transition: none !important; animation: none !important; }
+}

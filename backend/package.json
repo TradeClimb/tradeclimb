@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "lint": "eslint src",
-    "test": "vitest run"
+    "lint": "eslint src scripts",
+    "test": "vitest run",
+    "dev:memory": "node scripts/dev-memory.js",
+    "migrate": "node scripts/migrate.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -23,6 +25,7 @@
   },
   "devDependencies": {
     "eslint": "^9.18.0",
+    "mongodb-memory-server": "^10.4.3",
     "vitest": "^3.2.7"
   }
 }
