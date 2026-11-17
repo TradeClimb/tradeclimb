@@ -49,8 +49,9 @@ Todos leen lo mismo al empezar, en este orden:
 
 ## La memoria: solo lo relevante
 
-**Principio:** la mayoría de cosas se tratan en sesión y no se archivan. Se guarda solo lo que cambia
-algo: **qué se decidió y por qué**. Nada de informes de todo.
+**Principio:** la mayoría de cosas se tratan en sesión y no se archivan. Se guarda lo que cambia algo
+(**qué se decidió y por qué**) y los **informes** de la lista de abajo, nunca a diario. Lo diario es un
+panel (la app), no un informe.
 
 | Tipo | Qué es | Cuándo se escribe |
 |---|---|---|
@@ -60,9 +61,32 @@ algo: **qué se decidió y por qué**. Nada de informes de todo.
 | **Conocimiento** | Playbook, ficha de cada firma, psicología, formación | Cuando hay algo que merece consultarse más adelante |
 | **Mandato y cuaderno** de cada rol | El contrato del empleado y su memoria de trabajo, breve | El mandato lo escribe el CEO; el cuaderno, el rol |
 
-Un rol solo produce un documento si lo que encuentra cambia algo. Por ejemplo, si Firmas detecta que
-Lucid cambió una regla, eso actualiza la ficha de la firma y quizá lleva a una decisión. Si no cambió nada,
-no se escribe nada.
+Fuera de los informes, un rol solo produce un documento si lo que encuentra cambia algo. Por ejemplo, si
+Firmas detecta que Lucid cambió una regla, eso actualiza la ficha de la firma y quizá lleva a una decisión.
+Si no cambió nada, no se escribe nada.
+
+### Informes
+
+Una empresa real guarda tres tipos de informe:
+- **periódicos**, que dicen cómo va el negocio frente al plan;
+- **por evento**, cuando pasa algo que hay que entender;
+- **obligatorios**, los que pide la ley.
+
+Lo diario (saldos, márgenes, P&L del día) es operativa: se mira en el panel y no se archiva.
+
+| Informe | Cuándo | Qué contiene | Quién lo firma |
+|---|---|---|---|
+| **Cierre del mes** | Mensual | Caja y tesorería, gastos y payouts, P&L por división y firma, cuentas vivas y quemadas, uso de los límites, KPIs frente a la hoja de ruta. Una o dos páginas | Finanzas, con secciones de Análisis y Riesgo |
+| **Revisión trimestral** | Trimestral | Resultados frente a la hoja de ruta, qué división avanza o se para, revisión de las decisiones que vencen, hoja de ruta actualizada | Oficina del CEO |
+| **Memoria anual** | Anual | El año en cifras (cuenta de resultados y balance), lecciones y plan del año siguiente | Oficina del CEO y Finanzas |
+| **Datos para la renta** | Anual | Ingresos y gastos imputables, lo que pida el modelo 720/721 si aplica | Fiscal |
+| **Post-mortem** | Cuando se quema una cuenta | Qué pasó, con los trades; qué regla falló o faltó; qué cambia | Análisis, con Riesgo y Rendimiento del trader |
+| **Incidente** | Cuando se rompe un límite o se levanta un veto | Qué límite, cuánto costó, por qué, qué se hace para que no se repita | Riesgo |
+| **Due diligence de firma** | Antes de aprobar una firma o producto nuevo | Reglas, coste, valor esperado, fiabilidad de pagos, reputación | Firmas, con Finanzas |
+| **Propuesta** | Antes de gastar en algo nuevo (herramienta, bot, división) | Problema, coste, retorno, alternativas, criterio para pararlo | Quien propone: Innovación, Desarrollo… |
+
+Los informes van a `comun/informes/<tipo>/` con fecha en el nombre. La frecuencia exacta y quién los
+prepara se fijan con el calendario de gobierno, en la fase 1.
 
 ## Cómo se decide
 
@@ -144,6 +168,7 @@ hq/
 │   ├── estado.md           estado actual (una página)
 │   ├── decisiones.md       registro: una línea por decisión
 │   ├── sesiones/           AAAA-MM-DD-tema.md (solo si hubo decisiones)
+│   ├── informes/<tipo>/    cierres, revisiones, post-mortems, incidentes…
 │   ├── empresa/            definición, organigrama, políticas
 │   └── hojas-de-ruta/
 ├── conocimiento/           playbook, firmas/<firma>.md, mercado/, formacion/

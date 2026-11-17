@@ -1,7 +1,7 @@
 # 2026-11-17 · Refundación: definir la empresa
 
 **Asistentes:** CEO, Oficina del CEO (Claude).
-**Decisiones:** 1 a 12 del [registro](../decisiones.md).
+**Decisiones:** 1 a 13 del [registro](../decisiones.md).
 
 ## Temas
 
@@ -22,6 +22,8 @@
 - **HQ.** Memoria común en un repo `hq` dentro de una organización de GitHub, con carpetas comunes,
   de conocimiento, exclusivas por rol y una restringida para psicología, más una matriz de acceso.
   Google Drive para ficheros y Notion solo para lo personal.
+- **Memoria.** Solo lo relevante: decisiones, resúmenes de sesión e informes. Los informes son
+  periódicos, por evento u obligatorios, nunca diarios.
 
 ## Abierto
 

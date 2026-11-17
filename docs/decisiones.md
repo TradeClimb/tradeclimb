@@ -16,3 +16,4 @@ Una línea por decisión. No se edita ninguna: si una cambia, se añade otra nue
 | 10 | 2026-11-17 | La Oficina del CEO es la sesión principal de Claude, que llama a los empleados | No hace falta un agente aparte para orquestar | ídem |
 | 11 | 2026-11-17 | Memoria de la empresa: solo lo relevante. Resumen de sesión cuando hay decisiones y este registro; nada de informes de todo | Lo demás se trata en sesión | ídem |
 | 12 | 2026-11-17 | Fase 0 = refundación (arquitectura, organigrama, contratación, sistemas). Fase 1 = reapertura con capital del CEO | Plan de negocio y operativa van después de la arquitectura | ídem |
+| 13 | 2026-11-17 | Se guardan informes periódicos (mensual, trimestral, anual), por evento (post-mortem, incidente, due diligence, propuesta) y obligatorios (renta). Nunca a diario: lo diario es un panel. Matiza la 11 | La 11 se quedaba corta: una empresa necesita informes, solo que no a diario | [refundación](sesiones/2026-11-17-refundacion.md) |
