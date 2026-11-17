@@ -132,7 +132,7 @@ Tres tipos de carpeta:
 
 | Tipo | Quién lee | Quién escribe | Para qué |
 |---|---|---|---|
-| **Común** (`comun/`) | Todos, al empezar si su mandato lo pide | El dueño de cada documento | Lo que alinea: constitución, estado, registro de decisiones, resúmenes de sesión, documentos vivos |
+| **Común** (`comun/`) | Todos, al empezar si su mandato lo pide | El dueño de cada documento | Lo que alinea: constitución, registro de decisiones, cuaderno de sesiones, documentos vivos |
 | **Conocimiento** (`conocimiento/`) | Todos, **solo cuando lo necesitan** | El rol dueño de cada tema | Base global de consulta: playbook, firmas, mercado, formación |
 | **Exclusiva** (`roles/<rol>/`) | Solo ese rol, la Oficina y el CEO | Solo ese rol | Su mandato, su cuaderno, sus borradores y sus posiciones a ciegas |
 
