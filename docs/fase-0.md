@@ -25,7 +25,7 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 - [x] Vetos y tipos de límite (`organizacion.md`)
 - [x] Criterio de skill frente a agente (`organizacion.md`)
 - [~] Oficina del CEO = la sesión principal, que llama a los subagentes (`hq.md`)
-- [ ] **Mandato de cada rol**: misión, qué optimiza, qué lee, qué escribe, qué veta, a quién informa,
+- [~] **Mandato de cada rol** (`mandatos.md`): misión, qué optimiza, qué lee, qué escribe, qué veta, a quién informa,
   qué no hace nunca. Es el contrato de cada empleado
 - [ ] Skills nuevas: Firmas, Operaciones, Innovación. Sacar Firmas de `tradeclimb-risk`
 - [ ] Actualizar las skills `tradeclimb-*`: siguen con los CFDs como negocio principal y no conocen
