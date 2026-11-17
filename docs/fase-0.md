@@ -14,6 +14,7 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 - [x] Divisiones por origen del capital, con su estado (`empresa.md`)
 - [x] Investing fuera de la empresa
 - [x] Qué cubre cada sistema: app, Investments-Manager, Manager.io, Notion, Drive (`empresa.md`)
+- [~] Política global de la empresa (`politica.md`)
 - [ ] Tesorería: qué cuentas son de TradeClimb (Revolut, Wise, Imagin, Santander)
 - [ ] Contabilidad: migrar desde Manager.io o integrarlo; qué hacer con el histórico y con lo que falta
   por registrar. Consultar con Fiscal qué registros pide Hacienda
