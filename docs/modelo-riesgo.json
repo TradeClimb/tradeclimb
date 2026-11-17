@@ -1,0 +1,149 @@
+{
+  "nombre": "Gestión de riesgo multicuenta para prop firms",
+  "version": "0.1",
+  "objetivo": "Maximizar el dinero cobrado menos las cuotas, por unidad de tiempo, con la probabilidad de ruina por debajo de un tope.",
+
+  "supuestos_iniciales": {
+    "acierto_p": 0.40,
+    "ratios_posibles": [1.5, 2.0],
+    "esperanza_por_operacion_R": {
+      "1:1,5": "0,4 x 1,5 - 0,6 = 0 (sin ventaja)",
+      "1:2": "0,4 x 2 - 0,6 = +0,2"
+    },
+    "copiado": "Rotación: cada señal a una sola cuenta. Copiar solo por obligación.",
+    "ajuste": "p se actualiza con cada operación real (ver incertidumbre_p)."
+  },
+
+  "entradas": {
+    "reglas_firma": [
+      "drawdown máximo y tipo (fin de día, intradía, estático)",
+      "bloqueo del suelo (saldo en que deja de subir)",
+      "objetivo de la evaluación",
+      "regla de consistencia (fracción máxima del objetivo en un día)",
+      "límite de pérdida diaria",
+      "días ganadores mínimos y su importe mínimo",
+      "condiciones de cobro: fracción retirable, tope, saldo mínimo",
+      "reparto",
+      "número de cobros antes del paso a live",
+      "máximo de contratos",
+      "máximo de cuentas simultáneas",
+      "cuota de evaluación y de activación",
+      "días máximos de inactividad"
+    ],
+    "cartera": {
+      "N": "cuentas activas simultáneas",
+      "S": "señales al día de la estrategia",
+      "efectivo": "dinero disponible para cuotas",
+      "tope_ruina": "probabilidad de ruina máxima aceptada"
+    }
+  },
+
+  "estado_cuenta": {
+    "fase": "evaluación | fondeada | live",
+    "saldo": "relativo al inicial",
+    "maximo_cierre": "fija el suelo mientras no esté bloqueado",
+    "margen": "saldo - suelo; distancia a perder la cuenta",
+    "distancia_objetivo": "al objetivo (evaluación) o al saldo que da el cobro máximo (fondeada)",
+    "mayor_dia_ganador": "para la regla de consistencia",
+    "resultado_del_dia": "para el límite diario",
+    "dias_ganadores": "acumulados desde el último cobro",
+    "cobros_hechos": "cuántos lleva",
+    "dias_sin_operar": "para la inactividad",
+    "historial_p": "aciertos y fallos acumulados (a, f)"
+  },
+
+  "recursion_cuenta": {
+    "descripcion": "Valor de una cuenta: dinero real que dará de aquí en adelante, jugando óptimo y con aversión al riesgo.",
+    "ecuacion": "V(x) = máx sobre r de [ -(1/θ) · ln( p · e^(-θ·V(x_gana)) + (1-p) · e^(-θ·V(x_pierde)) ) - λ ]  frente a  V(x_espera)",
+    "transiciones": {
+      "gana": "saldo + b·r; máximo de cierre y suelo se actualizan; suma día ganador si supera el mínimo",
+      "pierde": "saldo - r; si margen <= 0, cuenta muerta",
+      "espera": "no opera; aumenta días sin operar"
+    },
+    "restricciones_r": [
+      "r <= margen",
+      "b·r <= consistencia · objetivo",
+      "r <= pérdida diaria restante",
+      "contratos <= máximo de la firma"
+    ],
+    "bordes": {
+      "margen <= 0": "V = 0",
+      "evaluación llega al objetivo": "V = V(fondeada nueva) - cuota de activación",
+      "fondeada elegible": "V = máx sobre w de [ reparto · w + V(x tras retirar w) ]",
+      "último cobro": "V = valor de la live, o 0"
+    },
+    "coste_tiempo": "cada día que la cuenta ocupa un hueco resta g (ver acoplamiento)",
+    "lectura": "Donde V es convexa (cerca de morir, fondeada nueva) compensa más riesgo. Donde es cóncava (saldo hecho, cobro a tiro), menos."
+  },
+
+  "aversion_riesgo": {
+    "parametro": "θ",
+    "calculo": "θ = ln(1 / tope_ruina) / efectivo",
+    "garantia": "Si cada ciclo de cuenta tiene equivalente cierto >= 0 con aversión θ, P(ruina) <= e^(-θ · efectivo)",
+    "efecto": "Más efectivo, θ menor, más agresividad permitida. θ = 0 equivale a maximizar solo la media."
+  },
+
+  "acoplamiento": {
+    "descripcion": "La recursión conjunta de N cuentas no es resoluble (estados^N). Se desacopla con dos precios.",
+    "lambda": {
+      "que_es": "precio de una señal; lo que una cuenta paga por usarla",
+      "cierre": "se ajusta hasta que la demanda de señales de todas las cuentas iguala S"
+    },
+    "g": {
+      "que_es": "alquiler diario de un hueco; sustituye a un descuento γ arbitrario",
+      "cierre": "se ajusta hasta igualar el rendimiento medio diario de un ciclo completo (compra, vida, muerte o paso a live, reposición)"
+    },
+    "efecto_de_N": "Con más cuentas que señales, λ sube: cada cuenta opera menos y su riesgo óptimo por operación crece. Con huecos libres, g baja y las cuentas pueden ir más despacio."
+  },
+
+  "indice_rotacion": {
+    "definicion": "Índice(x) = valor de operar ahora - valor de esperar turno",
+    "regla": "Cada señal va a la cuenta de mayor índice entre las que cumplen Índice(x) >= λ.",
+    "cuentas_en_espera": "Las de índice <= 0 (saldo hecho, a la espera de cobrar) solo operan para cumplir días ganadores o evitar inactividad."
+  },
+
+  "copiado": {
+    "por_defecto": "no",
+    "cuando": "Cuando hay más cuentas obligadas a operar ese día (días ganadores, plazo, inactividad) que señales.",
+    "donde": "En las cuentas donde perder destruye menos valor real: evaluaciones antes que fondeadas.",
+    "coste": "Copiar en k cuentas equivale a una cuenta k veces mayor: no añade esperanza, solo varianza y riesgo de paso a live simultáneo."
+  },
+
+  "correlacion_dias": {
+    "motivo": "En un día malo fallan casi todas las señales, aunque se roten.",
+    "modelo": "El acierto del día es aleatorio alrededor de p con dispersión σ_dia.",
+    "uso": "La ruina se calcula con esa dispersión; reduce la dilución real de varianza.",
+    "dato_pendiente": "σ_dia se estima con resultados diarios reales."
+  },
+
+  "incertidumbre_p": {
+    "creencia_inicial": "Beta centrada en 0,40",
+    "actualizacion": "Beta(a0 + aciertos, f0 + fallos)",
+    "uso": "Las tablas se resuelven para una rejilla de p y se aplica el extremo prudente de la creencia (por ejemplo, el percentil 25).",
+    "margen_orientativo": {
+      "250_operaciones": "± 6 puntos",
+      "1000_operaciones": "± 3 puntos"
+    }
+  },
+
+  "salidas": [
+    "r*(x): riesgo óptimo por estado de cuenta",
+    "Índice(x): orden de rotación de las señales",
+    "N óptimo de cuentas activas para el efectivo y las señales disponibles",
+    "P(ruina) de la cartera",
+    "valor real de cada cuenta en cada estado"
+  ],
+
+  "limitaciones": [
+    "El acoplamiento entre cuentas es aproximado; peor con 2 o 3 cuentas, mejor cuando ninguna domina el bankroll.",
+    "Cada firma y plan necesita su propia resolución.",
+    "Mientras p no esté medido, los valores dependen del supuesto de partida."
+  ],
+
+  "datos_pendientes": [
+    "Reglas exactas de las firmas y planes a usar",
+    "S: señales al día de la estrategia",
+    "Efectivo inicial para cuotas",
+    "Tope de ruina aceptado"
+  ]
+}
