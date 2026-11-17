@@ -1,0 +1,203 @@
+import { TRADING_TZ, dayKey, hourIn, todayKey } from "./time.js";
+
+/**
+ * Calculos puros sobre trades ya cargados. Sin base de datos: se prueban con Vitest
+ * y los usan las rutas. Un trade aqui es { account, entryAt, exitAt, netPnl, ... }.
+ */
+
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+
+/** { "2026-11-16": -607.5, ... } ordenado por dia (dia = fecha de entrada en la zona de trading). */
+export function dailyNets(trades, tz = TRADING_TZ) {
+  const out = {};
+  for (const t of trades) {
+    const d = dayKey(t.entryAt, tz);
+    out[d] = (out[d] || 0) + (t.netPnl || 0);
+  }
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/**
+ * Estado de una cuenta frente a sus reglas, con el vocabulario de modelo.json.
+ *
+ * Suelo segun dd_type:
+ *  - static:            saldo inicial - DD maximo
+ *  - trailing_eod:      maximo CIERRE de dia (dias ya cerrados, no hoy) - DD maximo
+ *  - trailing_intraday: maximo saldo tras cada trade - DD maximo
+ * floor_lock es un SALDO: el suelo sube hasta ahi y se queda.
+ */
+export function accountState({ initialBalance = 0, trades = [], rules = {}, tz = TRADING_TZ, now = new Date() }) {
+  const val = (k) => (rules[k]?.value ?? null);
+  const maxDd = val("max_drawdown");
+  const ddType = rules.dd_type?.textValue ?? "static";
+  const floorLock = val("floor_lock");
+  const target = val("profit_target");
+  const consistency = val("consistency");
+  const dll = val("daily_loss_limit");
+  const minWinDay = val("min_winning_day_amount") ?? 0;
+
+  const today = todayKey(tz, now);
+  const days = dailyNets(trades, tz);
+  const netPnl = sum(Object.values(days));
+  const balance = initialBalance + netPnl;
+  const todayPnl = days[today] || 0;
+
+  let peak = initialBalance;
+  if (ddType === "trailing_eod") {
+    let running = initialBalance;
+    for (const [d, v] of Object.entries(days)) {
+      if (d >= today) break;
+      running += v;
+      peak = Math.max(peak, running);
+    }
+  } else if (ddType === "trailing_intraday") {
+    let running = initialBalance;
+    for (const t of [...trades].sort((a, b) => new Date(a.exitAt || a.entryAt) - new Date(b.exitAt || b.entryAt))) {
+      running += t.netPnl || 0;
+      peak = Math.max(peak, running);
+    }
+  }
+
+  let floor = null;
+  let locked = false;
+  if (maxDd != null) {
+    floor = ddType === "static" ? initialBalance - maxDd : peak - maxDd;
+    if (floorLock != null && ddType !== "static" && floor >= floorLock) {
+      floor = floorLock;
+      locked = true;
+    }
+  }
+  const cushion = floor != null ? balance - floor : null;
+
+  const values = Object.values(days);
+  const bestDay = values.length ? Math.max(0, ...values) : 0;
+  // Con regla de consistencia, el mejor dia no puede pasar de esa fraccion del beneficio:
+  // si se pasa, el objetivo efectivo sube.
+  const effectiveTarget =
+    target != null ? Math.max(target, consistency ? bestDay / consistency : 0) : null;
+
+  return {
+    balance,
+    netPnl,
+    todayPnl,
+    ddType,
+    peak,
+    floor,
+    locked,
+    cushion,
+    ddUsed: maxDd && cushion != null ? Math.min(1, Math.max(0, 1 - cushion / maxDd)) : null,
+    dll,
+    dllRemaining: dll != null ? Math.max(0, dll + Math.min(0, todayPnl)) : null,
+    dllHit: dll != null && todayPnl <= -dll,
+    target,
+    effectiveTarget,
+    toTarget: effectiveTarget != null ? Math.max(0, effectiveTarget - netPnl) : null,
+    bestDay,
+    maxDayAllowed: consistency && effectiveTarget != null ? consistency * effectiveTarget : null,
+    daysTraded: values.length,
+    winningDays: values.filter((v) => v > 0 && v >= minWinDay).length,
+    days,
+  };
+}
+
+/** Intervalo de Wilson al 95%: mas honesto que el normal con muestras pequenas. */
+export function wilson(k, n, z = 1.96) {
+  if (!n) return null;
+  const p = k / n;
+  const d = 1 + (z * z) / n;
+  const centre = (p + (z * z) / (2 * n)) / d;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return [Math.max(0, centre - half), Math.min(1, centre + half)];
+}
+
+/**
+ * Ventaja medida en $: p (acierto) y b (ganancia media / perdida media).
+ * Las salidas parciales de una misma entrada (misma cuenta y hora de entrada)
+ * cuentan como UNA decision.
+ */
+export function edge(trades) {
+  const groups = new Map();
+  for (const t of trades) {
+    const k = `${t.account}|${new Date(t.entryAt).toISOString()}`;
+    groups.set(k, (groups.get(k) || 0) + (t.netPnl || 0));
+  }
+  const nets = [...groups.values()];
+  const n = nets.length;
+  const wins = nets.filter((v) => v > 0);
+  const losses = nets.filter((v) => v <= 0);
+  const avgWin = wins.length ? sum(wins) / wins.length : null;
+  const avgLoss = losses.length ? -sum(losses) / losses.length : null;
+  const p = n ? wins.length / n : null;
+  const b = avgWin != null && avgLoss ? avgWin / avgLoss : null;
+  const ic95 = wilson(wins.length, n);
+  return {
+    entries: n,
+    trades: trades.length,
+    p,
+    b,
+    avgWin,
+    avgLoss,
+    breakEvenP: b ? 1 / (1 + b) : null,
+    expectancyR: p != null && b != null ? p * b - (1 - p) : null,
+    // Con el extremo bajo del intervalo: lo que se puede afirmar con prudencia.
+    expectancyRLow: ic95 && b != null ? ic95[0] * b - (1 - ic95[0]) : null,
+    ic95,
+    sampleOk: n >= 30,
+  };
+}
+
+export function byHour(trades, tz = TRADING_TZ) {
+  const out = {};
+  for (const t of trades) {
+    const h = hourIn(t.entryAt, tz);
+    out[h] ??= { hour: h, pnl: 0, trades: 0, wins: 0 };
+    out[h].pnl += t.netPnl || 0;
+    out[h].trades += 1;
+    if ((t.netPnl || 0) > 0) out[h].wins += 1;
+  }
+  return Object.values(out).sort((a, b) => a.hour - b.hour);
+}
+
+export function byDayAndAccount(trades, tz = TRADING_TZ) {
+  const out = {};
+  for (const t of trades) {
+    const day = dayKey(t.entryAt, tz);
+    const k = `${day}|${t.account}`;
+    out[k] ??= { day, account: String(t.account), pnl: 0, trades: 0, wins: 0, worst: 0, commission: 0 };
+    const r = out[k];
+    r.pnl += t.netPnl || 0;
+    r.trades += 1;
+    r.commission += t.commission || 0;
+    if ((t.netPnl || 0) > 0) r.wins += 1;
+    r.worst = Math.min(r.worst, t.netPnl || 0);
+  }
+  return Object.values(out).sort((a, b) => a.day.localeCompare(b.day));
+}
+
+export function summary(trades) {
+  const nets = trades.map((t) => t.netPnl || 0);
+  const wins = nets.filter((v) => v > 0);
+  const losses = nets.filter((v) => v < 0);
+  const gw = sum(wins);
+  const gl = -sum(losses);
+  let cum = 0;
+  let peak = 0;
+  let maxDd = 0;
+  for (const t of [...trades].sort((a, b) => new Date(a.exitAt || a.entryAt) - new Date(b.exitAt || b.entryAt))) {
+    cum += t.netPnl || 0;
+    peak = Math.max(peak, cum);
+    maxDd = Math.min(maxDd, cum - peak);
+  }
+  return {
+    trades: trades.length,
+    net: sum(nets),
+    commission: sum(trades.map((t) => t.commission || 0)),
+    contracts: sum(trades.map((t) => t.qty || 0)),
+    winRate: trades.length ? wins.length / trades.length : null,
+    profitFactor: gl ? gw / gl : wins.length ? Infinity : null,
+    expectancy: trades.length ? sum(nets) / trades.length : null,
+    best: nets.length ? Math.max(...nets) : null,
+    worst: nets.length ? Math.min(...nets) : null,
+    maxDrawdown: maxDd,
+  };
+}

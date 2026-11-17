@@ -2,76 +2,36 @@ import { Router } from "express";
 import Account from "../models/Account.js";
 import AccountGroup from "../models/AccountGroup.js";
 import Trade from "../models/Trade.js";
-import { effectiveRulesFor, riskState } from "../lib/rules.js";
+import { effectiveRulesFor } from "../lib/rules.js";
+import { accountState } from "../lib/metrics.js";
 
 const router = Router();
 
-/** Saldo y maximo de cierre de una cuenta, derivados de sus trades. */
-async function balanceOf(account) {
-  const agg = await Trade.aggregate([
-    { $match: { account: account._id } },
-    { $sort: { entryAt: 1 } },
-    { $group: { _id: null, total: { $sum: "$netPnl" } } },
-  ]);
-  const total = agg[0]?.total ?? 0;
-
-  // Maximo saldo al cierre de cada dia, para el DD trailing a cierre.
-  const daily = await Trade.aggregate([
-    { $match: { account: account._id } },
-    {
-      $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$entryAt" } },
-        pnl: { $sum: "$netPnl" },
-      },
-    },
-    { $sort: { _id: 1 } },
-  ]);
-  let running = account.initialBalance;
-  let maxClose = account.initialBalance;
-  for (const d of daily) {
-    running += d.pnl ?? 0;
-    if (running > maxClose) maxClose = running;
-  }
-
-  return { balance: account.initialBalance + total, maxClose, netPnl: total };
-}
-
+/** Cuentas con su grupo, reglas efectivas y estado (saldo, suelo, DLL, objetivo). */
 router.get("/", async (req, res) => {
-  const accounts = await Account.find({ userId: req.user.id }).sort({ orderIndex: 1 }).lean();
-  const groups = await AccountGroup.find({ userId: req.user.id }).populate("propFirm").lean();
-  const byId = Object.fromEntries(groups.map((g) => [String(g._id), g]));
+  const userId = req.user.id;
+  const [accounts, groups, trades] = await Promise.all([
+    Account.find({ userId }).sort({ orderIndex: 1, externalAccountNumber: 1 }).lean(),
+    AccountGroup.find({ userId }).populate("propFirm").lean(),
+    Trade.find({ userId }).select("account entryAt exitAt netPnl commission qty").lean(),
+  ]);
+  const groupById = Object.fromEntries(groups.map((g) => [String(g._id), g]));
+  const tradesByAccount = {};
+  for (const t of trades) (tradesByAccount[String(t.account)] ??= []).push(t);
 
-  const enriched = await Promise.all(
+  const out = await Promise.all(
     accounts.map(async (a) => {
-      const group = byId[String(a.accountGroup)] ?? null;
-      const { balance, maxClose, netPnl } = await balanceOf(a);
-      const rules = await effectiveRulesFor({ userId: req.user.id, account: a, accountGroup: group });
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const todayAgg = await Trade.aggregate([
-        { $match: { account: a._id, entryAt: { $gte: today } } },
-        { $group: { _id: null, pnl: { $sum: "$netPnl" } } },
-      ]);
-
-      return {
-        ...a,
-        group,
-        balance,
-        netPnl,
-        risk: riskState({
-          initialBalance: a.initialBalance,
-          balance,
-          maxClose,
-          rules,
-          todayPnl: todayAgg[0]?.pnl ?? 0,
-        }),
+      const group = groupById[String(a.accountGroup)] ?? null;
+      const rules = await effectiveRulesFor({ userId, account: a, accountGroup: group });
+      const state = accountState({
+        initialBalance: a.initialBalance,
+        trades: tradesByAccount[String(a._id)] ?? [],
         rules,
-      };
+      });
+      return { ...a, group, rules, state };
     })
   );
-
-  res.json(enriched);
+  res.json(out);
 });
 
 router.post("/", async (req, res) => {
@@ -80,11 +40,11 @@ router.post("/", async (req, res) => {
 });
 
 router.put("/:id", async (req, res) => {
-  const updated = await Account.findOneAndUpdate(
-    { _id: req.params.id, userId: req.user.id },
-    req.body,
-    { new: true }
-  );
+  const { userId: _ignored, ...body } = req.body;
+  const updated = await Account.findOneAndUpdate({ _id: req.params.id, userId: req.user.id }, body, {
+    new: true,
+    runValidators: true,
+  });
   if (!updated) return res.status(404).json({ error: "No encontrada." });
   res.json(updated);
 });

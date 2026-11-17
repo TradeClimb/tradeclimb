@@ -23,8 +23,8 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
   const updated = await PropFirm.findOneAndUpdate(
     { _id: req.params.id, userId: req.user.id },
-    req.body,
-    { new: true }
+    (({ userId: _u, ...b }) => b)(req.body),
+    { new: true, runValidators: true }
   );
   if (!updated) return res.status(404).json({ error: "No encontrada." });
   res.json(updated);

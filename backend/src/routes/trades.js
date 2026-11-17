@@ -1,12 +1,17 @@
 import { Router } from "express";
 import Trade from "../models/Trade.js";
 import Account from "../models/Account.js";
-import { parseTradovatePaste } from "../lib/tradovate.js";
+import AccountGroup from "../models/AccountGroup.js";
+import PropFirm from "../models/PropFirm.js";
+import { parseTradovatePaste, tradeKeys } from "../lib/tradovate.js";
 
 const router = Router();
 
+// Campos que el cliente puede editar de un trade ya importado.
+const EDITABLE = ["setup", "tags", "reasoning", "emotion", "notes", "initialStopPts", "riskAmount"];
+
 router.get("/", async (req, res) => {
-  const { account, from, to, limit = 500 } = req.query;
+  const { account, from, to, limit = 2000 } = req.query;
   const q = { userId: req.user.id };
   if (account) q.account = account;
   if (from || to) {
@@ -14,23 +19,21 @@ router.get("/", async (req, res) => {
     if (from) q.entryAt.$gte = new Date(from);
     if (to) q.entryAt.$lte = new Date(to);
   }
-  const trades = await Trade.find(q).sort({ entryAt: -1 }).limit(Number(limit)).lean();
-  res.json(trades);
+  res.json(await Trade.find(q).sort({ entryAt: -1 }).limit(Number(limit)).lean());
 });
 
 router.post("/", async (req, res) => {
-  const created = await Trade.create({ ...req.body, userId: req.user.id });
+  const { userId: _u, netPnl: _n, rMultiple: _r, ...body } = req.body;
+  const created = await Trade.create({ ...body, userId: req.user.id });
   res.status(201).json(created);
 });
 
 router.put("/:id", async (req, res) => {
-  const updated = await Trade.findOneAndUpdate(
-    { _id: req.params.id, userId: req.user.id },
-    req.body,
-    { new: true, runValidators: true }
-  );
-  if (!updated) return res.status(404).json({ error: "No encontrado." });
-  res.json(updated);
+  const trade = await Trade.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!trade) return res.status(404).json({ error: "No encontrado." });
+  for (const k of EDITABLE) if (k in req.body) trade[k] = req.body[k];
+  await trade.save(); // el pre-validate recalcula netPnl y rMultiple
+  res.json(trade);
 });
 
 router.delete("/:id", async (req, res) => {
@@ -40,68 +43,90 @@ router.delete("/:id", async (req, res) => {
 });
 
 /**
- * Previsualiza un pegado de Tradovate sin guardar nada.
- * Devuelve que filas son nuevas y cuales ya estaban.
+ * Cuenta de destino por id o por numero externo (LFE02599636700001), y la
+ * comision por contrato de su firma si no se indica otra.
  */
-router.post("/preview-paste", async (req, res) => {
-  const { text, feePerContract = 0 } = req.body;
-  const { rows, errors } = parseTradovatePaste(text, Number(feePerContract));
+async function resolveTarget(userId, { accountId, accountNumber, feePerContract }) {
+  const account = accountId
+    ? await Account.findOne({ _id: accountId, userId })
+    : await Account.findOne({ userId, externalAccountNumber: accountNumber });
+  if (!account) return { error: "Cuenta no encontrada." };
+  let fee = feePerContract;
+  if (fee == null || fee === "") {
+    const group = await AccountGroup.findById(account.accountGroup).lean();
+    const firm = group?.propFirm ? await PropFirm.findById(group.propFirm).lean() : null;
+    fee = firm?.commissionPerContract ?? 0;
+  }
+  return { account, fee: Number(fee) };
+}
 
-  const keys = rows.map((r) => r.dedupeKey);
-  const existing = await Trade.find({ userId: req.user.id, dedupeKey: { $in: keys } })
-    .select("dedupeKey")
-    .lean();
+async function analyse(userId, body) {
+  const target = await resolveTarget(userId, body);
+  if (target.error) return target;
+  const { rows, errors } = parseTradovatePaste(body.text, target.fee);
+  const keys = tradeKeys(String(target.account._id), rows);
+  const existing = await Trade.find({ userId, dedupeKey: { $in: keys } }).select("dedupeKey").lean();
   const seen = new Set(existing.map((e) => e.dedupeKey));
+  return { ...target, errors, rows: rows.map((r, i) => ({ ...r, dedupeKey: keys[i], exists: seen.has(keys[i]) })) };
+}
 
+/** Previsualiza sin guardar: que filas son nuevas y cuales ya estaban. */
+router.post("/preview-paste", async (req, res) => {
+  const a = await analyse(req.user.id, req.body);
+  if (a.error) return res.status(404).json({ error: a.error });
   res.json({
-    errors,
-    total: rows.length,
-    nuevos: rows.filter((r) => !seen.has(r.dedupeKey)).length,
-    repetidos: rows.filter((r) => seen.has(r.dedupeKey)).length,
-    rows: rows.map((r) => ({ ...r, yaExiste: seen.has(r.dedupeKey) })),
+    account: a.account.externalAccountNumber,
+    feePerContract: a.fee,
+    errors: a.errors,
+    total: a.rows.length,
+    nuevos: a.rows.filter((r) => !r.exists).length,
+    repetidos: a.rows.filter((r) => r.exists).length,
+    rows: a.rows,
   });
 });
 
-/** Importa de verdad. Salta las filas ya importadas. */
+/**
+ * Importa la tabla TRADES de Tradovate. Es la puerta que usa la sincronizacion:
+ * { accountNumber | accountId, text, feePerContract?, source? }. Idempotente.
+ */
 router.post("/import-paste", async (req, res) => {
-  const { text, feePerContract = 0, accountId } = req.body;
-  if (!accountId) return res.status(400).json({ error: "Falta la cuenta de destino." });
+  const a = await analyse(req.user.id, req.body);
+  if (a.error) return res.status(404).json({ error: a.error });
+  if (!a.rows.length && a.errors.length) return res.status(400).json({ error: "No se pudo leer ninguna fila.", errors: a.errors });
 
-  const account = await Account.findOne({ _id: accountId, userId: req.user.id });
-  if (!account) return res.status(404).json({ error: "Cuenta no encontrada." });
+  const source = req.body.source === "tradovate_sync" ? "tradovate_sync" : "tradovate_paste";
+  const docs = a.rows
+    .filter((r) => !r.exists)
+    .map((r) => ({
+      userId: req.user.id,
+      account: a.account._id,
+      symbol: r.symbol,
+      direction: r.direction,
+      qty: r.qty,
+      entryPrice: r.entryPrice,
+      entryAt: r.entryAt,
+      exitPrice: r.exitPrice,
+      exitAt: r.exitAt,
+      grossPnl: r.grossPnl,
+      commission: r.commission,
+      source,
+      dedupeKey: r.dedupeKey,
+    }));
 
-  const { rows, errors } = parseTradovatePaste(text, Number(feePerContract));
-  if (!rows.length) return res.status(400).json({ error: "No se pudo leer ninguna fila.", errors });
-
-  const docs = rows.map((r) => ({
-    userId: req.user.id,
-    account: account._id,
-    symbol: r.symbol,
-    direction: r.direction,
-    qty: r.qty,
-    entryPrice: r.entryPrice,
-    entryAt: r.entryAt,
-    exitPrice: r.exitPrice,
-    exitAt: r.exitAt,
-    grossPnl: r.grossPnl,
-    commission: r.commission,
-    source: "tradovate_paste",
-    dedupeKey: r.dedupeKey,
-  }));
-
-  // ordered:false para que un duplicado no aborte el resto.
   let inserted = 0;
-  try {
-    const result = await Trade.insertMany(docs, { ordered: false });
-    inserted = result.length;
-  } catch (e) {
-    inserted = e.insertedDocs?.length ?? 0;
+  if (docs.length) {
+    try {
+      inserted = (await Trade.insertMany(docs, { ordered: false })).length;
+    } catch (e) {
+      inserted = e.insertedDocs?.length ?? 0;
+    }
   }
-
   res.status(201).json({
+    account: a.account.externalAccountNumber,
     importados: inserted,
-    omitidosPorDuplicado: docs.length - inserted,
-    errores: errors,
+    yaEstaban: a.rows.length - docs.length,
+    netoImportado: docs.reduce((s, d) => s + (d.grossPnl || 0) - (d.commission || 0), 0),
+    errores: a.errors,
   });
 });
 

@@ -1,14 +1,15 @@
 import { multiplierFor } from "./contracts.js";
+import { zonedTime } from "./time.js";
 
 /**
  * Parser de la tabla TRADES de Tradovate (Informes de cuenta -> Desempeno).
- * Se pegan las filas tal cual; vienen separadas por tabuladores:
+ * Las filas vienen separadas por tabuladores:
  *
  *   MNQZ6  3  27610.25  11/16/2026 15:58:15  1min 48sec  11/16/2026 16:00:03  27509.50  $(604.50)
- *   simbolo | contratos | precio entrada | hora entrada | duracion | hora salida | precio salida | P&L
+ *   simbolo | contratos | precio compra | hora compra | duracion | hora venta | precio venta | P&L
  *
- * Tradovate NO publica el lado de la operacion, asi que se deduce comparando
- * el signo del movimiento del precio con el signo del P&L.
+ * Son columnas de COMPRA y VENTA, no de entrada y salida. Si la venta es anterior
+ * a la compra, el trade fue corto: se entro vendiendo.
  */
 
 /** "$(604.50)" -> -604.5 ; "$1,204.00" -> 1204 */
@@ -24,7 +25,7 @@ export function parseMoney(raw) {
   return negative ? -n : n;
 }
 
-/** "11/16/2026 15:58:15" (mes/dia/ano) -> Date local */
+/** "11/16/2026 15:58:15" (mes/dia/ano, hora de Madrid como la muestra Tradovate) -> Date */
 export function parseTradovateDate(raw) {
   if (!raw) return null;
   const m = String(raw).trim().match(
@@ -32,108 +33,83 @@ export function parseTradovateDate(raw) {
   );
   if (!m) return null;
   const [, mm, dd, yyyy, hh, mi, ss] = m;
-  const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(mi), Number(ss || 0));
+  const d = zonedTime(Number(yyyy), Number(mm), Number(dd), Number(hh), Number(mi), Number(ss || 0));
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** "1min 48sec" -> 108 ; "2hr 5min" -> 7500 */
-export function parseDuration(raw) {
-  if (!raw) return null;
-  const s = String(raw).toLowerCase();
-  let total = 0;
-  let found = false;
-  for (const [re, mult] of [
-    [/(\d+)\s*(?:hr|h|hour)/, 3600],
-    [/(\d+)\s*(?:min|m)\b/, 60],
-    [/(\d+)\s*(?:sec|s)\b/, 1],
-  ]) {
-    const m = s.match(re);
-    if (m) { total += Number(m[1]) * mult; found = true; }
-  }
-  return found ? total : null;
-}
-
-/** Deduce long/short. Devuelve { direction, inferred } */
-export function inferDirection({ entryPrice, exitPrice, grossPnl }) {
-  const delta = Number(exitPrice) - Number(entryPrice);
-  if (!delta || grossPnl == null || grossPnl === 0) {
-    return { direction: "long", inferred: false };
-  }
-  // Mismo signo -> el precio subio y se gano (o bajo y se perdio): largo.
-  return { direction: Math.sign(delta) === Math.sign(grossPnl) ? "long" : "short", inferred: true };
-}
-
-export function dedupeKey({ symbol, entryAt, exitAt, qty, entryPrice }) {
+/**
+ * Huella de una fila SIN la cuenta. La clave final la compone el importador
+ * con la cuenta y el numero de aparicion (ver tradeKeys): el mismo trade copiado
+ * en tres cuentas son tres trades, y dos parciales identicos tambien son dos.
+ */
+export function rowFingerprint({ symbol, entryAt, exitAt, qty, entryPrice, exitPrice }) {
   return [
     String(symbol || "").toUpperCase(),
-    entryAt ? entryAt.toISOString() : "",
-    exitAt ? exitAt.toISOString() : "",
+    entryAt ? new Date(entryAt).toISOString() : "",
+    exitAt ? new Date(exitAt).toISOString() : "",
     qty,
     entryPrice,
+    exitPrice,
   ].join("|");
 }
 
+/** Claves unicas por cuenta: cuenta|huella|n (n = 1, 2... si se repite la huella). */
+export function tradeKeys(accountId, rows) {
+  const seen = {};
+  return rows.map((r) => {
+    const fp = rowFingerprint(r);
+    seen[fp] = (seen[fp] || 0) + 1;
+    return `${accountId}|${fp}|${seen[fp]}`;
+  });
+}
+
 /**
- * @param {string} text  filas pegadas
+ * @param {string} text  filas pegadas (tabuladores o 2+ espacios)
  * @param {number} feePerContract comision por contrato, ida y vuelta
  * @returns {{ rows: object[], errors: {line:number, text:string, reason:string}[] }}
  */
 export function parseTradovatePaste(text, feePerContract = 0) {
   const rows = [];
   const errors = [];
-
-  const lines = String(text || "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+  const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
   lines.forEach((line, i) => {
-    // Tabulador si lo hay; si no, dos o mas espacios.
-    const cells = (line.includes("\t") ? line.split("\t") : line.split(/\s{2,}/)).map((c) => c.trim());
-
+    const cells = (line.includes("\t") ? line.split("\t") : line.split(/\s{2,}/))
+      .map((c) => c.trim())
+      .filter(Boolean);
+    if (/^(symbol|contract|s.mbolo)/i.test(cells[0] || "")) return; // cabecera
     if (cells.length < 7) {
       errors.push({ line: i + 1, text: line, reason: `Se esperaban 7 u 8 columnas y hay ${cells.length}.` });
       return;
     }
-    // Cabecera pegada por error.
-    if (/^(symbol|contract|simbolo)/i.test(cells[0])) return;
+    const [symbol, qtyRaw, buyRaw, buyTimeRaw, , sellTimeRaw, sellRaw, pnlRaw] = cells;
+    const num = (v) => Number(String(v).replace(/[^0-9.-]/g, ""));
+    const qty = num(qtyRaw);
+    const buyPrice = num(buyRaw);
+    const sellPrice = num(sellRaw);
+    const buyAt = parseTradovateDate(buyTimeRaw);
+    const sellAt = parseTradovateDate(sellTimeRaw);
 
-    const [symbol, qtyRaw, entryRaw, entryTimeRaw, durationRaw, exitTimeRaw, exitRaw, pnlRaw] = cells;
-
-    const qty = Number(String(qtyRaw).replace(/[^0-9.]/g, ""));
-    const entryPrice = Number(String(entryRaw).replace(/[^0-9.-]/g, ""));
-    const exitPrice = Number(String(exitRaw).replace(/[^0-9.-]/g, ""));
-    const entryAt = parseTradovateDate(entryTimeRaw);
-    const exitAt = parseTradovateDate(exitTimeRaw);
-    let reported = parseMoney(pnlRaw);
-
-    if (!symbol || !qty || Number.isNaN(entryPrice) || Number.isNaN(exitPrice) || !entryAt) {
-      errors.push({ line: i + 1, text: line, reason: "No se pudo leer simbolo, contratos, precios o fecha." });
+    if (!symbol || !qty || Number.isNaN(buyPrice) || Number.isNaN(sellPrice) || !buyAt || !sellAt) {
+      errors.push({ line: i + 1, text: line, reason: "No se pudo leer simbolo, contratos, precios o fechas." });
       return;
     }
 
-    // Si Tradovate no trae P&L, se calcula con el multiplicador del contrato.
+    const long = buyAt.getTime() <= sellAt.getTime();
     const mult = multiplierFor(symbol);
-    if (reported == null && mult != null) {
-      reported = (exitPrice - entryPrice) * qty * mult; // asume largo; se corrige abajo
-    }
-
-    const { direction, inferred } = inferDirection({ entryPrice, exitPrice, grossPnl: reported });
+    let grossPnl = parseMoney(pnlRaw);
+    if (grossPnl == null && mult != null) grossPnl = (sellPrice - buyPrice) * qty * mult;
 
     rows.push({
       symbol: String(symbol).toUpperCase(),
       qty,
-      direction,
-      directionInferred: inferred,
-      entryPrice,
-      exitPrice,
-      entryAt,
-      exitAt,
-      durationSec: parseDuration(durationRaw),
-      grossPnl: reported,
+      direction: long ? "long" : "short",
+      entryPrice: long ? buyPrice : sellPrice,
+      exitPrice: long ? sellPrice : buyPrice,
+      entryAt: long ? buyAt : sellAt,
+      exitAt: long ? sellAt : buyAt,
+      grossPnl,
       commission: Number((feePerContract * qty).toFixed(2)),
-      source: "tradovate_paste",
-      dedupeKey: dedupeKey({ symbol, entryAt, exitAt, qty, entryPrice }),
       multiplierKnown: mult != null,
     });
   });
