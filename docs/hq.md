@@ -45,21 +45,24 @@ Todos leen lo mismo al empezar, en este orden:
 2. **Estado actual** (`estado.md`): una página que mantiene la Oficina del CEO. Recoge la fase, los
    objetivos vigentes, las decisiones recientes y las alertas abiertas. Es el índice para no tener que leerlo todo.
 3. **Su mandato** y **su cuaderno**.
-4. Lo que su mandato diga: decisiones, informes de otros roles, datos de la app.
+4. Lo que su mandato diga: registro de decisiones, conocimiento, datos de la app.
 
-## La memoria: qué tipos de documento hay
+## La memoria: solo lo relevante
 
-| Tipo | Qué es | Quién escribe | Regla |
-|---|---|---|---|
-| **Decisión** | Qué se decidió, por qué, con qué número, qué posiciones hubo y cuándo se revisa | La Oficina del CEO la redacta; la firma el CEO | **Inmutable.** No se edita: si cambia, una decisión nueva la sustituye y la enlaza |
-| **Acta de reunión** | Orden del día, posiciones de cada rol, decisiones tomadas y tareas | La Oficina del CEO | Enlaza a las decisiones que salgan |
-| **Informe** | Lo que produce cada rol con regularidad: parte diario (Riesgo), semanal (Análisis), cierre mensual (Finanzas), vigilancia de firmas (Firmas), radar (Innovación) | El rol | Los números salen de la app y **se congelan** en el informe con su fecha |
-| **Hoja de ruta** | Fases, criterios de entrada y salida, KPIs, criterios para parar. Una por empresa y una por división | La Oficina del CEO; la aprueba el CEO | Versionada: el historial muestra cómo cambió el plan |
-| **Resultados** | Presentación mensual o trimestral al CEO: qué pasó contra el plan | Finanzas y Análisis | Se puede publicar como página para verla cómoda |
-| **Política** | Límites, vetos, procedimientos | El rol dueño la propone; la aprueba el CEO | Cambiarla es una decisión |
-| **Conocimiento** | Playbook, ficha por firma, notas de psicología, formación | El rol dueño | Se mantiene al día |
-| **Mandato** | El contrato del rol: misión, qué optimiza, qué lee, qué escribe, qué puede vetar, a quién informa, cuándo actúa, qué no hace nunca | El CEO | Es lo que hace que el agente sea él y no otro |
-| **Cuaderno** | La memoria de trabajo del rol | Solo ese rol | Los demás pueden leerlo |
+**Principio:** la mayoría de cosas se tratan en sesión y no se archivan. Se guarda solo lo que cambia
+algo: **qué se decidió y por qué**. Nada de informes de todo.
+
+| Tipo | Qué es | Cuándo se escribe |
+|---|---|---|
+| **Resumen de sesión** | Esquema de la sesión: temas tratados y decisiones, con su porqué | Al cerrar una sesión **en la que se decidió algo**. Si no se decidió nada, no se escribe |
+| **Registro de decisiones** | Un solo fichero: una línea por decisión (fecha, qué, por qué, enlace a la sesión, revisión si la hay) | Cada vez que hay una decisión. Las decisiones no se editan: si cambia una, se añade otra que la sustituye |
+| **Documentos vivos** | Definición de la empresa, organigrama, políticas (límites, vetos), hojas de ruta | Se actualizan cuando una decisión los cambia |
+| **Conocimiento** | Playbook, ficha de cada firma, psicología, formación | Cuando hay algo que merece consultarse más adelante |
+| **Mandato y cuaderno** de cada rol | El contrato del empleado y su memoria de trabajo, breve | El mandato lo escribe el CEO; el cuaderno, el rol |
+
+Un rol solo produce un documento si lo que encuentra cambia algo. Por ejemplo, si Firmas detecta que
+Lucid cambió una regla, eso actualiza la ficha de la firma y quizá lleva a una decisión. Si no cambió nada,
+no se escribe nada.
 
 ## Cómo se decide
 
@@ -67,7 +70,7 @@ Todos leen lo mismo al empezar, en este orden:
 2. La Oficina del CEO convoca a los roles afectados.
 3. **Cada rol escribe su posición a ciegas.**
 4. La Oficina del CEO pone los desacuerdos sobre la mesa, sin fabricar consensos.
-5. El CEO decide y queda escrito como **Decisión**, con fecha de revisión.
+5. El CEO decide. La decisión entra en el registro y en el resumen de la sesión.
 6. Cuando llega la revisión, se compara lo que pasó con lo que se esperaba.
 
 ## GitHub como sistema de gobierno
@@ -101,14 +104,14 @@ Tres tipos de carpeta:
 
 | Tipo | Quién lee | Quién escribe | Para qué |
 |---|---|---|---|
-| **Común** (`comun/`) | Todos, al empezar si su mandato lo pide | El dueño de cada documento | Lo que alinea: constitución, estado, decisiones, políticas, hojas de ruta, resultados |
+| **Común** (`comun/`) | Todos, al empezar si su mandato lo pide | El dueño de cada documento | Lo que alinea: constitución, estado, registro de decisiones, resúmenes de sesión, documentos vivos |
 | **Conocimiento** (`conocimiento/`) | Todos, **solo cuando lo necesitan** | El rol dueño de cada tema | Base global de consulta: playbook, firmas, mercado, formación |
 | **Exclusiva** (`roles/<rol>/`) | Solo ese rol, la Oficina y el CEO | Solo ese rol | Su mandato, su cuaderno, sus borradores y sus posiciones a ciegas |
 
 Más una carpeta **restringida**, `privado/psicologia/`. La leen solo Rendimiento del trader, la Oficina y el CEO.
 
-**Publicar.** Un rol trabaja en su carpeta exclusiva. Cuando un informe está terminado, lo publica en
-`comun/informes/<rol>/` y desde ahí lo pueden leer los demás. Las posiciones a ciegas no se publican: las
+**Publicar.** Un rol trabaja en su carpeta exclusiva. Si algo suyo cambia una política o el conocimiento
+común, lo propone (un PR) y, una vez aprobado, pasa a la carpeta común. Las posiciones a ciegas no se publican: las
 recoge la Oficina cuando todos han entregado.
 
 ### Matriz de acceso (propuesta)
@@ -139,12 +142,10 @@ hq/
 ├── comun/
 │   ├── README.md           constitución
 │   ├── estado.md           estado actual (una página)
-│   ├── empresa/            definición, organigrama, políticas (límites, vetos)
-│   ├── decisiones/         AAAA-MM-DD-asunto.md (inmutables)
-│   ├── reuniones/          actas
-│   ├── hojas-de-ruta/
-│   ├── resultados/
-│   └── informes/<rol>/     informes publicados
+│   ├── decisiones.md       registro: una línea por decisión
+│   ├── sesiones/           AAAA-MM-DD-tema.md (solo si hubo decisiones)
+│   ├── empresa/            definición, organigrama, políticas
+│   └── hojas-de-ruta/
 ├── conocimiento/           playbook, firmas/<firma>.md, mercado/, formacion/
 ├── roles/<rol>/            mandato.md, cuaderno.md, borradores/, posiciones/
 ├── privado/psicologia/
@@ -152,7 +153,7 @@ hq/
 ```
 
 **Qué no va en `hq`:**
-- los datos de la app: viven en MongoDB, y los informes los citan y congelan;
+- los datos de la app: viven en MongoDB; si una decisión se apoya en un número, se copia con su fecha;
 - los ficheros: viven en Drive y se enlazan por código de referencia;
 - los secretos.
 

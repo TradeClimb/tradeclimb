@@ -34,7 +34,8 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 
 ## Memoria de la empresa (HQ)
 
-- [~] Modelo de HQ: tipos de documento, independencia, alineación, cómo se decide (`hq.md`)
+- [~] Modelo de HQ: independencia, alineación, cómo se decide (`hq.md`)
+- [x] Memoria: solo resúmenes de sesión con decisiones y registro de decisiones (`decisiones.md`, `sesiones/`)
 - [~] Carpetas comunes, de conocimiento, exclusivas y restringidas, con la matriz de acceso (`hq.md`)
 - [ ] Formato para los agentes: Markdown con campos, JSON y PDF, o estilo comprimido. Regla de una página
   y resumen mensual del cuaderno
