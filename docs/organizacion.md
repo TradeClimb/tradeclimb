@@ -64,10 +64,41 @@ Un veto es un **no que obliga**. Solo lo tienen dos funciones de control:
 | **Veta** | Abrir una operación fuera de los límites; seguir operando una cuenta que ha tocado su límite del día; operar una firma o producto que Firmas no ha aprobado | Cualquier gasto sin caja o fuera de presupuesto: evaluaciones, resets, activaciones, suscripciones |
 | **No puede** | Obligar a operar, poner o cerrar órdenes, mover dinero | Obligar a gastar, mover dinero |
 
+### Qué límites
+
+Los límites van en cuatro niveles. En cada uno conviven dos capas:
+
+- **la regla de la firma**: externa, la mantiene Firmas, y saltársela cuesta la cuenta;
+- **el límite propio**: lo fija Riesgo y lo aprueba el CEO.
+
+**El propio nunca puede ser más flojo que el de la firma.** Aquí solo se fija qué tipos de límite hay;
+los valores son del plan de negocio.
+
+| Nivel | Límite | Regla de la firma (Lucid Flex) | Límite propio |
+|---|---|---|---|
+| **Operación** | Stop | — | Obligatorio en cada entrada |
+| | Riesgo máximo por entrada ($) | — | Sí; de él sale el tamaño |
+| | Contratos máximos | 20 micros | Sí |
+| | Instrumentos permitidos | Los de la firma | Sí |
+| **Día** (por cuenta) | Pérdida máxima del día | DLL de la firma | DLL propio, más estricto |
+| | Ganancia máxima del día | Consistencia: ningún día puede pasar del 40% del beneficio | Parar al llegar para no romperla |
+| | Operaciones o pérdidas seguidas máximas | — | Sí |
+| | Horario | — | Ventana en la que se opera |
+| **Cuenta** | Distancia mínima al suelo | Drawdown máximo | Con menos colchón se reduce el tamaño o se para |
+| **Cartera** (todas las cuentas) | Pérdida máxima del día sumando todas | — | Sí: la misma entrada copiada en tres cuentas es una sola decisión con el triple de riesgo |
+| | Cuentas activas a la vez | — | Sí |
+| | Firmas y productos permitidos | — | Los que haya aprobado Firmas |
+
+Finanzas tiene su propia lista, sobre el gasto:
+- tope de aportación del CEO;
+- coste máximo por evaluación;
+- evaluaciones en paralelo;
+- suscripciones.
+
 **Reglas:**
 
-1. **El veto se decide antes, no durante.** Los límites se fijan fuera de la sesión. Durante la sesión no
-   se negocia: el límite que estaba es el que vale.
+1. **Los límites se fijan fuera de la sesión.** Durante la sesión solo se pueden **apretar**, nunca
+   aflojar: el límite que había al abrir es el máximo que vale ese día.
 2. **Solo el CEO levanta un veto, y nunca en caliente.** Para levantarlo:
    - se escribe como decisión, con motivo, número y fecha de revisión;
    - no puede ser el mismo día que el veto ni durante una sesión;
