@@ -40,12 +40,16 @@ Lo que no puede es decidir por el CEO.
 
 Todos leen lo mismo al empezar, en este orden:
 
-1. **Constitución** (`README.md`): qué es TradeClimb, en qué fase está, cómo se trabaja y la línea dura
-   (nadie opera ni mueve dinero).
-2. **Estado actual** (`estado.md`): una página que mantiene la Oficina del CEO. Recoge la fase, los
-   objetivos vigentes, las decisiones recientes y las alertas abiertas. Es el índice para no tener que leerlo todo.
+1. **Constitución** (`README.md`): qué es TradeClimb, en qué fase está y con qué objetivos, cómo se trabaja
+   y la línea dura (nadie opera ni mueve dinero). Una página.
+2. **Registro de decisiones** (`decisiones.md`): lo que está decidido y por qué. Es lo que alinea.
 3. **Su mandato** y **su cuaderno**.
-4. Lo que su mandato diga: registro de decisiones, conocimiento, datos de la app.
+4. Lo demás (sesiones, informes, conocimiento, datos de la app) solo cuando lo necesitan.
+
+**Regla anti-papeleo.** Nadie está obligado a escribir nada más que lo que pide esta página.
+- Cada documento tiene que tener alguien que lo lea y un uso. Si no, no se escribe.
+- El resumen de una sesión cabe en una página.
+- Si un documento se queda viejo, se borra o se archiva; no se mantiene por mantener.
 
 ## La memoria: solo lo relevante
 
@@ -114,7 +118,7 @@ La Oficina del CEO **no es un agente aparte**: es la sesión principal de Claude
 - Orquesta: llama a cada empleado (subagente) cuando hace falta.
 - Recoge las posiciones a ciegas.
 - Redacta actas y decisiones.
-- Mantiene `estado.md`.
+- Mantiene el registro de decisiones y el cuaderno de sesiones.
 
 Es el único rol que lo lee todo, igual que el CEO. Su límite: no opina en nombre de otro rol. Si hace falta
 la opinión de Riesgo, se le pregunta a Riesgo.
@@ -165,9 +169,8 @@ Cómo se hace cumplir (permisos de cada agente) es de la fase técnica. La matri
 hq/
 ├── comun/
 │   ├── README.md           constitución
-│   ├── estado.md           estado actual (una página)
 │   ├── decisiones.md       registro: una línea por decisión
-│   ├── sesiones/           AAAA-MM-DD-tema.md (solo si hubo decisiones)
+│   ├── sesiones/           cuaderno de sesiones: AAAA-MM-DD-tema.md (solo si hubo decisiones)
 │   ├── informes/<tipo>/    cierres, revisiones, post-mortems, incidentes…
 │   ├── empresa/            definición, organigrama, políticas
 │   └── hojas-de-ruta/
@@ -195,5 +198,5 @@ Inclinación inicial: **una sola fuente**. Duplicar en JSON y PDF crea dos versi
 contradiciéndose. El PDF o la página para el CEO se generan desde el Markdown cuando hagan falta.
 
 Reglas candidatas:
-- `estado.md` cabe en una página;
+- la constitución y cada resumen de sesión caben en una página;
 - cada cuaderno se resume cada mes.
