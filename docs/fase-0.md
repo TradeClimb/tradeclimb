@@ -24,7 +24,7 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 - [x] Organigrama: departamentos con su responsable y plantilla inicial de 8 puestos (`organizacion.md`)
 - [x] Vetos y tipos de límite (`organizacion.md`)
 - [x] Criterio de skill frente a agente (`organizacion.md`)
-- [~] Oficina del CEO = la sesión principal, que llama a los subagentes (`hq.md`)
+- [x] Oficina del CEO = la sesión principal, que llama a los subagentes (`hq.md`)
 - [x] **Mandato de cada puesto** (`mandatos.md`): misión, qué optimiza, qué lee, qué escribe, qué veta, a quién informa,
   qué no hace nunca. Es el contrato de cada empleado
 - [ ] Skills nuevas: Estratega de prop firms y Estratega operativo
