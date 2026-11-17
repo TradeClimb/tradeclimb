@@ -90,3 +90,40 @@ TradeClimb tiene Google Drive (cuenta javier.tradeclimb) y Notion. No todo va en
 La app guardaria solo **enlaces** (`links: { drive, notion }`) en movimientos, trades y planes.
 Conexion prevista: primero a traves de Claude (servidor MCP de TradeClimb + conectores de Drive
 y Notion), directa desde la app solo cuando un caso lo pida. No se implementa hasta tener un uso.
+
+### Google Drive (propuesta, 2026-11-17)
+
+**Conexión.** Solo con la cuenta javier.tradeclimb. Ni el conector de Google de claude.ai ni ningún otro
+acceso a la cuenta personal. La vía más simple es **Google Drive para escritorio** (ya está instalado),
+con esa cuenta: monta la unidad como carpeta local y Claude la lee y escribe como cualquier carpeta, sin
+API ni OAuth. Alternativa si eso no sirve: un servidor MCP de Drive propio de TradeClimb, como el de
+Notion (`notion-tradeclimb`).
+
+**Carpetas.** Los justificantes se agrupan por tipo, porque la contabilidad los necesita juntos; el código
+de referencia ya dice de qué división y firma son. Lo que es de una cuenta concreta va con su firma.
+
+```
+TradeClimb/
+├── Empresa/            definición, marca y logos, fiscal
+├── Finanzas/
+│   ├── Recibos/AAAA/   cuotas, resets, suscripciones
+│   ├── Payouts/AAAA/   justificantes de cobro
+│   ├── Extractos/      bancos y Rise
+│   ├── Informes/       cierres mensuales y anuales
+│   └── Archivo/        Manager.io (2025-06 → 2026-04)
+├── Fondeo/
+│   ├── Futures/<Firma>/<Cuenta>/   certificados, contratos, capturas de breach, CSV de la plataforma
+│   └── CFDs/<Firma>/<Cuenta>/
+├── Capital externo/
+├── Capital/
+├── Apuestas/
+├── Technology/         exportaciones y copias de la base de datos
+└── Formación/          cursos, libros, PDFs de estrategias
+```
+
+**Nombres.** Fecha y código de referencia al estilo de Manager.io: `2026-11-16 FEE-FUT-LUC-25K-001.png`,
+`2026-02-27 PY-FUT-TDF-50K-006.pdf`. Ese mismo código va en `movements.reference`, así que cada apunte
+encuentra su justificante por el nombre.
+
+**Migración.** Lo que hay en `Documents\Trading` (Challenges, Payouts, Contabilidad, Informes) se reparte
+en esta estructura una vez montada la unidad.

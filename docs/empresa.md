@@ -15,10 +15,37 @@ personal no la marca la ley: hay que fijarla nosotros (ver Tesorería).
 hay una cosa en marcha: **Fondeo, mesa Futures** (tres evaluaciones Lucid Flex 25K abiertas el
 2026-11-16, más la Tradeify 50K). Todo lo demás está en pausa.
 
-*Abierto:*
-- qué dejó el default: deuda pendiente y caja disponible;
-- con qué presupuesto se paga la resurrección;
-- qué cuenta como "resucitada".
+**Punto de partida.** Caja de TradeClimb: 0. Todo lo que entra es una **aportación del CEO**, con un tope de
+**350 €** ("ideal mucho menos"). Ya se han gastado $136,50 en las tres Lucid Flex 25K (cupón VAULT del 30%:
+$45,50 cada una). Está quemada la …002. La …001 sigue viva tras tocar el DLL el primer día, y a la …003
+le quedan unos $400 hasta el suelo.
+
+**Qué es "resucitada".** Primero, una cuenta fondeada. Después, un payout que haga girar la rueda.
+
+### Fases (propuesta: los umbrales se pueden ajustar)
+
+| Fase | Objetivo | Sale cuando | Se para si |
+|---|---|---|---|
+| **0. Ejecución** | Operar con stop bracket en cada entrada y con el DLL propio | 10 sesiones seguidas sin romper reglas, en las evaluaciones vivas | — |
+| **1. Fondeada** | Pasar una Lucid Flex 25K | Una cuenta fondeada | Se acaban los 350 € sin fondeada: se para 30 días y se revisa con estrategia y psicología. No hay segunda aportación sin esa revisión |
+| **2. Primer payout** | Cobrar de la fondeada | Payout cobrado | Se quema la fondeada antes de cobrar: vuelta a la fase 1 con lo que quede del tope |
+| **3. Rueda** | Que las evaluaciones se paguen con payouts | Tres payouts y reserva de cuatro evaluaciones | — |
+
+**Por qué hay una fase 0.** Las 21 primeras entradas se operaron sin stop: aciertas el 43% y ganas
+0,40 por cada 1 que pierdes, así que harían falta un 71% de aciertos. Con eso, el modelo de sizing da una
+probabilidad de pasar cercana a 0. Comprar más evaluaciones así gasta el tope sin opciones. **No se compra
+una evaluación nueva mientras la fase 0 no esté superada.**
+
+**Las cuentas del payout** (reglas de la Lucid Flex fondeada, leídas el 2026-11-17):
+- Hacen falta 5 días de al menos $100.
+- Se puede retirar hasta el 50% del beneficio, con un tope de $1.000, y te llevas el 90%.
+- Para cobrar $500 hay que ganar $1.000 en la fondeada; te llegan $450.
+- **Un solo payout devuelve la aportación entera.**
+
+**Reparto de los payouts (propuesta):**
+- El 1.º repone la reserva hasta tener dos evaluaciones y el resto devuelve la aportación del CEO.
+- Del 2.º en adelante: la mitad a la reserva de evaluaciones y la mitad al CEO.
+- Mientras quede deuda con el CEO, no se despausa ninguna otra división.
 
 ## Divisiones
 
