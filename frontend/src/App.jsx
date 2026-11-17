@@ -22,6 +22,11 @@ function useTheme() {
   });
   useEffect(() => {
     try { localStorage.setItem("tc_theme", theme); } catch { /* sin storage */ }
+    // Suelta, el fondo de la pagina sigue al tema (se ve al hacer scroll elastico).
+    // Embebida no se toca: el body es de la app anfitriona.
+    if (document.body.hasAttribute("data-tc-standalone")) {
+      document.body.style.background = theme === "dark" ? "#0d0c0a" : "#f6f3ec";
+    }
   }, [theme]);
   return [theme, () => setTheme(theme === "dark" ? "light" : "dark")];
 }
