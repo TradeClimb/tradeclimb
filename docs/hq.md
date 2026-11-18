@@ -1,6 +1,6 @@
-# HQ: la memoria de la empresa y cómo trabajan los agentes (propuesta)
+# HQ: la memoria de la empresa y cómo trabajan los agentes
 
-Estado: **propuesta** (2026-11-17). Irá al repo `hq` de la organización de GitHub cuando exista.
+Estado: **aprobado** (2026-11-18, decisión 21). La oficina es Google Drive (javier.tradeclimb); GitHub, solo lo técnico.
 
 ## El problema
 
@@ -40,9 +40,9 @@ Lo que no puede es decidir por el CEO.
 
 Todos leen lo mismo al empezar, en este orden:
 
-1. **Constitución** (`README.md`): qué es TradeClimb, en qué fase está y con qué objetivos, cómo se trabaja
+1. **Constitución** (`Dirección/Constitución`): qué es TradeClimb, en qué fase está y con qué objetivos, cómo se trabaja
    y la línea dura (nadie opera ni mueve dinero). Una página.
-2. **Registro de decisiones** (`decisiones.md`): lo que está decidido y por qué. Es lo que alinea.
+2. **Registro de decisiones** (`Dirección/Decisiones`, una hoja): lo que está decidido y por qué. Es lo que alinea.
 3. **Su mandato** y **su cuaderno**.
 4. Lo demás (sesiones, informes, conocimiento, datos de la app) solo cuando lo necesitan.
 
@@ -89,7 +89,7 @@ Lo diario (saldos, márgenes, P&L del día) es operativa: se mira en el panel y 
 | **Due diligence de firma** | Antes de aprobar una firma o producto nuevo | Reglas, coste, valor esperado, fiabilidad de pagos, reputación | Estratega de prop firms, con el CFO |
 | **Propuesta** | Antes de gastar en algo nuevo (herramienta, bot, división) | Problema, coste, retorno, alternativas, criterio para pararlo | Quien propone: CTO, Investigador… |
 
-Los informes van a `comun/informes/<tipo>/` con fecha en el nombre. La frecuencia exacta y quién los
+Los informes van a la carpeta del departamento que los firma, con fecha en el nombre. Se quieren en PDF: el cómo, más adelante. La frecuencia exacta y quién los
 prepara se fijan con el calendario de gobierno, en la fase 1.
 
 ## Cómo se decide
@@ -100,17 +100,6 @@ prepara se fijan con el calendario de gobierno, en la fase 1.
 4. La Oficina del CEO pone los desacuerdos sobre la mesa, sin fabricar consensos.
 5. El CEO decide. La decisión entra en el registro y en el resumen de la sesión.
 6. Cuando llega la revisión, se compara lo que pasó con lo que se esperaba.
-
-## GitHub como sistema de gobierno
-
-GitHub encaja con esto sin herramientas extra:
-
-- **Pull request = propuesta.** Si el CRO quiere cambiar un límite, abre un PR contra la política. La
-  descripción explica el porqué y los números. **Fusionarlo es la decisión del CEO**, y el historial de git es
-  la auditoría.
-- **Issue = alerta o tarea entre roles.** "Estratega de prop firms: Lucid ha cambiado la regla de consistencia" se
-  asigna al CRO.
-- **Historial = memoria.** Cada versión de cada plan y cada política queda guardada con su fecha y su motivo.
 
 ## Oficina del CEO: la sesión principal
 
@@ -126,74 +115,48 @@ la opinión del CRO, se le pregunta al CRO.
 *A explorar:* qué costaría que los agentes fueran **proactivos**, es decir, que se lanzaran solos por
 calendario o por eventos en vez de esperar a que se les llame. De momento son reactivos.
 
-## Carpetas y acceso
+## La oficina: Google Drive
 
-Tres tipos de carpeta:
+Como en una empresa real: una unidad compartida, ordenada por departamento. Los documentos son Google Docs
+y los registros, Google Sheets; Drive guarda sus versiones. Los ficheros que vienen de fuera (recibos,
+extractos, capturas, CSV) van en la carpeta del departamento que los usa y se nombran con su código
+(`codigos.md`).
 
-| Tipo | Quién lee | Quién escribe | Para qué |
-|---|---|---|---|
-| **Común** (`comun/`) | Todos, al empezar si su mandato lo pide | El dueño de cada documento | Lo que alinea: constitución, registro de decisiones, cuaderno de sesiones, documentos vivos |
-| **Conocimiento** (`conocimiento/`) | Todos, **solo cuando lo necesitan** | El rol dueño de cada tema | Base global de consulta: playbook, firmas, mercado, formación |
-| **Exclusiva** (`roles/<puesto>/`) | Solo ese puesto, el Jefe de gabinete y el CEO | Solo ese puesto | Su mandato, su cuaderno, sus borradores y sus posiciones a ciegas |
+```
+TradeClimb/
+├── Dirección/      constitución, registro de decisiones, actas, hojas de ruta, organigrama y mandatos
+├── Mesa/           playbook, fichas de firma, cuentas (certificados, capturas, CSV)
+├── Control/        política de límites, post-mortems, incidentes
+├── Finanzas/       presupuesto, cierres, recibos, payouts, extractos, fiscal, archivo de Manager.io
+├── I+D/            investigaciones y propuestas
+├── Tecnología/     copias de la base de datos
+└── Privado/        psicología (acceso restringido)
+```
 
-Más una carpeta **restringida**, `privado/psicologia/`. La leen solo el Psicólogo, el Jefe de gabinete y el CEO.
+**Acceso por carpeta de departamento.** Cada puesto lee Dirección y su departamento; lo demás, según la
+matriz. `Privado/` solo lo leen el Psicólogo, el Jefe de gabinete y el CEO.
 
-**Publicar.** Un rol trabaja en su carpeta exclusiva. Si algo suyo cambia una política o el conocimiento
-común, lo propone (un PR) y, una vez aprobado, pasa a la carpeta común. Las posiciones a ciegas no se publican: las
-recoge la Oficina cuando todos han entregado.
+### Matriz de acceso
 
-### Matriz de acceso (propuesta)
+Los datos de la app son de solo lectura, salvo para el CFO.
 
-Lectura. Escribir, cada uno en su carpeta exclusiva. Los datos de la app son de solo lectura, salvo para
-Operaciones.
-
-| Puesto | Común | Conocimiento | Psicología | Relato del trader (diario, notas y emoción de cada trade) | Datos de la app |
+| Puesto | Dirección | Su departamento | Psicología | Relato del trader (diario, notas y emoción de cada trade) | Datos de la app |
 |---|---|---|---|---|---|
-| Jefe de gabinete | Sí | Sí | Sí | Sí | Todo |
-| Estratega de prop firms | Sí | Sí | No | No | Firmas, planes, reglas, estado de cuentas, movimientos |
-| Estratega operativo | Sí | Sí | No | Solo notas de setup | Trades |
-| Psicólogo | Sí | Sí | **Sí** | Sí | Trades, sesiones |
-| **CRO** | Sí | Sí | **No** | **No** | Cuentas, reglas, trades (sin notas) |
-| CFO | Sí | Sí | No | No | **Escribe** trades y movimientos; lee cuentas y tesorería |
-| Investigador | Sí | Sí | No | No | Trades (sin notas) |
-| CTO | Sí | Sí | No | No | Esquema; sin datos personales |
+| Jefe de gabinete | Sí | Todos | Sí | Sí | Todo |
+| Estratega de prop firms | Sí | Mesa | No | No | Firmas, planes, reglas, estado de cuentas, movimientos |
+| Estratega operativo | Sí | Mesa | No | Solo notas de setup | Trades |
+| Psicólogo | Sí | Mesa | **Sí** | Sí | Trades, sesiones |
+| **CRO** | Sí | Control | **No** | **No** | Cuentas, reglas, trades (sin notas) |
+| CFO | Sí | Finanzas | No | No | **Escribe** trades y movimientos; lee cuentas y tesorería |
+| Investigador | Sí | I+D | No | No | Trades (sin notas) |
+| CTO | Sí | Tecnología | No | No | Esquema; sin datos personales |
 
-Cómo se hace cumplir (permisos de cada agente) es de la fase técnica. La matriz dice qué debe cumplirse.
+**Cuaderno y posiciones a ciegas** de cada puesto: en una subcarpeta propia dentro de su departamento.
 
-## Estructura del repo `hq`
+**Cómo leen los agentes.** Drive para escritorio muestra los Google Docs como enlaces, no como contenido.
+Hace falta un conector de Drive con la cuenta javier.tradeclimb, nunca la personal. Lo monta el CTO.
 
-```
-hq/
-├── comun/
-│   ├── README.md           constitución
-│   ├── decisiones.md       registro: una línea por decisión
-│   ├── sesiones/           cuaderno de sesiones: AAAA-MM-DD-tema.md (solo si hubo decisiones)
-│   ├── informes/<tipo>/    cierres, revisiones, post-mortems, incidentes…
-│   ├── empresa/            definición, organigrama, políticas
-│   └── hojas-de-ruta/
-├── conocimiento/           playbook, firmas/<firma>.md, mercado/, formacion/
-├── roles/<puesto>/         mandato.md, cuaderno.md, borradores/, posiciones/
-├── privado/psicologia/
-└── .claude/                agents/ y skills/ (fase técnica)
-```
+## GitHub: solo lo técnico
 
-**Qué no va en `hq`:**
-- los datos de la app: viven en MongoDB; si una decisión se apoya en un número, se copia con su fecha;
-- los ficheros: viven en Drive y se enlazan por código de referencia;
-- los secretos.
-
-## A estudiar: formato para los agentes
-
-Objetivo: que cada agente lea poco y preciso, y que el CEO lea cómodo. Opciones sobre la mesa:
-
-- **Markdown esquemático, con campos al principio.** El agente lee los campos y el CEO lee el texto, en un
-  solo fichero.
-- **Duplicar en JSON para los agentes y PDF para el CEO.**
-- **Estilo comprimido** (caveman).
-
-Inclinación inicial: **una sola fuente**. Duplicar en JSON y PDF crea dos versiones que acaban
-contradiciéndose. El PDF o la página para el CEO se generan desde el Markdown cuando hagan falta.
-
-Reglas candidatas:
-- la constitución y cada resumen de sesión caben en una página;
-- cada cuaderno se resume cada mes.
+Repo privado con el código de la app y de los agentes (definiciones y skills). Sin secretos. Cuántos repos
+y si hace falta organización se decide en la fase técnica.
