@@ -84,7 +84,7 @@ mejor modelo de cuentas que el prototipo:
 TradeClimb tiene Google Drive (cuenta javier.tradeclimb) y Notion. No todo va en MongoDB:
 
 - **MongoDB**: solo los datos con los que la app calcula (trades, cuentas, planes, movimientos, sesiones).
-- **Google Drive** (javier.tradeclimb): la oficina. Documentos, registros y ficheros, por departamento (`hq.md`).
+- **Google Drive** (javier.tradeclimb): la oficina. Documentos, registros y ficheros, por departamento (Drive: `Dirección/Cómo trabajamos (HQ)`).
 - **GitHub**: solo lo técnico (código de la app y de los agentes).
 
 La app guardaria solo **enlaces** (`links: { drive }`) en movimientos, trades y planes.
@@ -93,8 +93,8 @@ y Notion), directa desde la app solo cuando un caso lo pida. No se implementa ha
 
 ### Google Drive
 
-Estructura, acceso y conexión: `hq.md` (decisión 21). Los ficheros se nombran con su código de referencia
-(`codigos.md`), que ya lleva la fecha: `PY-FUT-TDF-50K-006-260227.pdf`. Ese mismo código va en
+Estructura, acceso y conexión: Drive, `Dirección/Cómo trabajamos (HQ)` (decisión 21). Los ficheros se nombran con su código de referencia
+(Drive: `Finanzas/Códigos de referencia`), que ya lleva la fecha: `PY-FUT-TDF-50K-006-260227.pdf`. Ese mismo código va en
 `movements.reference`, así que cada apunte encuentra su justificante por el nombre.
 
 **Migración.** Lo que hay en `Documents\Trading` (Challenges, Payouts, Contabilidad, Informes) se reparte
