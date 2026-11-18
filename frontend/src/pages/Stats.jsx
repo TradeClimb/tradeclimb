@@ -5,6 +5,9 @@ import { useApi } from "../lib/useApi.js";
 import { ACCOUNT_COLORS, money, pct, shortAcct, tone } from "../lib/format.js";
 
 
+const pct1 = (v) => (v == null || !Number.isFinite(v) ? "—" : `${(v * 100).toFixed(1)}%`);
+const num = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(2));
+
 /** Escala de 0 a 100%: lo que aciertas (con su intervalo) frente a lo que necesitas. */
 function EdgeScale({ e }) {
   const at = (v) => `${(v * 100).toFixed(1)}%`;
@@ -42,6 +45,7 @@ export default function Stats() {
   const [accounts, ov, setups, trades] = data || [[], null, [], []];
   const numberOf = Object.fromEntries(accounts.map((a) => [String(a._id), a.externalAccountNumber]));
   const e = ov?.edge;
+  const r = ov?.ratios;
   // Curva solo de cuentas abiertas (o de la elegida).
   const ids = accounts.map((a) => String(a._id));
   const curveIds = acct ? [acct] : accounts.filter((a) => a.status === "active").map((a) => String(a._id));
@@ -56,6 +60,25 @@ export default function Stats() {
       />
 
       <Status error={error} loading={loading && !data}>
+        {r && (
+          <Section title="Ratios" hint={`${r.days} días`}>
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+              <Figure label="ROI sobre capital" value={pct1(r.roiCapital)} toneClass={tone(r.roiCapital)} />
+              <Figure label="ROI sobre cuotas" value={pct1(r.roiFees)} toneClass={tone(r.roiFees)} />
+              <Figure label="Sharpe" value={num(r.sharpe)} toneClass={tone(r.sharpe)} />
+              <Figure label="Sortino" value={num(r.sortino)} toneClass={tone(r.sortino)} />
+              <Figure label="profit factor" value={ov.summary.profitFactor === Infinity ? "∞" : num(ov.summary.profitFactor)} />
+              <Figure label="payoff (ganancia / pérdida media)" value={num(e?.b)} />
+              <Figure label="esperanza por trade" value={money(ov.summary.expectancy)} toneClass={tone(ov.summary.expectancy)} />
+              <Figure label="factor de recuperación" value={num(r.recoveryFactor)} toneClass={tone(r.recoveryFactor)} />
+              <Figure label="drawdown máximo" value={money(r.maxDrawdown)} note={pct1(r.maxDrawdownPct)} toneClass={r.maxDrawdown < 0 ? "text-neg" : ""} />
+              <Figure label="días ganadores" value={pct(r.winningDays)} />
+              <Figure label="mejor / peor día" value={`${money(r.bestDay)} / ${money(r.worstDay)}`} />
+              <Figure label="racha máx. de pérdidas" value={r.maxLossStreak} />
+            </div>
+          </Section>
+        )}
+
         {e && e.p != null && (
           <Section
             title={e.b == null ? "Sin pérdidas todavía" : e.p >= e.breakEvenP ? "Aciertas más de lo que necesitas" : "Aciertas menos de lo que necesitas"}

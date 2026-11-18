@@ -201,3 +201,48 @@ export function summary(trades) {
     maxDrawdown: maxDd,
   };
 }
+
+/**
+ * Ratios de rendimiento sobre dias de trading (retorno diario = neto del dia / capital).
+ * Sin tasa libre de riesgo y anualizados con 252 dias. Con pocos dias son orientativos.
+ * capital: suma de saldos iniciales; fees: cuotas pagadas por esas cuentas.
+ */
+export function ratios({ trades = [], capital = 0, fees = 0, tz = TRADING_TZ }) {
+  const days = Object.values(dailyNets(trades, tz));
+  const n = days.length;
+  const net = sum(days);
+  const r = capital ? days.map((v) => v / capital) : [];
+  const mean = r.length ? sum(r) / r.length : null;
+  const sd = r.length > 1 ? Math.sqrt(sum(r.map((x) => (x - mean) ** 2)) / (r.length - 1)) : null;
+  const down = r.length ? Math.sqrt(sum(r.map((x) => Math.min(0, x) ** 2)) / r.length) : null;
+
+  // Drawdown maximo sobre la curva de cierres diarios
+  let cum = 0, peak = 0, maxDd = 0;
+  for (const v of days) { cum += v; peak = Math.max(peak, cum); maxDd = Math.min(maxDd, cum - peak); }
+
+  // Racha maxima de perdidas, por entrada (parciales juntos)
+  const entries = new Map();
+  for (const t of [...trades].sort((a, b) => new Date(a.entryAt) - new Date(b.entryAt))) {
+    const k = `${t.account}|${new Date(t.entryAt).toISOString()}`;
+    entries.set(k, (entries.get(k) || 0) + (t.netPnl || 0));
+  }
+  let streak = 0, maxLossStreak = 0;
+  for (const v of entries.values()) { streak = v < 0 ? streak + 1 : 0; maxLossStreak = Math.max(maxLossStreak, streak); }
+
+  const winDays = days.filter((v) => v > 0).length;
+  return {
+    days: n,
+    net,
+    roiCapital: capital ? net / capital : null,
+    roiFees: fees ? net / fees : null,
+    sharpe: sd ? (mean / sd) * Math.sqrt(252) : null,
+    sortino: down ? (mean / down) * Math.sqrt(252) : null,
+    maxDrawdown: maxDd,
+    maxDrawdownPct: capital ? maxDd / capital : null,
+    recoveryFactor: maxDd ? net / -maxDd : null,
+    winningDays: n ? winDays / n : null,
+    bestDay: n ? Math.max(...days) : null,
+    worstDay: n ? Math.min(...days) : null,
+    maxLossStreak,
+  };
+}
