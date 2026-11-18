@@ -16,7 +16,7 @@ const DEPARTMENTS = [
     name: "Mesa",
     brand: "Futures",
     color: "var(--futures)",
-    nav: [["/", "Cuentas"], ["/trades", "Trades"], ["/rendimiento", "Rendimiento"]],
+    nav: [["/", "Rotación"], ["/trades", "Trades"], ["/rendimiento", "Rendimiento"]],
   },
   { name: "Finanzas", color: "var(--gold)", nav: [["/finanzas", "Finanzas"]] },
 ];
