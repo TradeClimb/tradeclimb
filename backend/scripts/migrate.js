@@ -56,9 +56,9 @@ const FIRMS = {
 };
 
 const ACCOUNTS = [
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700001", code: "FUT-LUC-25K-014", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700002", code: "FUT-LUC-25K-015", phase: "phase_1", balance: 25000, opened: "2026-11-16", burned: "2026-11-17" },
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700003", code: "FUT-LUC-25K-016", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
+  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700001", code: "FUT-LUC-25K-014", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16" },
+  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700002", code: "FUT-LUC-25K-015", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16", burned: "2026-11-17" },
+  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700003", code: "FUT-LUC-25K-016", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16" },
 ];
 
 // Pagadas por el CEO con dinero personal (treasury CEO = aportacion). Cambio BCE del 16 nov: 0.90794 EUR/USD.
@@ -117,7 +117,7 @@ export async function migrate(csvFiles = []) {
         createdAt: madrid(`${a.opened} 09:00:00`),
       });
     }
-    if (a.code && acc.code !== a.code) await Account.updateOne({ _id: acc._id }, { code: a.code });
+    await Account.updateOne({ _id: acc._id }, { code: a.code, riskMicros: a.riskMicros });
     if (a.burned) {
       await AccountGroup.updateOne({ _id: acc.accountGroup }, { outcome: "burned", burnedAt: madrid(`${a.burned} 16:30:00`) });
       await Account.updateOne({ _id: acc._id }, { status: "burned" });

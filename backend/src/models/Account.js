@@ -13,6 +13,8 @@ const accountSchema = new mongoose.Schema(
     externalAccountNumber: { type: String, trim: true },
     /** Codigo interno SEG-FIRMA-TAMANO-NNN (FUT-LUC-25K-014). Lo asigna Claude. */
     code: { type: String, trim: true, uppercase: true },
+    /** Riesgo por trade en micros, fijado por el CRO (modelo de riesgo o decision ejecutiva). */
+    riskMicros: { type: Number, min: 0 },
     currency: { type: String, default: "USD" },
     initialBalance: { type: Number, default: 0 },
     status: { type: String, enum: ["active", "passed", "burned", "closed"], default: "active" },

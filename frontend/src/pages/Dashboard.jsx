@@ -1,7 +1,7 @@
 import Ascent, { liveStatus } from "../components/Ascent.jsx";
 import { PageHead, Figure, Section, Status, Empty } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
-import { dayKey, dayLabel, eur, money, pct, shortAcct, tone } from "../lib/format.js";
+import { dayKey, dayLabel, money, pct, shortAcct, tone } from "../lib/format.js";
 
 const TAG = { pos: "tag-ok", warn: "tag-warn", neg: "tag-bad" };
 const sum = (xs, f) => xs.reduce((s, x) => s + (f(x) ?? 0), 0);
@@ -43,6 +43,10 @@ function Card({ a }) {
         <span className={`tag ${TAG[t]}`}>{status}</span>
       </div>
       <div className="text-muted">{plan(a)}</div>
+      <div className="mt-2 flex items-baseline gap-2">
+        <span className="text-[22px] font-semibold leading-none text-gold">{a.riskMicros ?? "—"}</span>
+        <span className="text-muted">{a.riskMicros === 1 ? "micro por trade" : "micros por trade"}</span>
+      </div>
       {p != null && (
         <div className="mt-3 flex items-center gap-2">
           <div className="h-[6px] flex-1 rounded-full bg-[var(--surface-2)]">
@@ -77,19 +81,14 @@ function nextActions(accounts) {
 
 /** Portada de la mesa: la rotacion de cuentas. */
 export default function Dashboard() {
-  const year = String(new Date().getFullYear());
-  const { data, error, loading } = useApi(["/accounts", ["/movements/summary", { year }], ["/movements", { type: "EV" }]]);
-  const [accounts, fin, evs] = data || [[], null, []];
+  const { data, error, loading } = useApi("/accounts");
+  const accounts = data || [];
 
   const open = accounts.filter((a) => a.status === "active");
   const closed = accounts.filter((a) => a.status !== "active");
   const passed = closed.filter((a) => a.status === "passed").length;
   const funded = accounts.filter((a) => a.phase === "funded" || a.status === "passed").length;
   const fees = sum(accounts, (a) => a.money?.fees);
-  const lastEv = evs[0];
-  const evEur = lastEv ? (lastEv.currency === "EUR" ? lastEv.amount : lastEv.fxRate ? lastEv.amount * lastEv.fxRate : null) : null;
-  const left = fin?.contribution?.left;
-  const canBuy = evEur && left != null ? Math.max(0, Math.floor(left / evEur)) : null;
   const actions = nextActions(accounts);
 
   const firms = Object.entries(accounts.reduce((m, a) => ((m[firmOf(a)] ??= []).push(a), m), {}));
@@ -100,7 +99,6 @@ export default function Dashboard() {
       <Status error={error} loading={loading && !data}>
         <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
           <Figure big label="cuentas abiertas" value={open.length} />
-          <Figure label="presupuesto del CEO" value={left == null ? "—" : eur(left)} note={canBuy != null && lastEv ? `${canBuy} cuentas más a ${money(lastEv.amount, false)}` : null} />
           <Figure label="tasa de paso" value={closed.length ? pct(passed / closed.length) : "—"} note={`${passed} de ${closed.length} cerradas`} />
           <Figure label="coste por fondeada" value={funded ? money(fees / funded, false) : "—"} note={`${money(fees, false)} en cuotas`} />
         </div>

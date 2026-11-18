@@ -115,6 +115,7 @@ export default function Ascent({ account }) {
       <div className="flex min-w-0 flex-col gap-4">
         <Rope account={account} />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Num label="micros por trade" value={account.riskMicros ?? "—"} toneClass="text-gold" />
           <Num label="puede perder hoy" value={money(room, false)} toneClass={`text-${riskTone(s)}`} />
           <Num label="P&L de hoy" value={money(s.todayPnl)} toneClass={s.todayPnl > 0 ? "text-pos" : s.todayPnl < 0 ? "text-neg" : ""} />
           <Num label="hasta el suelo" value={money(s.cushion, false)} />
@@ -122,8 +123,7 @@ export default function Ascent({ account }) {
           <Num label="días operados" value={s.daysTraded} />
           <Num label={s.maxDayAllowed != null ? `mejor día, máx. ${money(s.maxDayAllowed, false)}` : "mejor día"} value={money(s.bestDay, false)} toneClass={s.maxDayAllowed != null && s.bestDay > s.maxDayAllowed ? "text-warn" : ""} />
           <Num label="cuota" value={money(account.money?.fees ?? 0, false)} />
-          <Num label="cobrado" value={money(account.money?.payouts ?? 0, false)} />
-        </div>
+                  </div>
         {rules.length > 0 && (
           <details className="text-[13px]">
             <summary className="w-fit cursor-pointer text-muted hover:text-fg">Reglas</summary>

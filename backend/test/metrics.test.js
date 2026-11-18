@@ -20,11 +20,11 @@ const tradesOf = (acct) =>
 const at = (d, h = 12) => zonedTime(...d.split("-").map(Number), h);
 const state = (acct, now) => accountState({ initialBalance: 25000, trades: tradesOf(acct), rules: LUCID, now });
 
-describe("trades reales 16-17 nov (cuadrados con Tradovate)", () => {
+describe("trades reales 16-18 nov (cuadrados con Tradovate)", () => {
   it("saldos netos por cuenta", () => {
-    expect(state("LFE02599636700001", at("2026-11-18")).netPnl).toBeCloseTo(-298.5, 2);
+    expect(state("LFE02599636700001", at("2026-11-18", 23)).balance).toBeCloseTo(24919.5, 2); // Tradovate 18 nov
     expect(state("LFE02599636700002", at("2026-11-18")).balance).toBeCloseTo(23970.5, 2);
-    expect(state("LFE02599636700003", at("2026-11-18")).netPnl).toBeCloseTo(-277.5, 2);
+    expect(state("LFE02599636700003", at("2026-11-18", 23)).balance).toBeCloseTo(25021, 2); // Tradovate 18 nov
   });
 
   it("el suelo de 003 sube a 24.324 por el cierre del 16 y no cuenta el dia en curso", () => {
