@@ -1,5 +1,7 @@
-# 2026-11-18 · Tesorería
+# 2026-11-18 · Tesorería y contabilidad
 
 - **Decisión 18:** Wise (USD + EUR) es la única cuenta de TradeClimb. Revolut queda personal; las aportaciones del CEO salen de ahí. Imagin y Santander, sin uso.
 - **Hechos:** Revolut es maltesa; Wise, belga (Wise Europe SA); Imagin y Santander, españolas. Todas abiertas.
 - **Pendiente:** por qué vía paga cada firma (ficha de firma). Modelo 720 si el saldo en el extranjero pasa de 50.000 € (CFO).
+- **Decisión 19:** desde ahora se registra en la app. Manager.io queda aparcado con su histórico.
+- **Descartado por ahora:** migrarlo todo a la app (no está madura) y un MCP local sobre la API2 de Manager.io.

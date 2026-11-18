@@ -68,23 +68,22 @@ cuando se migre.
 (`PY-FUT-TDF-50K-270226-006`: tipo-mesa-firma-tamaño-fecha-cuenta). Hubo pausa en el trading desde
 junio de 2026 y quedan apuntes sin registrar.
 
-**Objetivo del usuario:** dejar Manager.io o, como mínimo, que Claude lo alimente para no apuntar a mano.
+*Decidido* (2026-11-18, decisión 19):
 
-**Recomendación (abierta):** migrar a la app, no integrar.
-
-- Al ser solo una marca, lo que hace falta es contabilidad de gestión (caja, costes e ingresos por
-  división y por firma, payouts), no libros por partida doble.
-- Manager.io se dejó de usar por la fricción de apuntar a mano. Integrar exige tenerlo corriendo como
-  servidor para su API, y seguiría siendo un segundo sitio.
-- `movements` ya cubre la mayor parte. Faltarían:
-  - cuentas de tesorería;
-  - división y categoría por apunte;
+- **Desde ahora se registra en la app** (`movements`). Cada apunte lleva:
+  - cuenta de tesorería;
+  - división y categoría;
   - moneda y cambio EUR/USD;
-  - aportaciones y retiradas del dueño (lo que Manager.io llama capital aportado y salario).
-- El código de referencia de Manager.io pasa a `movements.reference`.
-- Antes de apagar Manager.io: confirmar con tradeclimb-fiscal qué registros pide Hacienda a una persona física.
+  - código de referencia (la convención de Manager.io).
 
-*Abierto:* qué hacer con el histórico (importarlo o no) y cuándo completar lo que falta por registrar.
+  También se registran las aportaciones y retiradas del CEO.
+- **Manager.io queda aparcado**, con su histórico dentro. No se importa ni se integra por ahora.
+
+*Abierto:*
+- el futuro de Manager.io: importar el histórico, o un MCP local sobre su API2 (Desktop 26.2 la tiene; no
+  está confirmado que admita escritura);
+- qué hacer con lo que falta por registrar desde abril de 2026;
+- qué registros pide Hacienda (tradeclimb-fiscal), antes de la primera renta con ingresos.
 
 ## Tesorería
 
