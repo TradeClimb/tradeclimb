@@ -5,3 +5,4 @@
 - **Pendiente:** por qué vía paga cada firma (ficha de firma). Modelo 720 si el saldo en el extranjero pasa de 50.000 € (CFO).
 - **Decisión 19:** desde ahora se registra en la app. Manager.io queda aparcado con su histórico.
 - **Descartado por ahora:** migrarlo todo a la app (no está madura) y un MCP local sobre la API2 de Manager.io.
+- **Decisión 20:** códigos de referencia v2 (`codigos.md`). Manager.io tenía 137 apuntes; 9 tipos de fallo corregidos. Las tres Lucid Flex: `FUT-LUC-25K-014` a `-016`.

@@ -17,6 +17,7 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 - [x] Tesorería: Wise es la cuenta de TradeClimb; Revolut, personal (`empresa.md`, decisión 18)
 - [x] Contabilidad: se registra en la app; Manager.io aparcado (`empresa.md`, decisión 19). Abierto: su
   histórico, lo que falta por registrar desde abril y qué pide Hacienda
+- [x] Códigos de referencia v2 (`codigos.md`, decisión 20)
 - [ ] Marca y comunidad: aparcado, no está decidido construir una marca
 
 ## Organigrama y empleados
@@ -51,7 +52,8 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
   para la empresa
 - [ ] Esquema de datos de la app: cuatro decisiones abiertas en `esquema.md` (reglas por plan, límites
   propios, diario de sesiones, `lastSync`). Revisar con los límites de `organizacion.md`. `movements`
-  necesita cuenta de tesorería, división, categoría, moneda, cambio y aportaciones del CEO (decisión 19)
+  necesita cuenta de tesorería, división, categoría, moneda, cambio y aportaciones del CEO (decisión 19), y
+  generar los códigos de `codigos.md` (decisión 20)
 - [ ] MongoDB Atlas: base de datos `tradeclimb` y `MONGODB_URI` (lo pone el CEO)
 
 ## Sueltos
