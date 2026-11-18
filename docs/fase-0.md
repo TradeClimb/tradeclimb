@@ -38,13 +38,14 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 - [x] Modelo de HQ: independencia, alineación, cómo se decide (`hq.md`)
 - [x] Memoria: solo resúmenes de sesión con decisiones y registro de decisiones
 - [x] La oficina es Google Drive, por departamentos, con Docs y Sheets; GitHub solo para lo técnico (`hq.md`, decisión 21)
-- [ ] Montar la estructura de carpetas en Drive y pasar a ella los documentos de `docs/` (Docs y Sheets)
+- [x] Estructura de carpetas en Drive (`Mi unidad/TradeClimb`)
+- [ ] Pasar a Drive los documentos de `docs/` (Docs y Sheets)
 - [ ] Repo privado en GitHub para la app y los agentes
 - [ ] Informes en PDF: cómo se generan
 
 ## Sistemas
 
-- [ ] Conector de Drive con la cuenta javier.tradeclimb, nunca la personal, para que los agentes lean
+- [x] Conector de Drive (`gdrive-tradeclimb`, workspace-mcp 2.3.0) con la cuenta javier.tradeclimb, nunca la personal, para que los agentes lean
   Docs y Sheets
 - [ ] Notion: migrar las sesiones de psicología a `Privado/` en Drive y dejar de depender de él
   para la empresa
