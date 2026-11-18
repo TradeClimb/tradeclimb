@@ -1,7 +1,7 @@
 # Mandatos
 
 Estado: **aprobados** (2026-11-17, decisión 16). Un mandato por puesto: es el contrato del empleado, lo que le hace
-ser él y no otro. Cuando exista `hq`, cada uno pasa a `roles/<puesto>/mandato.md`.
+ser él y no otro. Cuando se monte Drive, cada uno pasa a la carpeta de su departamento.
 
 ## Común a todos
 
@@ -45,7 +45,7 @@ choques sale el valor de tenerlos separados.
 - **Lee:**
   - firmas, planes, reglas y estado de las cuentas;
   - fuentes públicas: webs de las firmas, cambios de reglas, reseñas y fiabilidad de pagos.
-- **Escribe:** la ficha de cada firma (`conocimiento/firmas/`), las due diligence y el plan de cartera.
+- **Escribe:** la ficha de cada firma (`Mesa/Firmas/`), las due diligence y el plan de cartera.
 - **Nunca:** aprobar un gasto (eso es del CFO), fijar límites de riesgo (eso es del CRO) ni opinar sobre
   la ejecución.
 
@@ -73,7 +73,7 @@ choques sale el valor de tenerlos separados.
   - la psicología: es el único puesto que la lee, además del Jefe de gabinete;
   - el relato del trader;
   - trades y sesiones.
-- **Escribe:** `privado/psicologia/` y sus protocolos.
+- **Escribe:** `Privado/` y sus protocolos.
 - **Puede:** mandar al CRO una **señal de estado** sin contenido ("riesgo de tilt alto"). El CRO puede
   apretar los límites sin conocer el porqué.
 - **Nunca:** tocar límites ni reglas, ni compartir el contenido de la psicología con otros puestos.
@@ -130,7 +130,7 @@ choques sale el valor de tenerlos separados.
   - datos de mercado y fuentes externas: cursos, hilos, papers;
   - el histórico de trades sin notas;
   - el playbook.
-- **Escribe:** sus investigaciones (`conocimiento/investigacion/`) y las propuestas.
+- **Escribe:** sus investigaciones (`I+D/`) y las propuestas.
 - **Nunca:** meter una estrategia en el playbook sin validar, ni dejarse llevar por lo que el trader
   "siente" que funciona.
 
