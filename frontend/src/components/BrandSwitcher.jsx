@@ -46,10 +46,8 @@ export default function BrandSwitcher({ departments, current }) {
                   onClick={() => { setOpen(false); if (!active) navigate(d.nav[0][0]); }}
                   className={`flex w-full items-center border-0 justify-between gap-3 rounded-md px-3 py-2 text-left transition-colors duration-150 hover:bg-[var(--surface-2)] ${active ? "bg-[var(--surface-2)]" : "bg-transparent"}`}
                 >
-                  <span className="flex flex-col gap-2">
-                    <Wordmark division={d.brand} divisionColor={d.color} size={24} />
-                    <span className="text-[12px] text-muted">{d.name}</span>
-                  </span>
+                  <Wordmark division={d.brand} divisionColor={d.color} size={24} />
+                  <span className="sr-only">{d.name}</span>
                   {active && <Check size={16} className="text-gold" aria-hidden="true" />}
                 </button>
               </li>
