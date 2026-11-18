@@ -24,10 +24,11 @@ export function Mark({ size = 28, color = "var(--gold)", title }) {
   );
 }
 
-export function Wordmark({ division = "Futures", divisionColor = "var(--futures)" }) {
+/** Como en los logos: montaña y division en el color de la division, TradeClimb en oro. */
+export function Wordmark({ division = null, divisionColor = "var(--gold)", size = 30 }) {
   return (
     <span className="flex items-center gap-3">
-      <Mark size={30} />
+      <Mark size={size} color={divisionColor} />
       <span className="flex flex-col leading-none">
         <span className="wordmark text-[15px] text-gold">TradeClimb</span>
         {division && (

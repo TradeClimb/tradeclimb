@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Moon, Sun } from "lucide-react";
-import { Wordmark } from "./components/Logo.jsx";
+import BrandSwitcher from "./components/BrandSwitcher.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Trades from "./pages/Trades.jsx";
 import Accounts from "./pages/Accounts.jsx";
@@ -14,12 +14,12 @@ import Stats from "./pages/Stats.jsx";
  */
 const DEPARTMENTS = [
   {
-    name: "Mesa · Futures",
+    name: "Mesa",
     brand: "Futures",
     color: "var(--futures)",
     nav: [["/", "Hoy"], ["/trades", "Trades"], ["/estadisticas", "Ventaja"], ["/cuentas", "Cuentas"]],
   },
-  { name: "Finanzas", nav: [["/finanzas", "Finanzas"]] },
+  { name: "Finanzas", color: "var(--gold)", nav: [["/finanzas", "Finanzas"]] },
 ];
 const deptOf = (path) =>
   DEPARTMENTS.find((d) => d.nav.some(([to]) => to !== "/" && path.startsWith(to))) ?? DEPARTMENTS[0];
@@ -42,20 +42,11 @@ function useTheme() {
 export default function App() {
   const [theme, toggle] = useTheme();
   const dept = deptOf(useLocation().pathname);
-  const navigate = useNavigate();
   return (
     <div className="tc-root" data-theme={theme}>
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-10 gap-y-3 px-4 py-4 sm:px-6">
-          <Wordmark division={dept.brand ?? null} divisionColor={dept.color} />
-          <select
-            aria-label="Departamento"
-            className="input !w-auto min-h-[36px] text-[14px]"
-            value={dept.name}
-            onChange={(e) => navigate(DEPARTMENTS.find((d) => d.name === e.target.value).nav[0][0])}
-          >
-            {DEPARTMENTS.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
-          </select>
+          <BrandSwitcher departments={DEPARTMENTS} current={dept} />
           {dept.nav.length > 1 && <nav aria-label="Secciones" className="order-3 -mx-1 w-full overflow-x-auto overflow-y-hidden sm:order-none sm:w-auto sm:overflow-visible">
             <ul className="m-0 flex list-none items-center gap-1 p-0">
               {dept.nav.map(([to, label]) => (
