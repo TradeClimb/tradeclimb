@@ -63,15 +63,14 @@ export default function Stats() {
         {r && (
           <Section title="Ratios" hint={`${r.days} días`}>
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-              <Figure label="ROI sobre capital" value={pct1(r.roiCapital)} toneClass={tone(r.roiCapital)} />
-              <Figure label="ROI sobre cuotas" value={pct1(r.roiFees)} toneClass={tone(r.roiFees)} />
+              <Figure label="ROI (P&L neto / cuotas)" value={pct1(r.roiFees)} toneClass={tone(r.roiFees)} />
               <Figure label="Sharpe" value={num(r.sharpe)} toneClass={tone(r.sharpe)} />
               <Figure label="Sortino" value={num(r.sortino)} toneClass={tone(r.sortino)} />
               <Figure label="profit factor" value={ov.summary.profitFactor === Infinity ? "∞" : num(ov.summary.profitFactor)} />
               <Figure label="payoff (ganancia / pérdida media)" value={num(e?.b)} />
               <Figure label="esperanza por trade" value={money(ov.summary.expectancy)} toneClass={tone(ov.summary.expectancy)} />
               <Figure label="factor de recuperación" value={num(r.recoveryFactor)} toneClass={tone(r.recoveryFactor)} />
-              <Figure label="drawdown máximo" value={money(r.maxDrawdown)} note={pct1(r.maxDrawdownPct)} toneClass={r.maxDrawdown < 0 ? "text-neg" : ""} />
+              <Figure label="drawdown máximo" value={money(r.maxDrawdown)} toneClass={r.maxDrawdown < 0 ? "text-neg" : ""} />
               <Figure label="días ganadores" value={pct(r.winningDays)} />
               <Figure label="mejor / peor día" value={`${money(r.bestDay)} / ${money(r.worstDay)}`} />
               <Figure label="racha máx. de pérdidas" value={r.maxLossStreak} />
