@@ -1,44 +1,12 @@
 import { useMemo, useState } from "react";
-import { PageHead, Section, Status, Empty, Segmented, Swatch, Live } from "../components/ui.jsx";
+import { PageHead, Section, Status, Empty, Segmented, Swatch } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
-import { put, errorText } from "../api/client.js";
 import { ACCOUNT_COLORS, dayKey, dayLabel, duration, money, shortAcct, timeLabel, tone } from "../lib/format.js";
 
-const PV = { MNQ: 2, NQ: 20, MES: 5, ES: 50, M2K: 5, RTY: 50, MYM: 0.5, YM: 5, MGC: 10, GC: 100, MCL: 100, CL: 1000 };
-const root = (s) => (/^([A-Z0-9]*?[A-Z])[FGHJKMNQUVXZ]\d{1,2}$/.exec(s || "") || [])[1] || s;
-
-/** Celda editable que guarda al salir del campo. */
-function EditCell({ trade, field, type = "text", width = 110, placeholder, onSaved, onError, toPayload }) {
-  const [v, setV] = useState(trade[field] ?? "");
-  return (
-    <input
-      className="input"
-      style={{ width, minHeight: 32 }}
-      type={type}
-      step={type === "number" ? "0.25" : undefined}
-      min={type === "number" ? "0" : undefined}
-      value={v}
-      placeholder={placeholder}
-      aria-label={`${placeholder} del trade de las ${timeLabel(trade.entryAt)}`}
-      spellCheck={false}
-      onChange={(e) => setV(e.target.value)}
-      onBlur={async () => {
-        if (String(v) === String(trade[field] ?? "")) return;
-        try {
-          onSaved(await put(`/trades/${trade._id}`, toPayload ? toPayload(v) : { [field]: v }));
-        } catch (e) {
-          onError(errorText(e));
-        }
-      }}
-    />
-  );
-}
-
 export default function Trades() {
-  const { data, error, loading, reload } = useApi(["/accounts", "/trades"]);
+  const { data, error, loading } = useApi(["/accounts", "/trades"]);
   const [acct, setAcct] = useState("all");
   const [period, setPeriod] = useState("all");
-  const [msg, setMsg] = useState("");
   const [accounts, trades] = data || [[], []];
 
   const ids = accounts.map((a) => String(a._id));
@@ -56,8 +24,14 @@ export default function Trades() {
     });
   }, [trades, acct, period]);
 
-  const saved = () => { setMsg("Guardado."); reload(); };
-  const failed = (e) => setMsg(`No se pudo guardar: ${e}`);
+  // Por dia, del mas reciente al mas antiguo.
+  const days = useMemo(() => {
+    const out = {};
+    for (const t of rows) (out[dayKey(t.entryAt)] ??= []).push(t);
+    return Object.entries(out).sort(([a], [b]) => b.localeCompare(a));
+  }, [rows]);
+  const tagged = rows.some((t) => t.setup || t.rMultiple != null);
+  const cols = 9 + (tagged ? 2 : 0);
 
   return (
     <>
@@ -66,7 +40,6 @@ export default function Trades() {
       <Status error={error} loading={loading && !data}>
         <Section
           title={`${rows.length} trades`}
-          hint={<Live text={msg} />}
           aside={
             <div className="flex flex-wrap gap-3">
               <Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["all", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />
@@ -79,37 +52,40 @@ export default function Trades() {
               <table className="text-[14px]">
                 <thead>
                   <tr>
-                    {["Día", "Hora", "Cuenta", "Contrato", "Lado"].map((h) => <th key={h} className="th">{h}</th>)}
-                    {["Qty", "Entrada", "Salida", "Duración", "Neto", "Stop (pts)", "R"].map((h) => <th key={h} className="th r">{h}</th>)}
-                    <th className="th">Setup</th>
+                    {["Hora", "Cuenta", "Contrato", "Lado"].map((h) => <th key={h} className="th">{h}</th>)}
+                    {["Qty", "Entrada", "Salida", "Duración", "Neto", ...(tagged ? ["R"] : [])].map((h) => <th key={h} className="th r">{h}</th>)}
+                    {tagged && <th className="th">Setup</th>}
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((t) => {
-                    const pv = PV[root(t.symbol)];
-                    return (
-                      <tr key={t._id}>
-                        <td className="td">{dayLabel(dayKey(t.entryAt))}</td>
-                        <td className="td">{timeLabel(t.entryAt)}</td>
-                        <td className="td"><span className="inline-flex items-center gap-1.5"><Swatch color={ACCOUNT_COLORS[ids.indexOf(String(t.account)) % 5]} />{shortAcct(numberOf[String(t.account)])}</span></td>
-                        <td className="td">{t.symbol}</td>
-                        <td className="td">{t.direction === "short" ? "Corto" : "Largo"}</td>
-                        <td className="td r">{t.qty}</td>
-                        <td className="td r">{t.entryPrice?.toFixed(2)}</td>
-                        <td className="td r">{t.exitPrice?.toFixed(2)}</td>
-                        <td className="td r">{duration(t.durationSec)}</td>
-                        <td className={`td r ${tone(t.netPnl)}`} title={`Bruto ${money(t.grossPnl)} · comisión ${money(-t.commission)}`}>{money(t.netPnl)}</td>
-                        <td className="td text-right">
-                          <EditCell trade={t} field="initialStopPts" type="number" width={80} placeholder="Stop"
-                            toPayload={(v) => { const n = parseFloat(v); return { initialStopPts: n > 0 ? n : null, riskAmount: n > 0 && pv ? n * t.qty * pv : null }; }}
-                            onSaved={saved} onError={failed} />
-                        </td>
-                        <td className={`td r ${t.rMultiple == null ? "text-muted" : tone(t.rMultiple)}`}>
-                          {t.rMultiple == null ? "—" : `${t.rMultiple > 0 ? "+" : t.rMultiple < 0 ? "−" : ""}${Math.abs(t.rMultiple).toFixed(2)}R`}
-                        </td>
-                        <td className="td"><EditCell trade={t} field="setup" placeholder="Setup" onSaved={saved} onError={failed} /></td>
-                      </tr>
-                    );
+                  {days.map(([day, ts]) => {
+                    const net = ts.reduce((a, t) => a + (t.netPnl || 0), 0);
+                    return [
+                      <tr key={day}>
+                        <th colSpan={cols} scope="rowgroup" className="border-b border-line pb-2 pt-6 text-left font-semibold">
+                          <span className="flex items-baseline gap-3">
+                            {dayLabel(day)}
+                            <span className="text-[13px] font-normal text-muted">{ts.length} trades</span>
+                            <span className={`ml-auto ${tone(net)}`}>{money(net)}</span>
+                          </span>
+                        </th>
+                      </tr>,
+                      ...ts.map((t) => (
+                        <tr key={t._id}>
+                          <td className="td">{timeLabel(t.entryAt)}</td>
+                          <td className="td"><span className="inline-flex items-center gap-1.5"><Swatch color={ACCOUNT_COLORS[ids.indexOf(String(t.account)) % 5]} />{shortAcct(numberOf[String(t.account)])}</span></td>
+                          <td className="td">{t.symbol}</td>
+                          <td className="td">{t.direction === "short" ? "Corto" : "Largo"}</td>
+                          <td className="td r">{t.qty}</td>
+                          <td className="td r">{t.entryPrice?.toFixed(2)}</td>
+                          <td className="td r">{t.exitPrice?.toFixed(2)}</td>
+                          <td className="td r">{duration(t.durationSec)}</td>
+                          <td className={`td r ${tone(t.netPnl)}`} title={`Bruto ${money(t.grossPnl)} · comisión ${money(-t.commission)}`}>{money(t.netPnl)}</td>
+                          {tagged && <td className={`td r ${tone(t.rMultiple)}`}>{t.rMultiple == null ? "—" : `${t.rMultiple > 0 ? "+" : t.rMultiple < 0 ? "−" : ""}${Math.abs(t.rMultiple).toFixed(2)}R`}</td>}
+                          {tagged && <td className="td">{t.setup || "—"}</td>}
+                        </tr>
+                      )),
+                    ];
                   })}
                 </tbody>
               </table>

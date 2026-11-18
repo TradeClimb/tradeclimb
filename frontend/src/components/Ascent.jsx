@@ -1,5 +1,5 @@
 import { Mark } from "./Logo.jsx";
-import { dayLabel, dayKey, money, shortAcct } from "../lib/format.js";
+import { money, shortAcct } from "../lib/format.js";
 
 const PHASE = { phase_1: "evaluación", phase_2: "fase 2", phase_3: "fase 3", funded: "fondeada", standalone: "" };
 
@@ -83,53 +83,61 @@ function Num({ label, value, toneClass = "" }) {
   );
 }
 
-export default function Ascent({ account, color, selected, onSelect }) {
-  const s = account.state;
-  const firm = account.group?.propFirm?.name;
-  const plan = [firm, account.group?.label].filter(Boolean).join(" ");
-  const phase = PHASE[account.phase];
-
-  if (account.status === "burned") {
-    return (
-      <li className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-line py-3 text-[14px] text-faint">
-        <span className="font-semibold line-through">{shortAcct(account.externalAccountNumber)}</span>
-        <span>{plan}, quemada{account.group?.burnedAt ? ` el ${dayLabel(dayKey(account.group.burnedAt))}` : ""}</span>
-        <span className="ml-auto">saldo final {money(s.balance, false)}</span>
-      </li>
-    );
-  }
-
+/** Estado vivo de una cuenta abierta: que toca hacer con ella hoy. */
+export function liveStatus(s) {
+  if (s.toTarget === 0) return ["Objetivo alcanzado", "pos"];
   const room = roomToday(s);
-  const tone = riskTone(s);
+  if (s.dllHit || room === 0) return ["Parada hoy", "neg"];
+  if (s.dll && s.cushion < s.dll) return ["Suelo más cerca que el DLL", "warn"];
+  if (s.effectiveTarget > s.target) return ["Objetivo subido por consistencia", "warn"];
+  return ["Operable", "pos"];
+}
+
+const TAG = { pos: "tag-ok", warn: "tag-warn", neg: "tag-bad" };
+const ruleText = (r) => (r.textValue ?? (r.value < 1 && r.value > 0 ? `${Math.round(r.value * 100)}%` : money(r.value, false)));
+
+export default function Ascent({ account }) {
+  const s = account.state;
+  const plan = [account.group?.propFirm?.name, account.group?.label].filter(Boolean).join(" ");
+  const phase = PHASE[account.phase];
+  const room = roomToday(s);
+  const [status, statusTone] = liveStatus(s);
+  const rules = Object.values(account.rules ?? {});
+
   return (
-    <li className="border-t border-line">
-      <button
-        type="button"
-        aria-pressed={selected}
-        onClick={onSelect}
-        className={`grid w-full grid-cols-1 gap-x-10 gap-y-4 border-0 bg-transparent px-0 py-6 text-left md:grid-cols-[220px_1fr] ${
-          selected ? "bg-surface" : "hover:bg-surface"
-        }`}
-      >
-        <span className="flex flex-col gap-1 md:pl-2">
-          <span className="flex items-center gap-2 text-[22px] font-semibold leading-none">
-            <span className="h-4 w-1 rounded-sm" style={{ background: color }} aria-hidden="true" />
-            {shortAcct(account.externalAccountNumber)}
-          </span>
-          <span className="text-[13px] text-muted">{plan}{phase ? `, ${phase}` : ""}</span>
-          {s.dllHit && <span className="tag tag-bad mt-1 w-fit">DLL tocado hoy</span>}
-          {!s.dllHit && tone === "warn" && <span className="tag tag-warn mt-1 w-fit">El suelo está más cerca que el DLL</span>}
-        </span>
-        <span className="flex min-w-0 flex-col gap-4 md:pr-2">
-          <Rope account={account} />
-          <span className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Num label="puedes perder hoy" value={money(room, false)} toneClass={`text-${tone}`} />
-            <Num label="P&L de hoy" value={money(s.todayPnl)} toneClass={s.todayPnl > 0 ? "text-pos" : s.todayPnl < 0 ? "text-neg" : ""} />
-            <Num label="hasta el suelo" value={money(s.cushion, false)} />
-            <Num label={s.effectiveTarget > s.target ? "hasta la cima (subida por consistencia)" : "hasta la cima"} value={s.toTarget > 0 ? money(s.toTarget, false) : "alcanzada"} />
-          </span>
-        </span>
-      </button>
+    <li className="grid grid-cols-1 gap-x-10 gap-y-4 border-t border-line py-6 md:grid-cols-[220px_1fr]">
+      <div className="flex flex-col gap-1">
+        <span className="text-[22px] font-semibold leading-none">{shortAcct(account.externalAccountNumber)}</span>
+        {account.code && <span className="font-mono text-[12px] text-faint">{account.code}</span>}
+        <span className="text-[13px] text-muted">{plan}{phase ? ` · ${phase}` : ""}</span>
+        <span className={`tag ${TAG[statusTone]} mt-1 w-fit`}>{status}</span>
+      </div>
+      <div className="flex min-w-0 flex-col gap-4">
+        <Rope account={account} />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Num label="puede perder hoy" value={money(room, false)} toneClass={`text-${riskTone(s)}`} />
+          <Num label="P&L de hoy" value={money(s.todayPnl)} toneClass={s.todayPnl > 0 ? "text-pos" : s.todayPnl < 0 ? "text-neg" : ""} />
+          <Num label="hasta el suelo" value={money(s.cushion, false)} />
+          <Num label="hasta el objetivo" value={s.toTarget > 0 ? money(s.toTarget, false) : "alcanzado"} />
+          <Num label="días operados" value={s.daysTraded} />
+          <Num label={s.maxDayAllowed != null ? `mejor día, máx. ${money(s.maxDayAllowed, false)}` : "mejor día"} value={money(s.bestDay, false)} toneClass={s.maxDayAllowed != null && s.bestDay > s.maxDayAllowed ? "text-warn" : ""} />
+          <Num label="cuota" value={money(account.money?.fees ?? 0, false)} />
+          <Num label="cobrado" value={money(account.money?.payouts ?? 0, false)} />
+        </div>
+        {rules.length > 0 && (
+          <details className="text-[13px]">
+            <summary className="w-fit cursor-pointer text-muted hover:text-fg">Reglas</summary>
+            <dl className="m-0 mt-3 grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
+              {rules.map((r) => (
+                <div key={r.label} className="flex justify-between gap-3 border-b border-line py-1">
+                  <dt className="text-muted">{r.label}</dt>
+                  <dd className="m-0">{ruleText(r)}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
+      </div>
     </li>
   );
 }

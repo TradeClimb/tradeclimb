@@ -2,19 +2,28 @@ import { Router } from "express";
 import Account from "../models/Account.js";
 import AccountGroup from "../models/AccountGroup.js";
 import Trade from "../models/Trade.js";
+import Movement from "../models/Movement.js";
+import { TYPES } from "../lib/accounting.js";
 import { effectiveRulesFor } from "../lib/rules.js";
 import { accountState } from "../lib/metrics.js";
 
 const router = Router();
 
-/** Cuentas con su grupo, reglas efectivas y estado (saldo, suelo, DLL, objetivo). */
+/** Cuentas con su grupo, reglas efectivas, estado (saldo, suelo, DLL, objetivo) y dinero (cuotas y payouts). */
 router.get("/", async (req, res) => {
   const userId = req.user.id;
-  const [accounts, groups, trades] = await Promise.all([
+  const [accounts, groups, trades, movements] = await Promise.all([
     Account.find({ userId }).sort({ orderIndex: 1, externalAccountNumber: 1 }).lean(),
     AccountGroup.find({ userId }).populate("propFirm").lean(),
     Trade.find({ userId }).select("account entryAt exitAt netPnl commission qty").lean(),
+    Movement.find({ userId, account: { $ne: null } }).select("account type amount").lean(),
   ]);
+  const money = {};
+  for (const m of movements) {
+    const k = (money[String(m.account)] ??= { fees: 0, payouts: 0 });
+    if (TYPES[m.type]?.fee) k.fees += m.amount;
+    if (m.type === "PY") k.payouts += m.amount;
+  }
   const groupById = Object.fromEntries(groups.map((g) => [String(g._id), g]));
   const tradesByAccount = {};
   for (const t of trades) (tradesByAccount[String(t.account)] ??= []).push(t);
@@ -28,7 +37,7 @@ router.get("/", async (req, res) => {
         trades: tradesByAccount[String(a._id)] ?? [],
         rules,
       });
-      return { ...a, group, rules, state };
+      return { ...a, group, rules, state, money: money[String(a._id)] ?? { fees: 0, payouts: 0 } };
     })
   );
   res.json(out);

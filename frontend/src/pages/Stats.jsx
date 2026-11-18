@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { HourChart } from "../components/Charts.jsx";
+import { EquityChart, HourChart } from "../components/Charts.jsx";
 import { PageHead, Figure, Section, Status, Empty, Segmented } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
-import { dayLabel, money, pct, shortAcct, tone } from "../lib/format.js";
+import { ACCOUNT_COLORS, money, pct, shortAcct, tone } from "../lib/format.js";
 
-const L = (v) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`);
 
 /** Escala de 0 a 100%: lo que aciertas (con su intervalo) frente a lo que necesitas. */
 function EdgeScale({ e }) {
@@ -39,36 +38,41 @@ function EdgeScale({ e }) {
 export default function Stats() {
   const [acct, setAcct] = useState("");
   const params = acct ? { account: acct } : undefined;
-  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params], ["/stats/by-setup", params]], [acct]);
-  const [accounts, ov, setups] = data || [[], null, []];
+  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params], ["/stats/by-setup", params], "/trades"], [acct]);
+  const [accounts, ov, setups, trades] = data || [[], null, [], []];
   const numberOf = Object.fromEntries(accounts.map((a) => [String(a._id), a.externalAccountNumber]));
   const e = ov?.edge;
+  // Curva solo de cuentas abiertas (o de la elegida).
+  const ids = accounts.map((a) => String(a._id));
+  const curveIds = acct ? [acct] : accounts.filter((a) => a.status === "active").map((a) => String(a._id));
+  const curve = trades.filter((t) => curveIds.includes(String(t.account))).map((t) => ({ ...t, accountNumber: numberOf[String(t.account)] }));
+  const curveAccts = curveIds.filter((id) => curve.some((t) => String(t.account) === id));
 
   return (
     <>
       <PageHead
-        title="Ventaja"
+        title="Rendimiento"
         aside={<Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />}
       />
 
       <Status error={error} loading={loading && !data}>
         {e && e.p != null && (
           <Section
-            title={e.b == null ? "Aún no hay pérdidas para medir b" : e.p >= e.breakEvenP ? "Aciertas más de lo que necesitas" : "Aciertas menos de lo que necesitas"}
+            title={e.b == null ? "Sin pérdidas todavía" : e.p >= e.breakEvenP ? "Aciertas más de lo que necesitas" : "Aciertas menos de lo que necesitas"}
             hint={`${e.entries} entradas (${e.trades} trades).${e.sampleOk ? "" : " Muestra insuficiente: menos de 30."}`}
           >
             <EdgeScale e={e} />
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-              <Figure label="aciertas (p)" value={pct(e.p)} note={e.ic95 ? `entre ${pct(e.ic95[0])} y ${pct(e.ic95[1])} con un 95% de confianza` : null} />
-              <Figure label="necesitas acertar" value={pct(e.breakEvenP)} note="con tu ratio b" toneClass={e.p < e.breakEvenP ? "text-neg" : "text-pos"} />
-              <Figure label="ratio b" value={e.b == null ? "—" : e.b.toFixed(2)} note={`ganas ${money(e.avgWin, false)} de media y pierdes ${money(e.avgLoss, false)}`} />
-              <Figure label="ventaja por entrada, en pérdidas medias" value={L(e.expectancyR)} toneClass={tone(e.expectancyR)} note={`${L(e.expectancyRLow)} en el peor caso razonable`} />
+              <Figure label="acierto" value={pct(e.p)} note={e.ic95 ? `${pct(e.ic95[0])}–${pct(e.ic95[1])} (95%)` : null} />
+              <Figure label="acierto necesario" value={pct(e.breakEvenP)} toneClass={e.p < e.breakEvenP ? "text-neg" : "text-pos"} />
+              <Figure label="ganancia media / pérdida media" value={`${money(e.avgWin, false)} / ${money(e.avgLoss, false)}`} />
+              <Figure label="esperanza por entrada" value={e.expectancyR == null ? "—" : money(e.expectancyR * e.avgLoss)} toneClass={tone(e.expectancyR)} note={e.expectancyRLow == null ? null : `peor caso ${money(e.expectancyRLow * e.avgLoss)}`} />
             </div>
           </Section>
         )}
 
         <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-          <Section title="P&L por hora de entrada" hint="Hora de Madrid">
+          <Section title="P&L por hora de entrada">
             {ov?.byHour?.length ? <HourChart rows={ov.byHour} /> : <Empty>Sin trades.</Empty>}
           </Section>
           <Section title="Por setup">
@@ -91,32 +95,8 @@ export default function Stats() {
           </Section>
         </div>
 
-        <Section title="Resumen por día">
-          {ov?.byDay?.length ? (
-            <div className="overflow-x-auto">
-              <table className="text-[13px]">
-                <thead>
-                  <tr>
-                    <th className="th">Día</th><th className="th">Cuenta</th>
-                    {["Trades", "Win rate", "Comisiones", "Neto", "Peor trade"].map((h) => <th key={h} className="th r">{h}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...ov.byDay].reverse().map((r) => (
-                    <tr key={`${r.day}${r.account}`}>
-                      <td className="td">{dayLabel(r.day)}</td>
-                      <td className="td">{shortAcct(numberOf[r.account])}</td>
-                      <td className="td r">{r.trades}</td>
-                      <td className="td r">{pct(r.wins / r.trades)}</td>
-                      <td className="td r text-muted">{money(-r.commission)}</td>
-                      <td className={`td r ${tone(r.pnl)}`}>{money(r.pnl)}</td>
-                      <td className={`td r ${tone(r.worst)}`}>{money(r.worst)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <Empty>Sin trades.</Empty>}
+        <Section title="P&L acumulado">
+          {curve.length ? <EquityChart trades={curve} accounts={curveAccts} colors={curveAccts.map((id) => ACCOUNT_COLORS[ids.indexOf(id) % ACCOUNT_COLORS.length])} /> : <Empty>Sin trades.</Empty>}
         </Section>
       </Status>
     </>

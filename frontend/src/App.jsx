@@ -4,7 +4,6 @@ import { Moon, Sun } from "lucide-react";
 import BrandSwitcher from "./components/BrandSwitcher.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Trades from "./pages/Trades.jsx";
-import Accounts from "./pages/Accounts.jsx";
 import Finance from "./pages/Finance.jsx";
 import Stats from "./pages/Stats.jsx";
 
@@ -17,7 +16,7 @@ const DEPARTMENTS = [
     name: "Mesa",
     brand: "Futures",
     color: "var(--futures)",
-    nav: [["/", "Hoy"], ["/trades", "Trades"], ["/estadisticas", "Ventaja"], ["/cuentas", "Cuentas"]],
+    nav: [["/", "Cuentas"], ["/trades", "Trades"], ["/rendimiento", "Rendimiento"]],
   },
   { name: "Finanzas", color: "var(--gold)", nav: [["/finanzas", "Finanzas"]] },
 ];
@@ -82,8 +81,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/trades" element={<Trades />} />
-          <Route path="/estadisticas" element={<Stats />} />
-          <Route path="/cuentas" element={<Accounts />} />
+          <Route path="/rendimiento" element={<Stats />} />
           <Route path="/finanzas" element={<Finance />} />
           <Route path="*" element={<p className="text-muted">Esta página no existe.</p>} />
         </Routes>
