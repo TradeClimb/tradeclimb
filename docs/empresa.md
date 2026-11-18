@@ -88,13 +88,18 @@ junio de 2026 y quedan apuntes sin registrar.
 
 ## Tesorería
 
-*Abierto.* Hoy el dinero de TradeClimb pasa sobre todo por **Revolut EUR y USD**, que también se usan para
-lo personal. La moneda principal es el **USD** (cuotas y payouts). Opciones:
+*Decidido* (2026-11-18, decisión 18). Moneda principal: **USD** (cuotas y payouts).
 
-| Opción | A favor | En contra |
+| Cuenta | País | Uso |
 |---|---|---|
-| **Wise** dedicada a TradeClimb | Cuenta en USD y EUR, recibir por ACH y mantener saldo sin coste; conversión USD→EUR en torno al 0,4–0,6% (según fuentes de terceros, sin confirmar) | Recibir transferencias wire cuesta unos $6 |
-| Imagin o Santander, sin estrenar | Separación total | Solo EUR: cada payout en USD se convierte |
-| Seguir en Revolut y separar apunte a apunte | Nada que abrir | La frontera queda a criterio de cada apunte |
+| **Wise** (USD + EUR) | Bélgica (Wise Europe SA, IBAN BE) | **Única cuenta de TradeClimb**: cuotas, payouts y costes |
+| Revolut (EUR + USD) | Malta | Personal. Las aportaciones del CEO salen de aquí y se apuntan como aportación |
+| Imagin | España | Sin uso |
+| Santander | España | Sin uso |
 
-Mientras no se decida, cada movimiento en la app debe poder llevar la cuenta de tesorería por la que pasó.
+- **Comisiones de Wise:** recibir USD por ACH, gratis; wire entrante en USD, 6,11 $; SWIFT, aparte.
+- **Fiscal:** Wise y Revolut son cuentas en el extranjero. Si su saldo conjunto pasa de 50.000 €, hay que
+  presentar el modelo 720. Lo vigila el CFO.
+- **Pendiente:** por qué vía paga cada firma (ACH, wire o Rise). Va en la ficha de cada firma.
+
+Cada movimiento en la app lleva la cuenta de tesorería por la que pasó.
