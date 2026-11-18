@@ -35,20 +35,18 @@ Marcas: `[x]` cerrado · `[~]` propuesta escrita, pendiente de aprobar · `[ ]` 
 
 ## Memoria de la empresa (HQ)
 
-- [~] Modelo de HQ: independencia, alineación, cómo se decide (`hq.md`)
-- [x] Memoria: solo resúmenes de sesión con decisiones y registro de decisiones (`decisiones.md`, `sesiones/`)
-- [~] Carpetas comunes, de conocimiento, exclusivas y restringidas, con la matriz de acceso (`hq.md`)
-- [ ] Formato para los agentes: Markdown con campos, JSON y PDF, o estilo comprimido. Regla de una página
-  y resumen mensual del cuaderno
-- [ ] Organización de GitHub `tradeclimb` (la crea el CEO) y repos privados `hq` y `app`
-- [ ] Mover a `hq` los documentos de la empresa (`empresa.md`, `organizacion.md`, `hq.md`, este fichero)
+- [x] Modelo de HQ: independencia, alineación, cómo se decide (`hq.md`)
+- [x] Memoria: solo resúmenes de sesión con decisiones y registro de decisiones
+- [x] La oficina es Google Drive, por departamentos, con Docs y Sheets; GitHub solo para lo técnico (`hq.md`, decisión 21)
+- [ ] Montar la estructura de carpetas en Drive y pasar a ella los documentos de `docs/` (Docs y Sheets)
+- [ ] Repo privado en GitHub para la app y los agentes
+- [ ] Informes en PDF: cómo se generan
 
 ## Sistemas
 
-- [~] Estructura de carpetas de Google Drive (`arquitectura.md`)
-- [ ] Conectar Drive con la cuenta javier.tradeclimb, nunca la personal: Drive para escritorio o un
-  servidor MCP propio
-- [ ] Notion: migrar las sesiones de psicología a `hq/privado/psicologia/` y dejar de depender de él
+- [ ] Conector de Drive con la cuenta javier.tradeclimb, nunca la personal, para que los agentes lean
+  Docs y Sheets
+- [ ] Notion: migrar las sesiones de psicología a `Privado/` en Drive y dejar de depender de él
   para la empresa
 - [ ] Esquema de datos de la app: cuatro decisiones abiertas en `esquema.md` (reglas por plan, límites
   propios, diario de sesiones, `lastSync`). Revisar con los límites de `organizacion.md`. `movements`
