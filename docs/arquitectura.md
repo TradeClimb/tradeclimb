@@ -84,10 +84,13 @@ mejor modelo de cuentas que el prototipo:
 TradeClimb tiene Google Drive (cuenta javier.tradeclimb) y Notion. No todo va en MongoDB:
 
 - **MongoDB**: solo los datos con los que la app calcula (trades, cuentas, planes, movimientos, sesiones).
-- **Google Drive**: ficheros (recibos, capturas, CSV de la plataforma, justificantes de cobros).
-- **Notion**: texto que se escribe y se relee (playbooks, reglas por firma explicadas, revisiones).
+- **Google Drive**: ficheros que vienen de fuera (recibos, capturas, CSV de la plataforma, justificantes de cobros).
+- **GitHub (`hq`)**: todo lo que escribe TradeClimb (definición, decisiones, políticas, informes, conocimiento).
 
-La app guardaria solo **enlaces** (`links: { drive, notion }`) en movimientos, trades y planes.
+**Sin duplicidad:** lo que se escribe va a `hq`; lo que se recibe va a Drive. Un PDF generado desde `hq` no
+se guarda en Drive.
+
+La app guardaria solo **enlaces** (`links: { drive }`) en movimientos, trades y planes.
 Conexion prevista: primero a traves de Claude (servidor MCP de TradeClimb + conectores de Drive
 y Notion), directa desde la app solo cuando un caso lo pida. No se implementa hasta tener un uso.
 
@@ -104,13 +107,12 @@ de referencia ya dice de qué división y firma son. Lo que es de una cuenta con
 
 ```
 TradeClimb/
-├── Empresa/            definición, marca y logos, fiscal
+├── Empresa/            marca y logos, documentos oficiales (renta presentada, certificados)
 ├── Finanzas/
 │   ├── Recibos/AAAA/   cuotas, resets, suscripciones
 │   ├── Payouts/AAAA/   justificantes de cobro
 │   ├── Extractos/      bancos y Rise
-│   ├── Informes/       cierres mensuales y anuales
-│   └── Archivo/        Manager.io (2025-06 → 2026-04)
+│   └── Archivo/        Manager.io (2025-06 → 2026-04), con sus informes en PDF
 ├── Fondeo/
 │   ├── Futures/<Firma>/<Cuenta>/   certificados, contratos, capturas de breach, CSV de la plataforma
 │   └── CFDs/<Firma>/<Cuenta>/
@@ -121,8 +123,8 @@ TradeClimb/
 └── Formación/          cursos, libros, PDFs de estrategias
 ```
 
-**Nombres.** Fecha y código de referencia al estilo de Manager.io: `2026-11-16 FEE-FUT-LUC-25K-001.png`,
-`2026-02-27 PY-FUT-TDF-50K-006.pdf`. Ese mismo código va en `movements.reference`, así que cada apunte
+**Nombres.** El código de referencia (`codigos.md`), que ya lleva la fecha: `EV-FUT-LUC-25K-014-261116.png`,
+`PY-FUT-TDF-50K-006-260227.pdf`. Ese mismo código va en `movements.reference`, así que cada apunte
 encuentra su justificante por el nombre.
 
 **Migración.** Lo que hay en `Documents\Trading` (Challenges, Payouts, Contabilidad, Informes) se reparte
