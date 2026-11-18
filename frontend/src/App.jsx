@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Moon, Sun } from "lucide-react";
 import { Wordmark } from "./components/Logo.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -8,14 +8,18 @@ import Accounts from "./pages/Accounts.jsx";
 import Finance from "./pages/Finance.jsx";
 import Stats from "./pages/Stats.jsx";
 
-/** Cada departamento con su marca y sus pantallas. */
+/**
+ * Departamentos. `brand` es la marca que se muestra bajo TradeClimb (solo las mesas la tienen);
+ * los departamentos de empresa van con la marca TradeClimb a secas.
+ */
 const DEPARTMENTS = [
   {
-    division: "Futures",
+    name: "Mesa · Futures",
+    brand: "Futures",
     color: "var(--futures)",
     nav: [["/", "Hoy"], ["/trades", "Trades"], ["/estadisticas", "Ventaja"], ["/cuentas", "Cuentas"]],
   },
-  { division: "Finanzas", color: "var(--gold)", nav: [["/finanzas", "Finanzas"]] },
+  { name: "Finanzas", nav: [["/finanzas", "Finanzas"]] },
 ];
 const deptOf = (path) =>
   DEPARTMENTS.find((d) => d.nav.some(([to]) => to !== "/" && path.startsWith(to))) ?? DEPARTMENTS[0];
@@ -38,16 +42,23 @@ function useTheme() {
 export default function App() {
   const [theme, toggle] = useTheme();
   const dept = deptOf(useLocation().pathname);
+  const navigate = useNavigate();
   return (
     <div className="tc-root" data-theme={theme}>
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-10 gap-y-3 px-4 py-4 sm:px-6">
-          <Wordmark division={dept.division} divisionColor={dept.color} />
-          <nav aria-label="Secciones" className="order-3 -mx-1 w-full overflow-x-auto overflow-y-hidden sm:order-none sm:w-auto sm:overflow-visible">
+          <Wordmark division={dept.brand ?? null} divisionColor={dept.color} />
+          <select
+            aria-label="Departamento"
+            className="input !w-auto min-h-[36px] text-[14px]"
+            value={dept.name}
+            onChange={(e) => navigate(DEPARTMENTS.find((d) => d.name === e.target.value).nav[0][0])}
+          >
+            {DEPARTMENTS.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
+          </select>
+          {dept.nav.length > 1 && <nav aria-label="Secciones" className="order-3 -mx-1 w-full overflow-x-auto overflow-y-hidden sm:order-none sm:w-auto sm:overflow-visible">
             <ul className="m-0 flex list-none items-center gap-1 p-0">
-              {DEPARTMENTS.flatMap((d, i) => [
-                i > 0 && <li key={`sep-${d.division}`} aria-hidden="true" className="mx-2 h-5 w-px bg-[var(--line-strong)]" />,
-                ...d.nav.map(([to, label]) => (
+              {dept.nav.map(([to, label]) => (
                 <li key={to}>
                   <NavLink
                     to={to}
@@ -63,10 +74,9 @@ export default function App() {
                     {label}
                   </NavLink>
                 </li>
-                )),
-              ])}
+              ))}
             </ul>
-          </nav>
+          </nav>}
           <button
             type="button"
             onClick={toggle}
