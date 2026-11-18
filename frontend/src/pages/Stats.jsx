@@ -49,15 +49,13 @@ export default function Stats() {
       <PageHead
         title="Ventaja"
         aside={<Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />}
-      >
-        Si lo que aciertas no supera lo que necesitas acertar, no hay ventaja. Las salidas parciales de una misma entrada cuentan como una sola decisión.
-      </PageHead>
+      />
 
       <Status error={error} loading={loading && !data}>
         {e && e.p != null && (
           <Section
             title={e.b == null ? "Aún no hay pérdidas para medir b" : e.p >= e.breakEvenP ? "Aciertas más de lo que necesitas" : "Aciertas menos de lo que necesitas"}
-            hint={`${e.entries} entradas (${e.trades} trades).${e.sampleOk ? "" : " Con menos de 30 no se puede afirmar ventaja: el intervalo es demasiado ancho."}`}
+            hint={`${e.entries} entradas (${e.trades} trades).${e.sampleOk ? "" : " Muestra insuficiente: menos de 30."}`}
           >
             <EdgeScale e={e} />
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
@@ -73,7 +71,7 @@ export default function Stats() {
           <Section title="P&L por hora de entrada" hint="Hora de Madrid">
             {ov?.byHour?.length ? <HourChart rows={ov.byHour} /> : <Empty>Sin trades.</Empty>}
           </Section>
-          <Section title="Por setup" hint="Etiqueta los trades en Trades para llenar esta tabla">
+          <Section title="Por setup">
             {setups.length ? (
               <table className="text-[13px]">
                 <thead><tr><th className="th">Setup</th>{["Trades", "Win rate", "PF", "Neto"].map((h) => <th key={h} className="th r">{h}</th>)}</tr></thead>

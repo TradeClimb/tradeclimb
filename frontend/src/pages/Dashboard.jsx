@@ -48,7 +48,7 @@ export default function Dashboard() {
         {edgeSentence(overview?.edge) && <p className="max-w-[760px] text-[15px] text-muted">{edgeSentence(overview.edge)}</p>}
       </header>
 
-      <Section title="Cuentas" hint="De izquierda a derecha: el suelo donde muere la cuenta, el saldo inicial y la cima. Lo rayado es lo que puedes perder hoy.">
+      <Section title="Cuentas">
         {accounts.length ? (
           <ul className="m-0 list-none p-0">
             {accounts.map((a) => (
@@ -62,14 +62,14 @@ export default function Dashboard() {
             ))}
           </ul>
         ) : (
-          <Empty>Aún no hay cuentas. Créalas en Cuentas.</Empty>
+          <Empty>Sin cuentas.</Empty>
         )}
       </Section>
 
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_360px]">
         <Section
           title="P&L acumulado"
-          hint={selected ? `Solo ${shortAcct(numberOf[selected])}. Pulsa la cuenta otra vez para ver todas.` : "Trade a trade, neto de comisiones."}
+          hint={selected ? `Solo ${shortAcct(numberOf[selected])}` : null}
           aside={
             <ul className="m-0 flex list-none flex-wrap gap-4 p-0 text-[13px] text-muted">
               {shownIds.map((id) => (
@@ -101,7 +101,7 @@ export default function Dashboard() {
               ))}
             </ol>
           ) : (
-            <Empty>Hoy todavía no hay trades sincronizados.</Empty>
+            <Empty>Sin trades hoy.</Empty>
           )}
         </Section>
       </div>

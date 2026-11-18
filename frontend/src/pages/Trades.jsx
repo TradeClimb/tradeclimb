@@ -61,14 +61,12 @@ export default function Trades() {
 
   return (
     <>
-      <PageHead title="Trades">
-        Llegan solos desde Tradovate. Lo único que pones tú es el stop inicial, para medir en R, y el setup.
-      </PageHead>
+      <PageHead title="Trades" />
 
       <Status error={error} loading={loading && !data}>
         <Section
           title={`${rows.length} trades`}
-          hint={<Live text={msg} fallback="Los cambios se guardan al salir del campo." />}
+          hint={<Live text={msg} />}
           aside={
             <div className="flex flex-wrap gap-3">
               <Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["all", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />

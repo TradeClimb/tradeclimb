@@ -74,7 +74,7 @@ export default function Accounts() {
 
   return (
     <>
-      <PageHead title="Cuentas">Firmas, cuentas y las reglas con las que se calcula el suelo, el DLL y la cima de cada una.</PageHead>
+      <PageHead title="Cuentas" />
 
       <Status error={error} loading={loading && !data}>
         <Section title="Cuentas" hint={<Msg text={msg.acc} />}>
@@ -136,7 +136,7 @@ export default function Accounts() {
           </Section>
         </div>
 
-        <Section title="Reglas por firma" hint="Se aplican a todas las cuentas de la firma">
+        <Section title="Reglas por firma">
           {firms.map((f) => {
             const rs = rules.filter((r) => r.scope === "prop_firm" && String(r.propFirm) === String(f._id));
             return (

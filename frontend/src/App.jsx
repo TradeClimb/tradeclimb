@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Route, Routes } from "react-router-dom";
+import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Moon, Sun } from "lucide-react";
 import { Wordmark } from "./components/Logo.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -8,13 +8,17 @@ import Accounts from "./pages/Accounts.jsx";
 import Finance from "./pages/Finance.jsx";
 import Stats from "./pages/Stats.jsx";
 
-const NAV = [
-  ["/", "Hoy"],
-  ["/trades", "Trades"],
-  ["/estadisticas", "Ventaja"],
-  ["/cuentas", "Cuentas"],
-  ["/finanzas", "Finanzas"],
+/** Cada departamento con su marca y sus pantallas. */
+const DEPARTMENTS = [
+  {
+    division: "Futures",
+    color: "var(--futures)",
+    nav: [["/", "Hoy"], ["/trades", "Trades"], ["/estadisticas", "Ventaja"], ["/cuentas", "Cuentas"]],
+  },
+  { division: "Finanzas", color: "var(--gold)", nav: [["/finanzas", "Finanzas"]] },
 ];
+const deptOf = (path) =>
+  DEPARTMENTS.find((d) => d.nav.some(([to]) => to !== "/" && path.startsWith(to))) ?? DEPARTMENTS[0];
 
 function useTheme() {
   const [theme, setTheme] = useState(() => {
@@ -33,14 +37,17 @@ function useTheme() {
 
 export default function App() {
   const [theme, toggle] = useTheme();
+  const dept = deptOf(useLocation().pathname);
   return (
     <div className="tc-root" data-theme={theme}>
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-10 gap-y-3 px-4 py-4 sm:px-6">
-          <Wordmark />
+          <Wordmark division={dept.division} divisionColor={dept.color} />
           <nav aria-label="Secciones" className="order-3 -mx-1 w-full overflow-x-auto overflow-y-hidden sm:order-none sm:w-auto sm:overflow-visible">
-            <ul className="m-0 flex list-none gap-1 p-0">
-              {NAV.map(([to, label]) => (
+            <ul className="m-0 flex list-none items-center gap-1 p-0">
+              {DEPARTMENTS.flatMap((d, i) => [
+                i > 0 && <li key={`sep-${d.division}`} aria-hidden="true" className="mx-2 h-5 w-px bg-[var(--line-strong)]" />,
+                ...d.nav.map(([to, label]) => (
                 <li key={to}>
                   <NavLink
                     to={to}
@@ -56,7 +63,8 @@ export default function App() {
                     {label}
                   </NavLink>
                 </li>
-              ))}
+                )),
+              ])}
             </ul>
           </nav>
           <button

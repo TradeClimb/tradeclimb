@@ -45,19 +45,14 @@ export default function Finance() {
 
   return (
     <>
-      <PageHead
-        title="Finanzas"
-        aside={<Segmented label="Año" value={year} onChange={setYear} options={years.map((y) => [y, y])} />}
-      >
-        El dinero de verdad, en euros. Los apuntes los registra Claude con su código.
-      </PageHead>
+      <PageHead title="Finanzas" aside={<Segmented label="Año" value={year} onChange={setYear} options={years.map((y) => [y, y])} />} />
 
       <Status error={error} loading={loading && !data}>
         {summary && (
           <>
             <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
               <Figure big label={`resultado de ${year}`} value={eur(summary.net, true)} toneClass={tone(summary.net)}
-                note={summary.missingFx ? `${summary.missingFx} apunte(s) sin cambio a EUR, fuera del cálculo` : null} />
+                note={summary.missingFx ? `${summary.missingFx} sin cambio a EUR` : null} />
               <Figure label="ingresos" value={eur(summary.income)} />
               <Figure label="gastos" value={eur(summary.expenses)} />
               <Figure label={`aportado por el CEO, de ${eur(c.cap)}`} value={eur(c.eur)}
@@ -65,15 +60,15 @@ export default function Finance() {
                 toneClass={c.left < 0 ? "text-neg" : ""} />
             </div>
 
-            <Section title="Caja" hint="Saldo por cuenta de tesorería, de los apuntes de este año. Lo pagado por el CEO con dinero personal no pasa por caja.">
+            <Section title="Caja">
               {summary.cash.length ? (
                 <div className="flex flex-wrap gap-x-14 gap-y-6">
                   {summary.cash.map((x) => <Figure key={`${x.treasury}${x.currency}`} label={x.treasury} value={inCurrency(x.balance, x.currency)} toneClass={tone(x.balance)} />)}
                 </div>
-              ) : <Empty>Ningún apunte ha pasado aún por caja.</Empty>}
+              ) : <Empty>Sin saldo.</Empty>}
             </Section>
 
-            <Section title="Por firma" hint="Cuotas = evaluaciones, resets, activaciones y cuotas recurrentes.">
+            <Section title="Por firma">
               {summary.byFirm.length ? (
                 <Table head={["Firma", "Cuotas", "Payouts", "Neto", "Payout por € de cuota"]} right={[1, 2, 3, 4]}
                   rows={summary.byFirm.map((f) => (
@@ -121,7 +116,7 @@ export default function Finance() {
 
         <Section
           title="Apuntes"
-          hint={`${movements.length} en ${year}`}
+          hint={`${movements.length}`}
           aside={
             <div className="flex flex-wrap items-center gap-3">
               <Live text={msg} />
