@@ -1,6 +1,5 @@
 import { Router } from "express";
 import Trade from "../models/Trade.js";
-import Movement from "../models/Movement.js";
 import { edge, byHour, byDayAndAccount, summary } from "../lib/metrics.js";
 
 const router = Router();
@@ -39,25 +38,6 @@ router.get("/by-setup", async (req, res) => {
       .map(([setup, ts]) => ({ setup, ...summary(ts) }))
       .sort((a, b) => b.net - a.net)
   );
-});
-
-/**
- * Finanzas por firma: P&L de trading aparte, aqui solo el dinero que entra y sale
- * de verdad (cuotas, resets, activaciones y cobros).
- */
-router.get("/by-firm", async (req, res) => {
-  const movements = await Movement.find({ userId: req.user.id }).populate("propFirm").lean();
-  const byFirm = {};
-  for (const m of movements) {
-    const key = String(m.propFirm?._id ?? "sin-firma");
-    byFirm[key] ??= { propFirm: m.propFirm ?? null, cuota: 0, reset: 0, activacion: 0, cobro: 0, otro: 0 };
-    byFirm[key][m.type] += m.amount;
-  }
-  for (const f of Object.values(byFirm)) {
-    f.gastos = f.cuota + f.reset + f.activacion + f.otro;
-    f.neto = f.cobro - f.gastos;
-  }
-  res.json(Object.values(byFirm));
 });
 
 export default router;

@@ -1,33 +1,34 @@
 import mongoose from "mongoose";
+import { TYPES, SEGMENTS } from "../lib/accounting.js";
 
 /**
- * Todo el dinero que NO es P&L de trading: cuotas, resets, activaciones y cobros.
- * Es lo que permite saber el resultado real de la operacion, no solo el del grafico.
+ * Todo el dinero que NO es P&L de trading. Lo registra Claude (decision 22); la app solo lo lee.
+ * Codigo y catalogos: Drive, Finanzas/Codigos de referencia (decision 20).
  */
 const movementSchema = new mongoose.Schema(
   {
     userId: { type: String, required: true, index: true },
+    code: { type: String, required: true, trim: true, uppercase: true },
     date: { type: Date, required: true, index: true },
-    propFirm: { type: mongoose.Schema.Types.ObjectId, ref: "PropFirm" },
+    type: { type: String, enum: Object.keys(TYPES), required: true },
+    segment: { type: String, enum: Object.keys(SEGMENTS), required: true },
+    propFirm: { type: mongoose.Schema.Types.ObjectId, ref: "PropFirm", default: null },
     account: { type: mongoose.Schema.Types.ObjectId, ref: "Account", default: null },
-    accountGroup: { type: mongoose.Schema.Types.ObjectId, ref: "AccountGroup", default: null },
-    type: {
-      type: String,
-      enum: ["cuota", "reset", "activacion", "cobro", "otro"],
-      required: true,
-    },
     amount: { type: Number, required: true, min: 0 },
-    currency: { type: String, default: "USD" },
+    currency: { type: String, enum: ["USD", "EUR"], required: true },
+    /** EUR por unidad de `currency` en la fecha (BCE). 1 si es EUR. */
+    fxRate: { type: Number, min: 0 },
+    /** Por donde paso: "WSE-USD", "WSE-EUR"… o "CEO" si lo pago el CEO con dinero personal. */
+    treasury: { type: String, trim: true, uppercase: true },
+    /** Solo CAM: destino del cambio. */
+    toTreasury: { type: String, trim: true, uppercase: true },
+    toAmount: { type: Number, min: 0 },
+    toCurrency: { type: String, enum: ["USD", "EUR"] },
     note: String,
   },
   { timestamps: true }
 );
 
-/** Signo contable: el cobro entra, el resto sale. */
-movementSchema.virtual("signedAmount").get(function () {
-  return this.type === "cobro" ? this.amount : -this.amount;
-});
-
-movementSchema.set("toJSON", { virtuals: true });
+movementSchema.index({ userId: 1, code: 1 }, { unique: true });
 
 export default mongoose.model("Movement", movementSchema);

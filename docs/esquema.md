@@ -1,8 +1,10 @@
 # Esquema de datos (propuesta)
 
 Base de datos: `tradeclimb`, separada de Investments-Manager (ver `arquitectura.md`).
-Estado: **propuesta para revisar**. El código actual usa un esquema anterior; no se toca
-hasta cerrar esta propuesta.
+Estado: **propuesta para revisar**, recortada por la decisión 22 (Drive, `Dirección/Decisiones`): la app guarda
+solo cuentas, trades y movimientos; lo escrito (límites propios, diario, fichas, códigos) vive en Drive y los
+datos los mete Claude. Por eso salen de la propuesta `sessions` y `personalLimits`, y `trades` pierde notas y
+emoción. `movements` ya está implementado (decisión 23).
 
 ## Principios
 
@@ -110,18 +112,22 @@ Tradovate parte una posición en varias filas si se cierra en parciales. Se guar
 | `source` | enum `tradovate_sync`, `manual`, `import` | |
 | `dedupeKey` | string, único por usuario | `cuenta|huella|n`: que la sincronización no duplique |
 
-### `movements` — dinero que no es P&L de trading
+### `movements` — dinero que no es P&L de trading (implementado)
+
+Catálogo de tipos y segmentos: Drive, `Finanzas/Códigos de referencia`. Lógica: `backend/src/lib/accounting.js`.
 
 | Campo | Tipo | Notas |
 |---|---|---|
+| `code` | string, único por usuario | `EV-FUT-LUC-25K-014-261116`. Lo asigna Claude |
 | `date` | Date | |
-| `firm` | ref | |
-| `account` | ref, opcional | |
-| `type` | enum `fee`, `reset`, `activation`, `payout`, `other` | |
-| `amount` | number > 0 | El tipo decide el signo |
-| `currency` | string | |
-| `reference` | string | Nº de pedido o de cobro, único por firma: evita duplicar recibos |
-| `note` | string | "30% cupón VAULT" |
+| `type` | enum EV, RST, ACT, MEN, CM, SW, EDU, PY, RF, COM, APO, RET, CAM | El tipo decide el signo |
+| `segment` | enum FUT, CFD, CEX, CAP, BET, TEC, OPS | División |
+| `propFirm`, `account` | ref, opcionales | |
+| `amount` | number > 0 | |
+| `currency`, `fxRate` | USD/EUR, EUR por unidad (BCE) | |
+| `treasury` | string | `WSE-USD`, `WSE-EUR`… o `CEO`: pagado con dinero personal, cuenta como aportación |
+| `toTreasury`, `toAmount`, `toCurrency` | | Solo `CAM` |
+| `note` | string | |
 
 ### `sessions` — el diario de cada día y cuenta
 

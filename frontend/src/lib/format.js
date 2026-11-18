@@ -9,7 +9,15 @@ export function money(v, sign = true) {
   if (v == null || !Number.isFinite(v)) return "—";
   return (v < 0 ? "−" : sign && v > 0 ? "+" : "") + "$" + usd.format(Math.abs(v));
 }
-export const money0 = (v) => (v == null ? "—" : (v < 0 ? "−$" : "$") + usd0.format(Math.abs(v)));
+const eurFmt = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** eur(-12.5) -> "−12,50 €"; la contabilidad va en euros. */
+export function eur(v, sign = false) {
+  if (v == null || !Number.isFinite(v)) return "—";
+  return (v < 0 ? "−" : sign && v > 0 ? "+" : "") + eurFmt.format(Math.abs(v)) + " €";
+}
+/** Importe en su moneda: USD como Tradovate, EUR a la española. */
+export const inCurrency = (v, currency) => (currency === "EUR" ? eur(v) : money(v, false));
+export const money0 =(v) => (v == null ? "—" : (v < 0 ? "−$" : "$") + usd0.format(Math.abs(v)));
 export const pct = (v) => (v == null || !Number.isFinite(v) ? "—" : `${Math.round(v * 100)}%`);
 export const tone = (v) => (v > 0 ? "text-pos" : v < 0 ? "text-neg" : "");
 

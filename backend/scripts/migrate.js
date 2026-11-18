@@ -5,7 +5,7 @@
  *
  * - Firmas Lucid y Tradeify con sus reglas.
  * - Cuentas LucidFlex 25K (…001, …002 quemada el 17 nov, …003) y la Tradeify 50K del diario antiguo.
- * - Los 2 pedidos de Lucid del 16 nov.
+ * - Las 3 evaluaciones Lucid del 16 nov (2 pedidos), una por cuenta, con su codigo (Drive: Finanzas/Codigos).
  * - Trades de los CSV diarios de Tradovate (cuenta,simbolo,lado,qty,precio_entrada,hora_entrada,...).
  * - Los 2 trades de Tradeify del diario antiguo (SvelteKit + SQLite), con sus notas.
  *
@@ -28,6 +28,7 @@ const userId = process.env.MIGRATE_USER_ID || "dev";
 
 const FIRMS = {
   Lucid: {
+    code: "LUC",
     commissionPerContract: 1,
     notes: "LucidFlex. Reglas en support.lucidtrading.com (leidas 2026-11-17).",
     rules: [
@@ -44,6 +45,7 @@ const FIRMS = {
     ],
   },
   Tradeify: {
+    code: "TDF",
     commissionPerContract: 1.9,
     notes: "Prop firm de futuros (del diario antiguo).",
     rules: [
@@ -55,16 +57,18 @@ const FIRMS = {
 };
 
 const ACCOUNTS = [
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700001", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700002", phase: "phase_1", balance: 25000, opened: "2026-11-16", burned: "2026-11-17" },
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700003", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
+  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700001", code: "FUT-LUC-25K-014", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
+  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700002", code: "FUT-LUC-25K-015", phase: "phase_1", balance: 25000, opened: "2026-11-16", burned: "2026-11-17" },
+  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700003", code: "FUT-LUC-25K-016", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
   { firm: "Tradeify", label: "50K", number: "TDFYSL50912401808", phase: "standalone", balance: 50000, opened: "2026-06-24" },
 ];
 
+// Pagadas por el CEO con dinero personal (treasury CEO = aportacion). Cambio BCE del 16 nov: 0.90794 EUR/USD.
 const MOVEMENTS = [
-  { firm: "Lucid", date: "2026-11-16", type: "cuota", amount: 91, note: "Pedido 12628916: 2 x LucidFlex 25K, $130 - 30% cupon VAULT" },
-  { firm: "Lucid", date: "2026-11-16", type: "cuota", amount: 45.5, note: "Pedido 12646772: 1 x LucidFlex 25K, $65 - 30% cupon VAULT" },
-];
+  { firm: "Lucid", account: "LFE02599636700001", date: "2026-11-16", type: "EV", amount: 45.5, note: "Pedido 12628916 (1 de 2), $65 - 30% cupon VAULT" },
+  { firm: "Lucid", account: "LFE02599636700002", date: "2026-11-16", type: "EV", amount: 45.5, note: "Pedido 12628916 (2 de 2), $65 - 30% cupon VAULT" },
+  { firm: "Lucid", account: "LFE02599636700003", date: "2026-11-16", type: "EV", amount: 45.5, note: "Pedido 12646772, $65 - 30% cupon VAULT" },
+].map((m) => ({ ...m, segment: "FUT", currency: "USD", fxRate: 0.90794, treasury: "CEO" }));
 
 // Diario antiguo: pnl era NETO; bruto = pnl + comision.
 const LEGACY_TRADES = [
@@ -100,7 +104,7 @@ export async function migrate(csvFiles = []) {
   for (const [name, f] of Object.entries(FIRMS)) {
     const firm = await PropFirm.findOneAndUpdate(
       { userId, name },
-      { $setOnInsert: { userId, name }, $set: { commissionPerContract: f.commissionPerContract, notes: f.notes } },
+      { $setOnInsert: { userId, name }, $set: { code: f.code, commissionPerContract: f.commissionPerContract, notes: f.notes } },
       { upsert: true, new: true }
     );
     firmIds[name] = firm._id;
@@ -122,10 +126,11 @@ export async function migrate(csvFiles = []) {
         createdAt: madrid(`${a.opened} 09:00:00`),
       });
       acc = await Account.create({
-        userId, accountGroup: group._id, phase: a.phase, externalAccountNumber: a.number, initialBalance: a.balance,
+        userId, accountGroup: group._id, phase: a.phase, externalAccountNumber: a.number, code: a.code, initialBalance: a.balance,
         createdAt: madrid(`${a.opened} 09:00:00`),
       });
     }
+    if (a.code && acc.code !== a.code) await Account.updateOne({ _id: acc._id }, { code: a.code });
     if (a.burned) {
       await AccountGroup.updateOne({ _id: acc.accountGroup }, { outcome: "burned", burnedAt: madrid(`${a.burned} 16:30:00`) });
       await Account.updateOne({ _id: acc._id }, { status: "burned" });
@@ -134,9 +139,12 @@ export async function migrate(csvFiles = []) {
   }
 
   for (const m of MOVEMENTS) {
+    const acc = ACCOUNTS.find((a) => a.number === m.account);
+    const code = `${m.type}-${acc.code}-${m.date.slice(2).replaceAll("-", "")}`;
+    const { firm, account, date, ...rest } = m;
     await Movement.findOneAndUpdate(
-      { userId, note: m.note },
-      { $setOnInsert: { userId, date: madrid(`${m.date} 12:00:00`), propFirm: firmIds[m.firm], type: m.type, amount: m.amount, note: m.note } },
+      { userId, code },
+      { $setOnInsert: { ...rest, userId, code, date: madrid(`${date} 12:00:00`), propFirm: firmIds[firm], account: accountIds[account] } },
       { upsert: true }
     );
   }
