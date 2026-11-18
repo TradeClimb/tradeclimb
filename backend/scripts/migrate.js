@@ -4,10 +4,9 @@
  *   node scripts/migrate.js [csv...]
  *
  * - Firmas Lucid y Tradeify con sus reglas.
- * - Cuentas LucidFlex 25K (…001, …002 quemada el 17 nov, …003) y la Tradeify 50K del diario antiguo.
+ * - Cuentas LucidFlex 25K (…001, …002 quemada el 17 nov, …003).
  * - Las 3 evaluaciones Lucid del 16 nov (2 pedidos), una por cuenta, con su codigo (Drive: Finanzas/Codigos).
  * - Trades de los CSV diarios de Tradovate (cuenta,simbolo,lado,qty,precio_entrada,hora_entrada,...).
- * - Los 2 trades de Tradeify del diario antiguo (SvelteKit + SQLite), con sus notas.
  *
  * Usuario: MIGRATE_USER_ID (por defecto "dev", el de AUTH_DISABLED).
  */
@@ -60,7 +59,6 @@ const ACCOUNTS = [
   { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700001", code: "FUT-LUC-25K-014", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
   { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700002", code: "FUT-LUC-25K-015", phase: "phase_1", balance: 25000, opened: "2026-11-16", burned: "2026-11-17" },
   { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700003", code: "FUT-LUC-25K-016", phase: "phase_1", balance: 25000, opened: "2026-11-16" },
-  { firm: "Tradeify", label: "50K", number: "TDFYSL50912401808", phase: "standalone", balance: 50000, opened: "2026-06-24" },
 ];
 
 // Pagadas por el CEO con dinero personal (treasury CEO = aportacion). Cambio BCE del 16 nov: 0.90794 EUR/USD.
@@ -69,17 +67,6 @@ const MOVEMENTS = [
   { firm: "Lucid", account: "LFE02599636700002", date: "2026-11-16", type: "EV", amount: 45.5, note: "Pedido 12628916 (2 de 2), $65 - 30% cupon VAULT" },
   { firm: "Lucid", account: "LFE02599636700003", date: "2026-11-16", type: "EV", amount: 45.5, note: "Pedido 12646772, $65 - 30% cupon VAULT" },
 ].map((m) => ({ ...m, segment: "FUT", currency: "USD", fxRate: 0.90794, treasury: "CEO" }));
-
-// Diario antiguo: pnl era NETO; bruto = pnl + comision.
-const LEGACY_TRADES = [
-  { key: "legacy-diario|1", symbol: "MESU6", direction: "short", qty: 3, entryPrice: 7454.25, exitPrice: 7440, net: 208.05, commission: 5.7,
-    entryAt: [2026, 6, 24, 16, 15, 16], exitAt: [2026, 6, 24, 16, 20, 22], emotion: "Tranquilo / sin emociones",
-    reasoning: "Buena entrada, ejecutada con criterio. Sin presion emocional.", notes: "Micro E-mini S&P 500 (MESU6), 15m. Corto 3 @7454.25 -> 7440." },
-  { key: "legacy-diario|2", symbol: "MNQU6", direction: "short", qty: 3, entryPrice: 29758, exitPrice: 29745.5, net: 69.3, commission: 5.7,
-    entryAt: [2026, 6, 24, 16, 41, 17], exitAt: [2026, 6, 24, 16, 41, 33], emotion: "Miedo / precipitacion",
-    reasoning: "Entrada precipitada, sin esperar confirmacion. Cierre por miedo (resulto correcto cerrar, pero la decision fue emocional, no por plan).",
-    notes: "Micro E-mini Nasdaq-100 (MNQU6). Corto 3 @29758 -> 29745.5." },
-];
 
 const madrid = (s) => { const [d, t] = s.split(" "); const [y, m, dd] = d.split("-").map(Number); const [h, mi, ss] = t.split(":").map(Number); return zonedTime(y, m, dd, h, mi, ss); };
 
@@ -163,21 +150,6 @@ export async function migrate(csvFiles = []) {
       );
       inserted += res.upsertedCount;
     }
-  }
-
-  for (const t of LEGACY_TRADES) {
-    const res = await Trade.updateOne(
-      { userId, dedupeKey: t.key },
-      { $setOnInsert: {
-        userId, account: accountIds.TDFYSL50912401808, symbol: t.symbol, direction: t.direction, qty: t.qty,
-        entryPrice: t.entryPrice, exitPrice: t.exitPrice, entryAt: zonedTime(...t.entryAt), exitAt: zonedTime(...t.exitAt),
-        grossPnl: +(t.net + t.commission).toFixed(2), commission: t.commission, netPnl: t.net,
-        durationSec: Math.round((zonedTime(...t.exitAt) - zonedTime(...t.entryAt)) / 1000),
-        emotion: t.emotion, reasoning: t.reasoning, notes: t.notes, source: "import", dedupeKey: t.key,
-      } },
-      { upsert: true }
-    );
-    inserted += res.upsertedCount;
   }
 
   return { firms: Object.keys(firmIds).length, accounts: ACCOUNTS.length, movements: MOVEMENTS.length, tradesInserted: inserted };

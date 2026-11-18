@@ -31,8 +31,10 @@ export default function Dashboard() {
   const today = dayKey(new Date());
   const todays = trades.filter((t) => dayKey(t.entryAt) === today).sort((a, b) => new Date(b.entryAt) - new Date(a.entryAt));
   const todayNet = todays.reduce((s, t) => s + (t.netPnl || 0), 0);
-  const shown = selected ? trades.filter((t) => String(t.account) === selected) : trades;
-  const shownIds = selected ? [selected] : ids.filter((id) => trades.some((t) => String(t.account) === id));
+  // Sin seleccion, la curva es solo de las cuentas activas: las quemadas o pasadas no cuentan.
+  const activeIds = new Set(active.map((a) => String(a._id)));
+  const shown = trades.filter((t) => (selected ? String(t.account) === selected : activeIds.has(String(t.account))));
+  const shownIds = selected ? [selected] : ids.filter((id) => activeIds.has(id) && trades.some((t) => String(t.account) === id));
 
   return (
     <Status error={error} loading={loading && !data}>
