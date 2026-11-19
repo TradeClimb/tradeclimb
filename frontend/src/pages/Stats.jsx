@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { EquityChart, HourChart } from "../components/Charts.jsx";
+import { HourChart } from "../components/Charts.jsx";
 import { PageHead, Figure, Section, Status, Empty, Segmented } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
-import { ACCOUNT_COLORS, money, pct, shortAcct, tone } from "../lib/format.js";
+import { duration, money, pct, shortAcct, tone } from "../lib/format.js";
 
 
-const pct1 = (v) => (v == null || !Number.isFinite(v) ? "—" : `${(v * 100).toFixed(1)}%`);
-const num = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(2));
 
 /** Escala de 0 a 100%: lo que aciertas (con su intervalo) frente a lo que necesitas. */
 function EdgeScale({ e }) {
@@ -38,19 +36,36 @@ function EdgeScale({ e }) {
   );
 }
 
+/** Tabla de resultado por una clave (lado, activo). */
+function Cut({ title, rows, label }) {
+  return (
+    <Section title={title}>
+      {rows?.length ? (
+        <table className="text-[14px]">
+          <thead><tr><th className="th">{label}</th>{["Entradas", "Acierto", "Neto"].map((h) => <th key={h} className="th r">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <td className="td">{r.key === "long" ? "Largo" : r.key === "short" ? "Corto" : r.key}</td>
+                <td className="td r">{r.entries}</td>
+                <td className="td r">{pct(r.wins / r.entries)}</td>
+                <td className={`td r ${tone(r.net)}`}>{money(r.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <Empty>Sin trades.</Empty>}
+    </Section>
+  );
+}
+
 export default function Stats() {
   const [acct, setAcct] = useState("");
   const params = acct ? { account: acct } : undefined;
-  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params], ["/stats/by-setup", params], "/trades"], [acct]);
-  const [accounts, ov, setups, trades] = data || [[], null, [], []];
-  const numberOf = Object.fromEntries(accounts.map((a) => [String(a._id), a.externalAccountNumber]));
+  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params]], [acct]);
+  const [accounts, ov] = data || [[], null];
   const e = ov?.edge;
-  const r = ov?.ratios;
-  // Curva solo de cuentas abiertas (o de la elegida).
-  const ids = accounts.map((a) => String(a._id));
-  const curveIds = acct ? [acct] : accounts.filter((a) => a.status === "active").map((a) => String(a._id));
-  const curve = trades.filter((t) => curveIds.includes(String(t.account))).map((t) => ({ ...t, accountNumber: numberOf[String(t.account)] }));
-  const curveAccts = curveIds.filter((id) => curve.some((t) => String(t.account) === id));
+  const d = ov?.discipline;
 
   return (
     <>
@@ -60,66 +75,38 @@ export default function Stats() {
       />
 
       <Status error={error} loading={loading && !data}>
-        {r && (
-          <Section title="Ratios" hint={`${r.days} días`}>
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-              <Figure label="ROI (P&L neto / cuotas)" value={pct1(r.roiFees)} toneClass={tone(r.roiFees)} />
-              <Figure label="Sharpe" value={num(r.sharpe)} toneClass={tone(r.sharpe)} />
-              <Figure label="Sortino" value={num(r.sortino)} toneClass={tone(r.sortino)} />
-              <Figure label="profit factor" value={ov.summary.profitFactor === Infinity ? "∞" : num(ov.summary.profitFactor)} />
-              <Figure label="payoff (ganancia / pérdida media)" value={num(e?.b)} />
-              <Figure label="esperanza por trade" value={money(ov.summary.expectancy)} toneClass={tone(ov.summary.expectancy)} />
-              <Figure label="factor de recuperación" value={num(r.recoveryFactor)} toneClass={tone(r.recoveryFactor)} />
-              <Figure label="drawdown máximo" value={money(r.maxDrawdown)} toneClass={r.maxDrawdown < 0 ? "text-neg" : ""} />
-              <Figure label="días ganadores" value={pct(r.winningDays)} />
-              <Figure label="mejor / peor día" value={`${money(r.bestDay)} / ${money(r.worstDay)}`} />
-              <Figure label="racha máx. de pérdidas" value={r.maxLossStreak} />
-            </div>
-          </Section>
-        )}
-
         {e && e.p != null && (
           <Section
             title={e.b == null ? "Sin pérdidas todavía" : e.p >= e.breakEvenP ? "Aciertas más de lo que necesitas" : "Aciertas menos de lo que necesitas"}
-            hint={`${e.entries} entradas (${e.trades} trades).${e.sampleOk ? "" : " Muestra insuficiente: menos de 30."}`}
+            hint={`${e.entries} entradas`}
           >
             <EdgeScale e={e} />
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-              <Figure label="acierto" value={pct(e.p)} note={e.ic95 ? `${pct(e.ic95[0])}–${pct(e.ic95[1])} (95%)` : null} />
-              <Figure label="acierto necesario" value={pct(e.breakEvenP)} toneClass={e.p < e.breakEvenP ? "text-neg" : "text-pos"} />
-              <Figure label="ganancia media / pérdida media" value={`${money(e.avgWin, false)} / ${money(e.avgLoss, false)}`} />
-              <Figure label="esperanza por entrada" value={e.expectancyR == null ? "—" : money(e.expectancyR * e.avgLoss)} toneClass={tone(e.expectancyR)} note={e.expectancyRLow == null ? null : `peor caso ${money(e.expectancyRLow * e.avgLoss)}`} />
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+              <Figure label="ganancia media" value={money(e.avgWin, false)} toneClass="text-pos" />
+              <Figure label="pérdida media" value={money(e.avgLoss, false)} toneClass="text-neg" />
+              <Figure label="esperanza por entrada" value={e.p != null && e.avgWin != null && e.avgLoss != null ? money(e.p * e.avgWin - (1 - e.p) * e.avgLoss) : "—"} toneClass={tone(e.expectancyR)} />
             </div>
           </Section>
         )}
 
-        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-          <Section title="P&L por hora de entrada">
+        {d && (
+          <Section title="Disciplina" hint={`${d.entries} entradas`}>
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+              <Figure label="posiciones solapadas" value={d.overlaps} toneClass={d.overlaps ? "text-neg" : ""} />
+              <Figure label="reentradas a menos de 2 min de una pérdida" value={d.revenge} toneClass={d.revenge ? "text-neg" : ""} />
+              <Figure label="entradas por día" value={d.perDayAvg == null ? "—" : d.perDayAvg.toFixed(1)} note={d.perDayMax != null ? `máximo ${d.perDayMax}` : null} />
+              <Figure label="duración ganadoras / perdedoras" value={`${duration(d.durWin)} / ${duration(d.durLoss)}`} toneClass={d.durLoss > d.durWin ? "text-neg" : ""} />
+            </div>
+          </Section>
+        )}
+
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-3">
+          <Section title="Por hora de entrada">
             {ov?.byHour?.length ? <HourChart rows={ov.byHour} /> : <Empty>Sin trades.</Empty>}
           </Section>
-          <Section title="Por setup">
-            {setups.length ? (
-              <table className="text-[13px]">
-                <thead><tr><th className="th">Setup</th>{["Trades", "Win rate", "PF", "Neto"].map((h) => <th key={h} className="th r">{h}</th>)}</tr></thead>
-                <tbody>
-                  {setups.map((s) => (
-                    <tr key={s.setup}>
-                      <td className="td">{s.setup}</td>
-                      <td className="td r">{s.trades}</td>
-                      <td className="td r">{pct(s.winRate)}</td>
-                      <td className="td r">{s.profitFactor == null ? "∞" : s.profitFactor.toFixed(2)}</td>
-                      <td className={`td r ${tone(s.net)}`}>{money(s.net)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : <Empty>Sin setups etiquetados.</Empty>}
-          </Section>
+          <Cut title="Por lado" label="Lado" rows={ov?.byDirection} />
+          <Cut title="Por activo" label="Activo" rows={ov?.bySymbol} />
         </div>
-
-        <Section title="P&L acumulado">
-          {curve.length ? <EquityChart trades={curve} accounts={curveAccts} colors={curveAccts.map((id) => ACCOUNT_COLORS[ids.indexOf(id) % ACCOUNT_COLORS.length])} /> : <Empty>Sin trades.</Empty>}
-        </Section>
       </Status>
     </>
   );

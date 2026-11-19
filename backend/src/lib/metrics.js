@@ -202,47 +202,69 @@ export function summary(trades) {
   };
 }
 
-/**
- * Ratios de rendimiento sobre dias de trading (retorno diario = neto del dia / capital).
- * Sin tasa libre de riesgo y anualizados con 252 dias. Con pocos dias son orientativos.
- * capital: suma de saldos iniciales; fees: cuotas pagadas por esas cuentas.
- */
-export function ratios({ trades = [], capital = 0, fees = 0, tz = TRADING_TZ }) {
-  const days = Object.values(dailyNets(trades, tz));
-  const n = days.length;
-  const net = sum(days);
-  const r = capital ? days.map((v) => v / capital) : [];
-  const mean = r.length ? sum(r) / r.length : null;
-  const sd = r.length > 1 ? Math.sqrt(sum(r.map((x) => (x - mean) ** 2)) / (r.length - 1)) : null;
-  const down = r.length ? Math.sqrt(sum(r.map((x) => Math.min(0, x) ** 2)) / r.length) : null;
-
-  // Drawdown maximo sobre la curva de cierres diarios
-  let cum = 0, peak = 0, maxDd = 0;
-  for (const v of days) { cum += v; peak = Math.max(peak, cum); maxDd = Math.min(maxDd, cum - peak); }
-
-  // Racha maxima de perdidas, por entrada (parciales juntos)
-  const entries = new Map();
-  for (const t of [...trades].sort((a, b) => new Date(a.entryAt) - new Date(b.entryAt))) {
+/** Entradas: los parciales de una misma entrada (cuenta + hora de entrada) se juntan. */
+export function entriesOf(trades) {
+  const m = new Map();
+  for (const t of trades) {
     const k = `${t.account}|${new Date(t.entryAt).toISOString()}`;
-    entries.set(k, (entries.get(k) || 0) + (t.netPnl || 0));
+    const e = m.get(k) ?? { account: String(t.account), entryAt: new Date(t.entryAt), exitAt: null, net: 0, qty: 0, direction: t.direction, symbol: t.symbol };
+    e.net += t.netPnl || 0;
+    e.qty += t.qty || 0;
+    const x = new Date(t.exitAt || t.entryAt);
+    if (!e.exitAt || x > e.exitAt) e.exitAt = x;
+    m.set(k, e);
   }
-  let streak = 0, maxLossStreak = 0;
-  for (const v of entries.values()) { streak = v < 0 ? streak + 1 : 0; maxLossStreak = Math.max(maxLossStreak, streak); }
+  return [...m.values()].sort((a, b) => a.entryAt - b.entryAt);
+}
 
-  const winDays = days.filter((v) => v > 0).length;
+/**
+ * Disciplina: lo que de verdad hay que corregir.
+ * - solapadas: entradas abiertas con otra posicion viva en la misma cuenta
+ * - reentradas: entradas a menos de `revengeSec` del cierre de una perdida (misma cuenta)
+ * - por dia: entradas por cuenta y dia (media y maximo)
+ * - duracion media de ganadoras frente a perdedoras
+ */
+export function discipline(trades, { revengeSec = 120, tz = TRADING_TZ } = {}) {
+  const entries = entriesOf(trades);
+  const lastExit = {};
+  const lastLoss = {};
+  let overlaps = 0, revenge = 0;
+  const perDay = {};
+  const dur = { win: [], loss: [] };
+  for (const e of entries) {
+    if (lastExit[e.account] && e.entryAt < lastExit[e.account]) overlaps++;
+    if (lastLoss[e.account] && e.entryAt >= lastLoss[e.account] && (e.entryAt - lastLoss[e.account]) / 1000 < revengeSec) revenge++;
+    if (!lastExit[e.account] || e.exitAt > lastExit[e.account]) lastExit[e.account] = e.exitAt;
+    if (e.net < 0) lastLoss[e.account] = e.exitAt;
+    const k = `${e.account}|${dayKey(e.entryAt, tz)}`;
+    perDay[k] = (perDay[k] || 0) + 1;
+    (e.net > 0 ? dur.win : dur.loss).push((e.exitAt - e.entryAt) / 1000);
+  }
+  const days = Object.values(perDay);
+  const avg = (xs) => (xs.length ? sum(xs) / xs.length : null);
   return {
-    days: n,
-    net,
-    roiCapital: capital ? net / capital : null,
-    roiFees: fees ? net / fees : null,
-    sharpe: sd ? (mean / sd) * Math.sqrt(252) : null,
-    sortino: down ? (mean / down) * Math.sqrt(252) : null,
-    maxDrawdown: maxDd,
-    maxDrawdownPct: capital ? maxDd / capital : null,
-    recoveryFactor: maxDd ? net / -maxDd : null,
-    winningDays: n ? winDays / n : null,
-    bestDay: n ? Math.max(...days) : null,
-    worstDay: n ? Math.min(...days) : null,
-    maxLossStreak,
+    entries: entries.length,
+    overlaps,
+    revenge,
+    perDayAvg: avg(days),
+    perDayMax: days.length ? Math.max(...days) : null,
+    durWin: avg(dur.win),
+    durLoss: avg(dur.loss),
   };
 }
+
+/** Resultado por una clave de la entrada (lado, activo…): entradas, acierto y neto. */
+export function byKey(trades, keyOf) {
+  const out = {};
+  for (const e of entriesOf(trades)) {
+    const k = keyOf(e);
+    const r = (out[k] ??= { key: k, entries: 0, wins: 0, net: 0 });
+    r.entries++;
+    r.net += e.net;
+    if (e.net > 0) r.wins++;
+  }
+  return Object.values(out).sort((a, b) => b.net - a.net);
+}
+
+/** "MNQZ6" -> "MNQ" */
+export const rootOf = (s) => (/^([A-Z0-9]*?[A-Z])[FGHJKMNQUVXZ]\d{1,2}$/.exec(s || "") || [])[1] || s;
