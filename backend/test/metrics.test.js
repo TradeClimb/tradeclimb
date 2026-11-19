@@ -155,13 +155,8 @@ describe("cuentas como unidad", () => {
     }
   });
 
-  it("resumen de cartera: paso, quema, EV real y vida", () => {
-    const s = accountsSummary([
-      { status: "burned", createdAt: "2026-11-16", closedAt: "2026-11-17", fees: 45.5, payouts: 0, path: { maxProgress: 0.2 } },
-      { status: "passed", createdAt: "2026-11-01", closedAt: "2026-11-11", fees: 45.5, payouts: 500, path: { maxProgress: 1 } },
-      { status: "active", createdAt: "2026-11-16", fees: 45.5, payouts: 0 },
-    ]);
-    expect(s).toMatchObject({ played: 3, open: 1, closed: 2, passRate: 0.5, burnRate: 0.5, lifeToBurn: 1, lifeToPass: 10, progressBeforeBurn: 0.2 });
-    expect(s.evPerClosed).toBeCloseTo((500 - 91) / 2, 6);
+  it("resumen de cartera: paso y quema", () => {
+    const s = accountsSummary([{ status: "burned" }, { status: "passed" }, { status: "active" }]);
+    expect(s).toMatchObject({ played: 3, open: 1, closed: 2, passRate: 0.5, burnRate: 0.5 });
   });
 });

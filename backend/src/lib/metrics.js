@@ -351,27 +351,16 @@ export function accountPath({ initialBalance = 0, trades = [], rules = {}, tz = 
   };
 }
 
-/**
- * Resumen de la cartera de cuentas, la estadistica que importa.
- * accounts: [{ status, createdAt, closedAt, fees, payouts, path }]
- */
-export function accountsSummary(accounts, now = new Date()) {
-  const days = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 864e5));
+/** Resumen de la cartera de cuentas. accounts: [{ status }] */
+export function accountsSummary(accounts) {
   const closed = accounts.filter((a) => a.status !== "active");
   const passed = closed.filter((a) => a.status === "passed");
   const burned = closed.filter((a) => a.status === "burned");
-  const avg = (xs) => (xs.length ? sum(xs) / xs.length : null);
   return {
     played: accounts.length,
     open: accounts.length - closed.length,
     closed: closed.length,
     passRate: closed.length ? passed.length / closed.length : null,
     burnRate: closed.length ? burned.length / closed.length : null,
-    evPerClosed: closed.length ? sum(closed.map((a) => (a.payouts || 0) - (a.fees || 0))) / closed.length : null,
-    feesTotal: sum(accounts.map((a) => a.fees || 0)),
-    payoutsTotal: sum(accounts.map((a) => a.payouts || 0)),
-    lifeToBurn: avg(burned.map((a) => days(a.createdAt, a.closedAt ?? now))),
-    lifeToPass: avg(passed.map((a) => days(a.createdAt, a.closedAt ?? now))),
-    progressBeforeBurn: avg(burned.map((a) => a.path?.maxProgress).filter((v) => v != null)),
   };
 }
