@@ -55,6 +55,7 @@ export default function Finance() {
                 note={summary.missingFx ? `${summary.missingFx} sin cambio a EUR` : null} />
               <Figure label="ingresos" value={eur(summary.income)} />
               <Figure label="gastos" value={eur(summary.expenses)} />
+              <Figure label="coste medio por cuenta" value={summary.costPerAccount == null ? "—" : eur(summary.costPerAccount)} />
               <Figure label={`aportado por el CEO, de ${eur(c.cap)}`} value={eur(c.eur)}
                 note={c.left >= 0 ? `quedan ${eur(c.left)}` : `${eur(-c.left)} por encima del tope`}
                 toneClass={c.left < 0 ? "text-neg" : ""} />
@@ -70,11 +71,12 @@ export default function Finance() {
 
             <Section title="Por firma">
               {summary.byFirm.length ? (
-                <Table head={["Firma", "Cuotas", "Payouts", "Neto", "Payout por € de cuota"]} right={[1, 2, 3, 4]}
+                <Table head={["Firma", "Cuotas", "Coste medio por cuenta", "Payouts", "Neto", "Payout por € de cuota"]} right={[1, 2, 3, 4, 5]}
                   rows={summary.byFirm.map((f) => (
                     <tr key={f.firm}>
                       <td className="td font-medium">{f.firm}</td>
                       <td className="td r">{eur(f.fees)}</td>
+                      <td className="td r">{f.costPerAccount == null ? "—" : eur(f.costPerAccount)}</td>
                       <td className="td r">{eur(f.paidOut)}</td>
                       <td className={`td r ${tone(f.net)}`}>{eur(f.net, true)}</td>
                       <td className="td r">{f.payoutPerFee == null ? "—" : eur(f.payoutPerFee)}</td>

@@ -61,3 +61,17 @@ describe("contabilidad", () => {
     expect(csv).not.toContain("APO-");
   });
 });
+
+describe("coste medio por cuenta", () => {
+  it("cuotas entre cuentas distintas, global y por firma", () => {
+    const luc = { name: "Lucid" };
+    const s = financeSummary([
+      { code: "EV-1", type: "EV", segment: "FUT", currency: "USD", fxRate: 1, amount: 40, account: "a", propFirm: luc, date: "2026-11-16" },
+      { code: "RST-1", type: "RST", segment: "FUT", currency: "USD", fxRate: 1, amount: 20, account: "a", propFirm: luc, date: "2026-11-17" },
+      { code: "EV-2", type: "EV", segment: "FUT", currency: "USD", fxRate: 1, amount: 40, account: "b", propFirm: luc, date: "2026-11-16" },
+      { code: "SW-1", type: "SW", segment: "OPS", currency: "EUR", fxRate: 1, amount: 15, date: "2026-11-16" },
+    ]);
+    expect(s.costPerAccount).toBe(50);
+    expect(s.byFirm[0].costPerAccount).toBe(50);
+  });
+});

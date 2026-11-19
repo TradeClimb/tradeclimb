@@ -89,6 +89,8 @@ export function financeSummary(movements, firmName = (m) => m.propFirm?.name ?? 
   const byMonth = {};
   const bySegment = {};
   const byFirm = {};
+  const feeAccounts = new Set();
+  let feesTotal = 0;
   let income = 0;
   let expenses = 0;
   let contributed = 0;
@@ -107,6 +109,7 @@ export function financeSummary(movements, firmName = (m) => m.propFirm?.name ?? 
     if (res == null) { missingFx++; continue; }
     if (t.kind !== "ingreso" && t.kind !== "gasto") continue;
     if (res > 0) income += res; else expenses -= res;
+    if (t.fee) { feesTotal -= res; if (m.account) feeAccounts.add(String(m.account._id ?? m.account)); }
 
     const mo = (byMonth[monthOf(m.date)] ??= { income: 0, expenses: 0 });
     const sg = (bySegment[m.segment] ??= { income: 0, expenses: 0 });
@@ -114,9 +117,9 @@ export function financeSummary(movements, firmName = (m) => m.propFirm?.name ?? 
 
     const name = firmName(m);
     if (name) {
-      const f = (byFirm[name] ??= { fees: 0, paidOut: 0, income: 0, expenses: 0 });
+      const f = (byFirm[name] ??= { fees: 0, paidOut: 0, income: 0, expenses: 0, accounts: new Set() });
       res > 0 ? (f.income += res) : (f.expenses -= res);
-      if (t.fee) f.fees -= res;
+      if (t.fee) { f.fees -= res; if (m.account) f.accounts.add(String(m.account._id ?? m.account)); }
       if (m.type === "PY") f.paidOut += res;
     }
   }
@@ -127,6 +130,7 @@ export function financeSummary(movements, firmName = (m) => m.propFirm?.name ?? 
     expenses: r2(expenses),
     net: r2(income - expenses),
     missingFx,
+    costPerAccount: feeAccounts.size ? r2(feesTotal / feeAccounts.size) : null,
     contribution: { eur: r2(contributed), cap: CONTRIBUTION_CAP_EUR, left: r2(CONTRIBUTION_CAP_EUR - contributed) },
     cash: Object.entries(cash).map(([k, balance]) => {
       const [treasury, currency] = k.split(" ");
@@ -136,6 +140,7 @@ export function financeSummary(movements, firmName = (m) => m.propFirm?.name ?? 
     bySegment: Object.entries(bySegment).map(([segment, b]) => ({ segment, label: SEGMENTS[segment] ?? segment, ...close(b) })),
     byFirm: Object.entries(byFirm).map(([firm, f]) => ({
       firm, ...close(f), fees: r2(f.fees), paidOut: r2(f.paidOut),
+      costPerAccount: f.accounts.size ? r2(f.fees / f.accounts.size) : null,
       payoutPerFee: f.fees ? r2(f.paidOut / f.fees) : null,
     })),
   };
