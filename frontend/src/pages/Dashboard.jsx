@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Ascent, { liveStatus } from "../components/Ascent.jsx";
 import { PageHead, Figure, Section, Status, Empty } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
@@ -21,7 +22,7 @@ function Card({ a }) {
   if (a.status !== "active") {
     const end = a.group?.burnedAt;
     return (
-      <li className="rounded-md border border-line px-3 py-2 text-[13px]">
+      <li className="rounded-md border border-line text-[13px] hover:border-[var(--line-strong)]"><Link to={`/cuenta/${a._id}`} aria-label={`Cuenta ${shortAcct(a.externalAccountNumber)}`} className="block px-3 py-2 text-fg no-underline">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-semibold">{shortAcct(a.externalAccountNumber)}</span>
           <span className={`tag ${a.status === "burned" ? "tag-dead" : "tag-ok"}`}>{a.status === "burned" ? "quemada" : a.status === "passed" ? "pasada" : "cerrada"}</span>
@@ -31,13 +32,13 @@ function Card({ a }) {
           <span>{end ? dayLabel(dayKey(end)) : "—"}</span>
           <span>{money(a.money?.fees ?? 0, false)}</span>
         </div>
-      </li>
+      </Link></li>
     );
   }
   const [status, t] = liveStatus(s);
   const p = progress(s);
   return (
-    <li className="rounded-md border border-line bg-[var(--surface)] px-3 py-3 text-[13px]">
+    <li className="rounded-md border border-line bg-[var(--surface)] text-[13px] hover:border-[var(--line-strong)]"><Link to={`/cuenta/${a._id}`} aria-label={`Cuenta ${shortAcct(a.externalAccountNumber)}`} className="block px-3 py-3 text-fg no-underline">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[16px] font-semibold">{shortAcct(a.externalAccountNumber)}</span>
         <span className={`tag ${TAG[t]}`}>{status}</span>
@@ -60,7 +61,7 @@ function Card({ a }) {
         <span><span className="block text-fg">{daysSince(a.createdAt)} d</span>abierta</span>
         <span><span className="block text-fg">{money(a.money?.fees ?? 0, false)}</span>cuota</span>
       </div>
-    </li>
+    </Link></li>
   );
 }
 

@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Trades from "./pages/Trades.jsx";
 import Finance from "./pages/Finance.jsx";
 import Stats from "./pages/Stats.jsx";
+import Account from "./pages/Account.jsx";
 
 /**
  * Departamentos. `brand` es la marca que se muestra bajo TradeClimb (solo las mesas la tienen);
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/trades" element={<Trades />} />
           <Route path="/rendimiento" element={<Stats />} />
+          <Route path="/cuenta/:id" element={<Account />} />
           <Route path="/finanzas" element={<Finance />} />
           <Route path="*" element={<p className="text-muted">Esta página no existe.</p>} />
         </Routes>

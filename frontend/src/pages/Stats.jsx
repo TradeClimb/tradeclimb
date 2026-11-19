@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { EquityChart, HourChart } from "../components/Charts.jsx";
 import { PageHead, Figure, Section, Status, Empty, Segmented } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
@@ -110,7 +111,7 @@ export default function Stats() {
                     const res = a.status === "burned" ? ["quemada", "tag-dead"] : a.status === "passed" ? ["pasada", "tag-ok"] : a.phase === "funded" ? ["fondeada", "tag-ok"] : ["en curso", "tag-quiet"];
                     return (
                       <tr key={a._id}>
-                        <td className="td font-medium">{shortAcct(a.externalAccountNumber)}</td>
+                        <td className="td font-medium"><Link to={`/cuenta/${a._id}`} className="text-fg no-underline hover:underline">{shortAcct(a.externalAccountNumber)}</Link></td>
                         <td className="td font-mono text-[12px] text-faint">{a.code ?? "—"}</td>
                         <td className="td">{[a.group?.propFirm?.name, a.group?.label].filter(Boolean).join(" ")}</td>
                         <td className="td"><span className={`tag ${res[1]}`}>{res[0]}</span></td>

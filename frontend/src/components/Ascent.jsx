@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Mark } from "./Logo.jsx";
 import { money, shortAcct } from "../lib/format.js";
 
@@ -107,7 +108,7 @@ export default function Ascent({ account }) {
   return (
     <li className="grid grid-cols-1 gap-x-10 gap-y-4 border-t border-line py-6 md:grid-cols-[220px_1fr]">
       <div className="flex flex-col gap-1">
-        <span className="text-[22px] font-semibold leading-none">{shortAcct(account.externalAccountNumber)}</span>
+        <Link to={`/cuenta/${account._id}`} className="w-fit text-[22px] font-semibold leading-none text-fg no-underline hover:underline">{shortAcct(account.externalAccountNumber)}</Link>
         {account.code && <span className="font-mono text-[12px] text-faint">{account.code}</span>}
         <span className="text-[13px] text-muted">{plan}{phase ? ` · ${phase}` : ""}</span>
         <span className={`tag ${TAG[statusTone]} mt-1 w-fit`}>{status}</span>

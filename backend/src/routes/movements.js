@@ -4,10 +4,11 @@ import { financeSummary, ledgerCsv } from "../lib/accounting.js";
 
 const router = Router();
 
-/** Filtro comun: ?year=2026, ?segment=FUT, ?type=EV */
+/** Filtro comun: ?year=2026, ?segment=FUT, ?type=EV, ?account=<id> */
 function query(req) {
-  const { year, segment, type } = req.query;
+  const { year, segment, type, account } = req.query;
   const q = { userId: req.user.id };
+  if (account) q.account = account;
   if (segment) q.segment = segment;
   if (type) q.type = type;
   if (year) q.date = { $gte: new Date(`${year}-01-01T00:00:00Z`), $lt: new Date(`${Number(year) + 1}-01-01T00:00:00Z`) };
