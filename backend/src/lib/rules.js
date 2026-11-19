@@ -1,35 +1,32 @@
-import Rule from "../models/Rule.js";
-
-const SPECIFICITY = { global: 0, asset_class: 1, prop_firm: 2, account: 3 };
+/** Nombres de las reglas de un plan (salen de entradas.reglas_firma de modelo-riesgo.json). */
+export const RULE_LABELS = {
+  max_drawdown: "DD máximo",
+  dd_type: "Tipo de DD",
+  floor_lock: "Suelo bloqueado en",
+  profit_target: "Objetivo",
+  consistency: "Consistencia",
+  daily_loss_limit: "DLL",
+  min_winning_days: "Días ganadores mínimos",
+  min_winning_day_amount: "Mínimo de un día ganador",
+  payout_min_balance: "Saldo mínimo para cobrar",
+  payout_max: "Tope por cobro",
+  payout_fraction: "Fracción retirable",
+  profit_split: "Reparto",
+  payouts_before_live: "Cobros antes de live",
+  max_contracts: "Contratos máximos (micros)",
+  activation_fee: "Activación",
+  max_inactivity_days: "Días máximos sin operar",
+};
 
 /**
- * Resuelve las reglas efectivas de una cuenta aplicando la cascada
- * global -> asset_class -> prop_firm -> account. La mas especifica gana.
- * Devuelve un objeto { ruleType: { value, textValue, unit, label, scope } }.
+ * Reglas efectivas de una cuenta: las del plan con las excepciones de la cuenta encima.
+ * Devuelve { regla: { value | textValue, label } }, el formato que usa accountState.
  */
-export async function effectiveRulesFor({ userId, account, accountGroup }) {
-  const candidates = await Rule.find({
-    userId,
-    $or: [
-      { scope: "global" },
-      { scope: "asset_class", assetClass: accountGroup?.assetClass ?? null },
-      { scope: "prop_firm", propFirm: accountGroup?.propFirm ?? null },
-      { scope: "account", account: account?._id ?? null },
-    ],
-  }).lean();
-
-  const out = {};
-  for (const r of candidates) {
-    const prev = out[r.ruleType];
-    if (!prev || SPECIFICITY[r.scope] >= SPECIFICITY[prev.scope]) {
-      out[r.ruleType] = {
-        value: r.value,
-        textValue: r.textValue,
-        unit: r.unit,
-        label: r.label,
-        scope: r.scope,
-      };
-    }
-  }
-  return out;
+export function rulesFor(plan, account) {
+  const merged = { ...(plan?.rules ?? {}), ...(account?.ruleOverrides ?? {}) };
+  return Object.fromEntries(
+    Object.entries(merged)
+      .filter(([, v]) => v != null)
+      .map(([k, v]) => [k, { [typeof v === "string" ? "textValue" : "value"]: v, label: RULE_LABELS[k] ?? k }])
+  );
 }

@@ -1,14 +1,14 @@
 import { Router } from "express";
 import Trade from "../models/Trade.js";
 import Account from "../models/Account.js";
-import AccountGroup from "../models/AccountGroup.js";
-import PropFirm from "../models/PropFirm.js";
+import Firm from "../models/Firm.js";
+import SyncRun from "../models/SyncRun.js";
 import { parseTradovatePaste, tradeKeys } from "../lib/tradovate.js";
 
 const router = Router();
 
 // Campos que el cliente puede editar de un trade ya importado.
-const EDITABLE = ["setup", "tags", "reasoning", "emotion", "notes", "initialStopPts", "riskAmount"];
+const EDITABLE = ["setup", "tags", "initialStopPts", "riskAmount"];
 
 router.get("/", async (req, res) => {
   const { account, from, to, limit = 2000 } = req.query;
@@ -53,8 +53,7 @@ async function resolveTarget(userId, { accountId, accountNumber, feePerContract 
   if (!account) return { error: "Cuenta no encontrada." };
   let fee = feePerContract;
   if (fee == null || fee === "") {
-    const group = await AccountGroup.findById(account.accountGroup).lean();
-    const firm = group?.propFirm ? await PropFirm.findById(group.propFirm).lean() : null;
+    const firm = await Firm.findById(account.firm).lean();
     fee = firm?.commissionPerContract ?? 0;
   }
   return { account, fee: Number(fee) };
@@ -121,6 +120,13 @@ router.post("/import-paste", async (req, res) => {
       inserted = e.insertedDocs?.length ?? 0;
     }
   }
+  const neto = a.rows.reduce((s, r) => s + (r.grossPnl || 0) - (r.commission || 0), 0);
+  const platformTotal = req.body.platformTotal != null ? Number(req.body.platformTotal) : undefined;
+  await SyncRun.create({
+    userId: req.user.id, account: a.account._id, rows: a.rows.length, imported: inserted, skipped: a.rows.length - docs.length,
+    platformTotal, reconciled: platformTotal != null ? Math.abs(platformTotal - neto) < 0.005 : undefined,
+    error: a.errors.length ? a.errors.map((e) => `linea ${e.line}: ${e.reason}`).join("; ").slice(0, 500) : undefined,
+  });
   res.status(201).json({
     account: a.account.externalAccountNumber,
     importados: inserted,

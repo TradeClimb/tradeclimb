@@ -12,7 +12,7 @@ const movementSchema = new mongoose.Schema(
     date: { type: Date, required: true, index: true },
     type: { type: String, enum: Object.keys(TYPES), required: true },
     segment: { type: String, enum: Object.keys(SEGMENTS), required: true },
-    propFirm: { type: mongoose.Schema.Types.ObjectId, ref: "PropFirm", default: null },
+    firm: { type: mongoose.Schema.Types.ObjectId, ref: "Firm", default: null },
     account: { type: mongoose.Schema.Types.ObjectId, ref: "Account", default: null },
     amount: { type: Number, required: true, min: 0 },
     currency: { type: String, enum: ["USD", "EUR"], required: true },

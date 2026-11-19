@@ -6,13 +6,11 @@ import cors from "cors";
 import { connectDb } from "./config/db.js";
 import { requireAuth } from "./middleware/auth.js";
 
-import propFirms from "./routes/propFirms.js";
+import catalog from "./routes/catalog.js";
 import accounts from "./routes/accounts.js";
 import trades from "./routes/trades.js";
 import movements from "./routes/movements.js";
 import stats from "./routes/stats.js";
-import accountGroups from "./routes/accountGroups.js";
-import rules from "./routes/rules.js";
 
 const app = express();
 const PORT = process.env.PORT || 4100;
@@ -34,13 +32,11 @@ app.get("/api/health", (_req, res) =>
   res.json({ ok: true, service: "tradeclimb-api", version: "0.1.0" })
 );
 
-app.use("/api/prop-firms", requireAuth, propFirms);
+app.use("/api", requireAuth, catalog);
 app.use("/api/accounts", requireAuth, accounts);
 app.use("/api/trades", requireAuth, trades);
 app.use("/api/movements", requireAuth, movements);
 app.use("/api/stats", requireAuth, stats);
-app.use("/api/account-groups", requireAuth, accountGroups);
-app.use("/api/rules", requireAuth, rules);
 
 app.use((_req, res) => res.status(404).json({ error: "Ruta no encontrada." }));
 

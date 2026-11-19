@@ -84,7 +84,7 @@ const monthOf = (d) => new Date(d).toISOString().slice(0, 7);
  * Todo lo que pinta Finanzas para un conjunto de movimientos.
  * `firmName(m)` devuelve el nombre de la firma del movimiento (o null).
  */
-export function financeSummary(movements, firmName = (m) => m.propFirm?.name ?? null) {
+export function financeSummary(movements, firmName = (m) => m.firm?.name ?? null) {
   const cash = {};
   const byMonth = {};
   const bySegment = {};
@@ -152,7 +152,7 @@ const csvCell = (v) => {
 };
 
 /** Libro de ingresos y gastos (CSV con ; para Excel en español). Capital y cambios fuera. */
-export function ledgerCsv(movements, firmName = (m) => m.propFirm?.name ?? "") {
+export function ledgerCsv(movements, firmName = (m) => m.firm?.name ?? "") {
   const head = ["Fecha", "Código", "Tipo", "Ingreso/Gasto", "División", "Firma o proveedor", "Concepto", "Importe", "Moneda", "Cambio EUR", "Importe EUR"];
   const rows = movements
     .filter((m) => ["ingreso", "gasto"].includes(TYPES[m.type]?.kind))

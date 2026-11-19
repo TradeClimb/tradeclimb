@@ -105,17 +105,17 @@ export default function Stats() {
                 </thead>
                 <tbody>
                   {accounts.map((a) => {
-                    const end = a.group?.burnedAt ? new Date(a.group.burnedAt) : new Date();
-                    const life = Math.max(0, Math.round((end - new Date(a.createdAt)) / 864e5));
+                    const end = a.closedAt ? new Date(a.closedAt) : new Date();
+                    const life = Math.max(0, Math.round((end - new Date(a.openedAt)) / 864e5));
                     const real = (a.money?.payouts ?? 0) - (a.money?.fees ?? 0);
                     const res = a.status === "burned" ? ["quemada", "tag-dead"] : a.status === "passed" ? ["pasada", "tag-ok"] : a.phase === "funded" ? ["fondeada", "tag-ok"] : ["en curso", "tag-quiet"];
                     return (
                       <tr key={a._id}>
                         <td className="td font-medium"><Link to={`/cuenta/${a._id}`} className="text-fg no-underline hover:underline">{shortAcct(a.externalAccountNumber)}</Link></td>
                         <td className="td font-mono text-[12px] text-faint">{a.code ?? "—"}</td>
-                        <td className="td">{[a.group?.propFirm?.name, a.group?.label].filter(Boolean).join(" ")}</td>
+                        <td className="td">{[a.firm?.name, a.plan?.name].filter(Boolean).join(" ")}</td>
                         <td className="td"><span className={`tag ${res[1]}`}>{res[0]}</span></td>
-                        <td className="td">{dayLabel(dayKey(a.createdAt))}</td>
+                        <td className="td">{dayLabel(dayKey(a.openedAt))}</td>
                         <td className="td r">{life}</td>
                         <td className="td r">{a.entries ?? "—"}</td>
                         <td className="td r">{a.path?.maxProgress == null ? "—" : pct(a.path.maxProgress)}</td>

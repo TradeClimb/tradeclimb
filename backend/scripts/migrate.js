@@ -3,7 +3,7 @@
  *
  *   node scripts/migrate.js [csv...]
  *
- * - Firmas Lucid y Tradeify con sus reglas.
+ * - Firma Lucid y su plan Flex 25K con sus reglas.
  * - Cuentas LucidFlex 25K (…001, …002 quemada el 17 nov, …003).
  * - Las 3 evaluaciones Lucid del 16 nov (2 pedidos), una por cuenta, con su codigo (Drive: Finanzas/Codigos).
  * - Trades de los CSV diarios de Tradovate (cuenta,simbolo,lado,qty,precio_entrada,hora_entrada,...).
@@ -14,10 +14,10 @@ import "dotenv/config";
 import fs from "node:fs";
 import mongoose from "mongoose";
 import { connectDb } from "../src/config/db.js";
-import PropFirm from "../src/models/PropFirm.js";
-import AccountGroup from "../src/models/AccountGroup.js";
+import Firm from "../src/models/Firm.js";
+import Plan from "../src/models/Plan.js";
 import Account from "../src/models/Account.js";
-import Rule from "../src/models/Rule.js";
+import SyncRun from "../src/models/SyncRun.js";
 import Movement from "../src/models/Movement.js";
 import Trade from "../src/models/Trade.js";
 import { parseTradovatePaste, tradeKeys } from "../src/lib/tradovate.js";
@@ -26,39 +26,24 @@ import { zonedTime } from "../src/lib/time.js";
 const userId = process.env.MIGRATE_USER_ID || "dev";
 
 const FIRMS = {
-  Lucid: {
-    code: "LUC",
-    commissionPerContract: 1,
-    notes: "LucidFlex. Reglas en support.lucidtrading.com (leidas 2026-11-17).",
-    rules: [
-      ["max_drawdown", "DD maximo", 1000],
-      ["dd_type", "Tipo de DD", null, "trailing_eod"],
-      ["floor_lock", "Suelo bloqueado en", 25100],
-      ["profit_target", "Objetivo", 1250],
-      ["consistency", "Consistencia", 0.4],
-      ["daily_loss_limit", "DLL (propio, blando)", 600],
-      ["max_contracts", "Contratos maximos (micros)", 20],
-      ["evaluation_fee", "Cuota de evaluacion", 65],
-      ["profit_split", "Reparto", 0.9],
-      ["payouts_before_live", "Cobros antes de live", 5],
-    ],
-  },
-  Tradeify: {
-    code: "TDF",
-    commissionPerContract: 1.9,
-    notes: "Prop firm de futuros (del diario antiguo).",
-    rules: [
-      ["max_drawdown", "Trailing drawdown (EoD)", 2000],
-      ["dd_type", "Tipo de DD", null, "trailing_eod"],
-      ["profit_target", "Objetivo de beneficio", 3000],
-    ],
-  },
+  Lucid: { code: "LUC", platform: "tradovate", commissionPerContract: 1 },
 };
 
+// LucidFlex 25K (support.lucidtrading.com, leidas 2026-11-17)
+const PLANS = [
+  {
+    firm: "Lucid", name: "Flex 25K", startBalance: 25000, price: 65,
+    rules: {
+      max_drawdown: 1000, dd_type: "trailing_eod", floor_lock: 25100, profit_target: 1250, consistency: 0.4,
+      daily_loss_limit: 600, max_contracts: 20, profit_split: 0.9, payouts_before_live: 5,
+    },
+  },
+];
+
 const ACCOUNTS = [
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700001", code: "FUT-LUC-25K-014", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16" },
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700002", code: "FUT-LUC-25K-015", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16", burned: "2026-11-17" },
-  { firm: "Lucid", label: "Flex 25K", number: "LFE02599636700003", code: "FUT-LUC-25K-016", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16" },
+  { firm: "Lucid", plan: "Flex 25K", number: "LFE02599636700001", code: "FUT-LUC-25K-014", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16" },
+  { firm: "Lucid", plan: "Flex 25K", number: "LFE02599636700002", code: "FUT-LUC-25K-015", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16", burned: "2026-11-17" },
+  { firm: "Lucid", plan: "Flex 25K", number: "LFE02599636700003", code: "FUT-LUC-25K-016", riskMicros: 1, phase: "phase_1", balance: 25000, opened: "2026-11-16" },
 ];
 
 // Pagadas por el CEO con dinero personal (treasury CEO = aportacion). Cambio BCE del 16 nov: 0.90794 EUR/USD.
@@ -89,39 +74,30 @@ function csvToPaste(files) {
 export async function migrate(csvFiles = []) {
   const firmIds = {};
   for (const [name, f] of Object.entries(FIRMS)) {
-    const firm = await PropFirm.findOneAndUpdate(
-      { userId, name },
-      { $setOnInsert: { userId, name }, $set: { code: f.code, commissionPerContract: f.commissionPerContract, notes: f.notes } },
+    const firm = await Firm.findOneAndUpdate({ userId, name }, { $set: { ...f, userId, name } }, { upsert: true, new: true });
+    firmIds[name] = firm._id;
+  }
+  const planIds = {};
+  for (const p of PLANS) {
+    const plan = await Plan.findOneAndUpdate(
+      { userId, firm: firmIds[p.firm], name: p.name },
+      { $set: { ...p, userId, firm: firmIds[p.firm] } },
       { upsert: true, new: true }
     );
-    firmIds[name] = firm._id;
-    for (const [ruleType, label, value, textValue] of f.rules) {
-      await Rule.findOneAndUpdate(
-        { userId, scope: "prop_firm", propFirm: firm._id, ruleType },
-        { $set: { label, value: value ?? undefined, textValue: textValue ?? undefined } },
-        { upsert: true }
-      );
-    }
+    planIds[p.name] = plan._id;
   }
 
   const accountIds = {};
   for (const a of ACCOUNTS) {
-    let acc = await Account.findOne({ userId, externalAccountNumber: a.number });
-    if (!acc) {
-      const group = await AccountGroup.create({
-        userId, label: a.label, assetClass: "futures", ownership: "funded", propFirm: firmIds[a.firm],
-        createdAt: madrid(`${a.opened} 09:00:00`),
-      });
-      acc = await Account.create({
-        userId, accountGroup: group._id, phase: a.phase, externalAccountNumber: a.number, code: a.code, initialBalance: a.balance,
-        createdAt: madrid(`${a.opened} 09:00:00`),
-      });
-    }
-    await Account.updateOne({ _id: acc._id }, { code: a.code, riskMicros: a.riskMicros });
-    if (a.burned) {
-      await AccountGroup.updateOne({ _id: acc.accountGroup }, { outcome: "burned", burnedAt: madrid(`${a.burned} 16:30:00`) });
-      await Account.updateOne({ _id: acc._id }, { status: "burned" });
-    }
+    const acc = await Account.findOneAndUpdate(
+      { userId, externalAccountNumber: a.number },
+      { $set: {
+        userId, firm: firmIds[a.firm], plan: planIds[a.plan], externalAccountNumber: a.number, code: a.code,
+        riskMicros: a.riskMicros, phase: a.phase, initialBalance: a.balance, openedAt: madrid(`${a.opened} 09:00:00`),
+        ...(a.burned ? { status: "burned", closedAt: madrid(`${a.burned} 16:30:00`) } : {}),
+      } },
+      { upsert: true, new: true }
+    );
     accountIds[a.number] = acc._id;
   }
 
@@ -131,7 +107,7 @@ export async function migrate(csvFiles = []) {
     const { firm, account, date, ...rest } = m;
     await Movement.findOneAndUpdate(
       { userId, code },
-      { $setOnInsert: { ...rest, userId, code, date: madrid(`${date} 12:00:00`), propFirm: firmIds[firm], account: accountIds[account] } },
+      { $setOnInsert: { ...rest, userId, code, date: madrid(`${date} 12:00:00`), firm: firmIds[firm], account: accountIds[account] } },
       { upsert: true }
     );
   }
@@ -142,6 +118,7 @@ export async function migrate(csvFiles = []) {
     if (!accountId) { console.warn(`[migrate] cuenta desconocida ${number}, se salta`); continue; }
     const { rows } = parseTradovatePaste(text, FIRMS.Lucid.commissionPerContract);
     const keys = tradeKeys(String(accountId), rows);
+    let added = 0;
     for (const [i, r] of rows.entries()) {
       const res = await Trade.updateOne(
         { userId, dedupeKey: keys[i] },
@@ -149,7 +126,9 @@ export async function migrate(csvFiles = []) {
         { upsert: true }
       );
       inserted += res.upsertedCount;
+      added += res.upsertedCount;
     }
+    await SyncRun.create({ userId, account: accountId, rows: rows.length, imported: added, skipped: rows.length - added });
   }
 
   return { firms: Object.keys(firmIds).length, accounts: ACCOUNTS.length, movements: MOVEMENTS.length, tradesInserted: inserted };

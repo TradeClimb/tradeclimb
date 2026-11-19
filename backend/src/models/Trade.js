@@ -25,9 +25,6 @@ const tradeSchema = new mongoose.Schema(
 
     setup: { type: String, trim: true },
     tags: [{ type: String, trim: true }],
-    reasoning: String,
-    emotion: String,
-    notes: String,
 
     source: { type: String, enum: ["manual", "tradovate_paste", "tradovate_sync", "import", "mcp"], default: "manual" },
     // Huella para no importar dos veces la misma fila de Tradovate.

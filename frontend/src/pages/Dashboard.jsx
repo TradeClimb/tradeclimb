@@ -6,8 +6,8 @@ import { dayKey, dayLabel, money, pct, shortAcct, tone } from "../lib/format.js"
 
 const TAG = { pos: "tag-ok", warn: "tag-warn", neg: "tag-bad" };
 const sum = (xs, f) => xs.reduce((s, x) => s + (f(x) ?? 0), 0);
-const plan = (a) => [a.group?.propFirm?.name, a.group?.label].filter(Boolean).join(" ");
-const firmOf = (a) => a.group?.propFirm?.name ?? "—";
+const plan = (a) => [a.firm?.name, a.plan?.name].filter(Boolean).join(" ");
+const firmOf = (a) => a.firm?.name ?? "—";
 const daysSince = (d) => Math.max(0, Math.round((Date.now() - new Date(d)) / 864e5));
 const progress = (s) => (s.effectiveTarget ? Math.max(0, Math.min(1, s.netPnl / s.effectiveTarget)) : null);
 
@@ -20,7 +20,7 @@ const STAGES = [
 function Card({ a }) {
   const s = a.state;
   if (a.status !== "active") {
-    const end = a.group?.burnedAt;
+    const end = a.closedAt;
     return (
       <li className="rounded-md border border-line text-[13px] hover:border-[var(--line-strong)]"><Link to={`/cuenta/${a._id}`} aria-label={`Cuenta ${shortAcct(a.externalAccountNumber)}`} className="block px-3 py-2 text-fg no-underline">
         <div className="flex items-baseline justify-between gap-2">
@@ -58,7 +58,7 @@ function Card({ a }) {
       )}
       <div className="mt-2 grid grid-cols-3 gap-2 text-faint">
         <span><span className="block text-fg">{money(s.cushion, false)}</span>al suelo</span>
-        <span><span className="block text-fg">{daysSince(a.createdAt)} d</span>abierta</span>
+        <span><span className="block text-fg">{daysSince(a.openedAt)} d</span>abierta</span>
         <span><span className="block text-fg">{money(a.money?.fees ?? 0, false)}</span>cuota</span>
       </div>
     </Link></li>
@@ -69,8 +69,8 @@ function Card({ a }) {
 function nextActions(accounts) {
   const out = [];
   for (const a of accounts.filter((x) => x.status === "burned")) {
-    const end = new Date(a.group?.burnedAt ?? a.updatedAt);
-    const replaced = accounts.some((b) => b !== a && plan(b) === plan(a) && new Date(b.createdAt) > end);
+    const end = new Date(a.closedAt ?? a.updatedAt);
+    const replaced = accounts.some((b) => b !== a && plan(b) === plan(a) && new Date(b.openedAt) > end);
     if (!replaced) out.push([`Reponer ${shortAcct(a.externalAccountNumber)}: ${plan(a)}, ${money(a.money?.fees ?? 0, false)}`, "warn"]);
   }
   for (const a of accounts.filter((x) => x.status === "active")) {

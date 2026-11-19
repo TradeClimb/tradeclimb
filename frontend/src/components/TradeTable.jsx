@@ -17,8 +17,6 @@ function Detail({ t, balance }) {
     balance != null && ["Saldo tras el trade", money(balance, false)],
     t.setup && ["Setup", t.setup],
     t.rMultiple != null && ["R", t.rMultiple.toFixed(2)],
-    t.emotion && ["Emoción", t.emotion],
-    t.notes && ["Notas", t.notes],
   ].filter(Boolean);
   return (
     <dl className="m-0 grid grid-cols-2 gap-x-8 gap-y-2 py-3 text-[13px] sm:grid-cols-4">

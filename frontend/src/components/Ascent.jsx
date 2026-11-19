@@ -99,7 +99,7 @@ const ruleText = (r) => (r.textValue ?? (r.value < 1 && r.value > 0 ? `${Math.ro
 
 export default function Ascent({ account }) {
   const s = account.state;
-  const plan = [account.group?.propFirm?.name, account.group?.label].filter(Boolean).join(" ");
+  const plan = [account.firm?.name, account.plan?.name].filter(Boolean).join(" ");
   const phase = PHASE[account.phase];
   const room = roomToday(s);
   const [status, statusTone] = liveStatus(s);

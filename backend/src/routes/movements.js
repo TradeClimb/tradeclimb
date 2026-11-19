@@ -15,7 +15,7 @@ function query(req) {
   return q;
 }
 
-const load = (req) => Movement.find(query(req)).sort({ date: -1 }).populate("propFirm", "name code").populate("account", "code externalAccountNumber").lean();
+const load = (req) => Movement.find(query(req)).sort({ date: -1 }).populate("firm", "name code").populate("account", "code externalAccountNumber").lean();
 
 router.get("/", async (req, res) => res.json(await load(req)));
 
