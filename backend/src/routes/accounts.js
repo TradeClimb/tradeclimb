@@ -5,7 +5,7 @@ import Trade from "../models/Trade.js";
 import Movement from "../models/Movement.js";
 import { TYPES } from "../lib/accounting.js";
 import { effectiveRulesFor } from "../lib/rules.js";
-import { accountState } from "../lib/metrics.js";
+import { accountState, accountPath, accountsSummary, entriesOf } from "../lib/metrics.js";
 
 const router = Router();
 
@@ -32,15 +32,37 @@ router.get("/", async (req, res) => {
     accounts.map(async (a) => {
       const group = groupById[String(a.accountGroup)] ?? null;
       const rules = await effectiveRulesFor({ userId, account: a, accountGroup: group });
-      const state = accountState({
-        initialBalance: a.initialBalance,
-        trades: tradesByAccount[String(a._id)] ?? [],
-        rules,
-      });
-      return { ...a, group, rules, state, money: money[String(a._id)] ?? { fees: 0, payouts: 0 } };
+      const ts = tradesByAccount[String(a._id)] ?? [];
+      const state = accountState({ initialBalance: a.initialBalance, trades: ts, rules });
+      const path = accountPath({ initialBalance: a.initialBalance, trades: ts, rules });
+      return { ...a, group, rules, state, path, entries: entriesOf(ts).length, money: money[String(a._id)] ?? { fees: 0, payouts: 0 } };
     })
   );
   res.json(out);
+});
+
+/** Estadistica de la cartera de cuentas: como acaban, cuanto viven, cuanto rinden de verdad. */
+router.get("/summary", async (req, res) => {
+  const userId = req.user.id;
+  const [accounts, groups, trades, movements] = await Promise.all([
+    Account.find({ userId }).lean(),
+    AccountGroup.find({ userId }).lean(),
+    Trade.find({ userId }).select("account entryAt exitAt netPnl").lean(),
+    Movement.find({ userId, account: { $ne: null } }).select("account type amount").lean(),
+  ]);
+  const groupById = Object.fromEntries(groups.map((g) => [String(g._id), g]));
+  const rows = await Promise.all(accounts.map(async (a) => {
+    const group = groupById[String(a.accountGroup)] ?? null;
+    const rules = await effectiveRulesFor({ userId, account: a, accountGroup: group });
+    const ms = movements.filter((m) => String(m.account) === String(a._id));
+    return {
+      status: a.status, createdAt: a.createdAt, closedAt: group?.burnedAt ?? null,
+      fees: ms.filter((m) => TYPES[m.type]?.fee).reduce((s, m) => s + m.amount, 0),
+      payouts: ms.filter((m) => m.type === "PY").reduce((s, m) => s + m.amount, 0),
+      path: accountPath({ initialBalance: a.initialBalance, trades: trades.filter((t) => String(t.account) === String(a._id)), rules }),
+    };
+  }));
+  res.json(accountsSummary(rows));
 });
 
 router.post("/", async (req, res) => {

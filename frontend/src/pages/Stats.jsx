@@ -2,7 +2,7 @@ import { useState } from "react";
 import { EquityChart, HourChart } from "../components/Charts.jsx";
 import { PageHead, Figure, Section, Status, Empty, Segmented } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
-import { ACCOUNT_COLORS, duration, money, pct, shortAcct, tone } from "../lib/format.js";
+import { ACCOUNT_COLORS, dayKey, dayLabel, duration, money, pct, shortAcct, tone } from "../lib/format.js";
 
 const num = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(2));
 
@@ -64,8 +64,11 @@ function Cut({ title, rows, label }) {
 export default function Stats() {
   const [acct, setAcct] = useState("");
   const params = acct ? { account: acct } : undefined;
-  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params], "/trades"], [acct]);
-  const [accounts, ov, trades] = data || [[], null, []];
+  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params], "/trades", "/accounts/summary"], [acct]);
+  const [accounts, ov, trades, sum] = data || [[], null, [], null];
+  const selected = accounts.find((a) => String(a._id) === acct);
+  // Mejor y peor dia solo tienen sentido sobre el total o en una fondeada.
+  const showDays = !acct || selected?.phase === "funded";
   const r = ov?.ratios;
   // Curva solo de cuentas abiertas (o de la elegida).
   const ids = accounts.map((a) => String(a._id));
@@ -78,12 +81,63 @@ export default function Stats() {
 
   return (
     <>
-      <PageHead
-        title="Rendimiento"
-        aside={<Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />}
-      />
+      <PageHead title="Rendimiento" />
 
       <Status error={error} loading={loading && !data}>
+        {sum && (
+          <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
+            <Figure big label="EV real por cuenta cerrada" value={sum.evPerClosed == null ? "—" : money(sum.evPerClosed)} toneClass={tone(sum.evPerClosed)} note={`cobrado ${money(sum.payoutsTotal, false)} · cuotas ${money(sum.feesTotal, false)}`} />
+            <Figure label="cuentas jugadas" value={sum.played} note={`${sum.open} abiertas · ${sum.closed} cerradas`} />
+            <Figure label="tasa de paso" value={sum.passRate == null ? "—" : pct(sum.passRate)} />
+            <Figure label="tasa de quema" value={sum.burnRate == null ? "—" : pct(sum.burnRate)} />
+            <Figure label="vida hasta quemar" value={sum.lifeToBurn == null ? "—" : `${sum.lifeToBurn.toFixed(1)} d`} />
+            <Figure label="avance antes de quemar" value={sum.progressBeforeBurn == null ? "—" : pct(sum.progressBeforeBurn)} />
+          </div>
+        )}
+
+        <Section title="Cuentas">
+          {accounts.length ? (
+            <div className="overflow-x-auto">
+              <table className="text-[14px]">
+                <thead>
+                  <tr>
+                    {["Cuenta", "Código", "Plan", "Resultado", "Abierta"].map((h) => <th key={h} className="th">{h}</th>)}
+                    {["Días", "Entradas", "Máx. avance", "Colchón mín.", "Cuota", "Cobrado", "Neto real"].map((h) => <th key={h} className="th r">{h}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.map((a) => {
+                    const end = a.group?.burnedAt ? new Date(a.group.burnedAt) : new Date();
+                    const life = Math.max(0, Math.round((end - new Date(a.createdAt)) / 864e5));
+                    const real = (a.money?.payouts ?? 0) - (a.money?.fees ?? 0);
+                    const res = a.status === "burned" ? ["quemada", "tag-dead"] : a.status === "passed" ? ["pasada", "tag-ok"] : a.phase === "funded" ? ["fondeada", "tag-ok"] : ["en curso", "tag-quiet"];
+                    return (
+                      <tr key={a._id}>
+                        <td className="td font-medium">{shortAcct(a.externalAccountNumber)}</td>
+                        <td className="td font-mono text-[12px] text-faint">{a.code ?? "—"}</td>
+                        <td className="td">{[a.group?.propFirm?.name, a.group?.label].filter(Boolean).join(" ")}</td>
+                        <td className="td"><span className={`tag ${res[1]}`}>{res[0]}</span></td>
+                        <td className="td">{dayLabel(dayKey(a.createdAt))}</td>
+                        <td className="td r">{life}</td>
+                        <td className="td r">{a.entries ?? "—"}</td>
+                        <td className="td r">{a.path?.maxProgress == null ? "—" : pct(a.path.maxProgress)}</td>
+                        <td className={`td r ${a.path?.minCushion <= 0 ? "text-neg" : ""}`}>{a.path?.minCushion == null ? "—" : money(a.path.minCushion, false)}</td>
+                        <td className="td r">{money(a.money?.fees ?? 0, false)}</td>
+                        <td className="td r">{money(a.money?.payouts ?? 0, false)}</td>
+                        <td className={`td r ${tone(real)}`}>{money(real)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : <Empty>Sin cuentas.</Empty>}
+        </Section>
+
+        <details className="section">
+          <summary className="section-head cursor-pointer"><h2 className="inline">Ejecución</h2></summary>
+          <div className="flex flex-col gap-8">
+            <Segmented label="Cuenta" value={acct} onChange={setAcct} options={[["", "Todas"], ...accounts.map((a) => [String(a._id), shortAcct(a.externalAccountNumber)])]} />
         {e && e.p != null && (
           <Section
             title={e.b == null ? "Sin pérdidas todavía" : e.p >= e.breakEvenP ? "Aciertas más de lo que necesitas" : "Aciertas menos de lo que necesitas"}
@@ -105,8 +159,8 @@ export default function Stats() {
               <Figure label="Sharpe" value={num(r.sharpe)} toneClass={tone(r.sharpe)} />
               <Figure label="Sortino" value={num(r.sortino)} toneClass={tone(r.sortino)} />
               <Figure label="profit factor" value={ov.summary.profitFactor === Infinity ? "∞" : num(ov.summary.profitFactor)} />
-              <Figure label="mejor día" value={money(r.bestDay)} toneClass={tone(r.bestDay)} />
-              <Figure label="peor día" value={money(r.worstDay)} toneClass={tone(r.worstDay)} />
+              {showDays && <Figure label="mejor día" value={money(r.bestDay)} toneClass={tone(r.bestDay)} />}
+              {showDays && <Figure label="peor día" value={money(r.worstDay)} toneClass={tone(r.worstDay)} />}
             </div>
           </Section>
         )}
@@ -132,6 +186,8 @@ export default function Stats() {
         <Section title="P&L acumulado">
           {curve.length ? <EquityChart trades={curve} accounts={curveAccts} colors={curveAccts.map((id) => ACCOUNT_COLORS[ids.indexOf(id) % ACCOUNT_COLORS.length])} /> : <Empty>Sin trades.</Empty>}
         </Section>
+          </div>
+        </details>
       </Status>
     </>
   );

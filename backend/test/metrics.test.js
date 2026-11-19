@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseTradovatePaste } from "../src/lib/tradovate.js";
-import { accountState, edge, dailyNets, ratios, discipline, byKey, rootOf } from "../src/lib/metrics.js";
+import { accountState, edge, dailyNets, ratios, discipline, byKey, rootOf, accountPath, accountsSummary } from "../src/lib/metrics.js";
 import { zonedTime } from "../src/lib/time.js";
 import { pasteByAccount } from "./helpers.js";
 
@@ -134,5 +134,34 @@ describe("ratios", () => {
     expect(r.recoveryFactor).toBeCloseTo(2.5, 6);
     expect(r.winningDays).toBeCloseTo(2 / 3, 6);
     expect(r.maxLossStreak).toBe(1);
+  });
+});
+
+describe("cuentas como unidad", () => {
+  const p = (n) => accountPath({ initialBalance: 25000, trades: tradesOf(n), rules: LUCID });
+
+  it("la 002 toca el suelo; 001 y 003 no", () => {
+    expect(p("LFE02599636700002").touchedFloor).toBe(true);
+    expect(p("LFE02599636700002").net).toBeCloseTo(-1029.5, 2);
+    expect(p("LFE02599636700001").touchedFloor).toBe(false);
+    expect(p("LFE02599636700003").touchedFloor).toBe(false);
+  });
+
+  it("maximo avance hacia el objetivo, entre 0 y 1", () => {
+    for (const n of ["LFE02599636700001", "LFE02599636700002", "LFE02599636700003"]) {
+      const v = p(n).maxProgress;
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("resumen de cartera: paso, quema, EV real y vida", () => {
+    const s = accountsSummary([
+      { status: "burned", createdAt: "2026-11-16", closedAt: "2026-11-17", fees: 45.5, payouts: 0, path: { maxProgress: 0.2 } },
+      { status: "passed", createdAt: "2026-11-01", closedAt: "2026-11-11", fees: 45.5, payouts: 500, path: { maxProgress: 1 } },
+      { status: "active", createdAt: "2026-11-16", fees: 45.5, payouts: 0 },
+    ]);
+    expect(s).toMatchObject({ played: 3, open: 1, closed: 2, passRate: 0.5, burnRate: 0.5, lifeToBurn: 1, lifeToPass: 10, progressBeforeBurn: 0.2 });
+    expect(s.evPerClosed).toBeCloseTo((500 - 91) / 2, 6);
   });
 });

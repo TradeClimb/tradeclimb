@@ -313,3 +313,65 @@ export function ratios({ trades = [], capital = 0, fees = 0, tz = TRADING_TZ }) 
     maxLossStreak,
   };
 }
+
+/**
+ * Recorrido de una cuenta, trade a trade: hasta donde llego hacia el objetivo y
+ * lo cerca que estuvo del suelo. El suelo se calcula como en accountState
+ * (trailing por cierre de dia, con bloqueo), dia a dia.
+ */
+export function accountPath({ initialBalance = 0, trades = [], rules = {}, tz = TRADING_TZ }) {
+  const val = (k) => rules[k]?.value ?? null;
+  const maxDd = val("max_drawdown");
+  const ddType = rules.dd_type?.textValue ?? "static";
+  const lock = val("floor_lock");
+  const target = val("profit_target");
+  const floorFrom = (peak) => {
+    if (maxDd == null) return null;
+    const f = ddType === "static" ? initialBalance - maxDd : peak - maxDd;
+    return lock != null && ddType !== "static" && f >= lock ? lock : f;
+  };
+
+  const sorted = [...trades].sort((a, b) => new Date(a.exitAt || a.entryAt) - new Date(b.exitAt || b.entryAt));
+  let bal = initialBalance, peakClose = initialBalance, peakIntra = initialBalance, maxNet = 0, minCushion = null, day = null;
+  for (const t of sorted) {
+    const d = dayKey(t.entryAt, tz);
+    if (day && d !== day) peakClose = Math.max(peakClose, bal); // cierre del dia anterior
+    day = d;
+    bal += t.netPnl || 0;
+    peakIntra = Math.max(peakIntra, bal);
+    maxNet = Math.max(maxNet, bal - initialBalance);
+    const floor = floorFrom(ddType === "trailing_intraday" ? peakIntra : peakClose);
+    if (floor != null) minCushion = minCushion == null ? bal - floor : Math.min(minCushion, bal - floor);
+  }
+  return {
+    net: bal - initialBalance,
+    maxProgress: target ? Math.min(1, maxNet / target) : null,
+    minCushion,
+    touchedFloor: minCushion != null && minCushion <= 0,
+  };
+}
+
+/**
+ * Resumen de la cartera de cuentas, la estadistica que importa.
+ * accounts: [{ status, createdAt, closedAt, fees, payouts, path }]
+ */
+export function accountsSummary(accounts, now = new Date()) {
+  const days = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 864e5));
+  const closed = accounts.filter((a) => a.status !== "active");
+  const passed = closed.filter((a) => a.status === "passed");
+  const burned = closed.filter((a) => a.status === "burned");
+  const avg = (xs) => (xs.length ? sum(xs) / xs.length : null);
+  return {
+    played: accounts.length,
+    open: accounts.length - closed.length,
+    closed: closed.length,
+    passRate: closed.length ? passed.length / closed.length : null,
+    burnRate: closed.length ? burned.length / closed.length : null,
+    evPerClosed: closed.length ? sum(closed.map((a) => (a.payouts || 0) - (a.fees || 0))) / closed.length : null,
+    feesTotal: sum(accounts.map((a) => a.fees || 0)),
+    payoutsTotal: sum(accounts.map((a) => a.payouts || 0)),
+    lifeToBurn: avg(burned.map((a) => days(a.createdAt, a.closedAt ?? now))),
+    lifeToPass: avg(passed.map((a) => days(a.createdAt, a.closedAt ?? now))),
+    progressBeforeBurn: avg(burned.map((a) => a.path?.maxProgress).filter((v) => v != null)),
+  };
+}
