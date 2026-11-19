@@ -86,7 +86,7 @@ export default function Stats() {
       <Status error={error} loading={loading && !data}>
         {sum && (
           <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
-            <Figure big label="cuentas jugadas" value={sum.played} />
+            <Figure big label="cuentas" value={sum.played} />
             <Figure label="tasa de paso" value={sum.passRate == null ? "—" : pct(sum.passRate)} />
             <Figure label="tasa de quema" value={sum.burnRate == null ? "—" : pct(sum.burnRate)} />
           </div>
