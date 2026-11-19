@@ -82,7 +82,7 @@
 .tc-root .tag-ok { background: var(--pos-soft); color: var(--pos); }
 .tc-root .tag-warn { background: var(--warn-soft); color: var(--warn); }
 .tc-root .tag-bad { background: var(--neg-soft); color: var(--neg); }
-.tc-root .tag-dead { background: var(--surface-2); color: var(--faint); text-decoration: line-through; }
+.tc-root .tag-dead { background: var(--neg-soft); color: var(--neg); opacity: 0.7; text-decoration: line-through; }
 .tc-root .tag-quiet { background: var(--surface-2); color: var(--muted); }
 
 /* Tablas: cabecera en minuscula, lineas finas */

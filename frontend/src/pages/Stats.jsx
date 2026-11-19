@@ -108,7 +108,7 @@ export default function Stats() {
                     const end = a.group?.burnedAt ? new Date(a.group.burnedAt) : new Date();
                     const life = Math.max(0, Math.round((end - new Date(a.createdAt)) / 864e5));
                     const real = (a.money?.payouts ?? 0) - (a.money?.fees ?? 0);
-                    const res = a.status === "burned" ? ["quemada", "tag-bad"] : a.status === "passed" ? ["pasada", "tag-ok"] : a.phase === "funded" ? ["fondeada", "tag-ok"] : ["en curso", "tag-quiet"];
+                    const res = a.status === "burned" ? ["quemada", "tag-dead"] : a.status === "passed" ? ["pasada", "tag-ok"] : a.phase === "funded" ? ["fondeada", "tag-ok"] : ["en curso", "tag-quiet"];
                     return (
                       <tr key={a._id}>
                         <td className="td font-medium"><Link to={`/cuenta/${a._id}`} className="text-fg no-underline hover:underline">{shortAcct(a.externalAccountNumber)}</Link></td>

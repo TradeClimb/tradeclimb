@@ -25,7 +25,7 @@ function Card({ a }) {
       <li className="rounded-md border border-line text-[13px] hover:border-[var(--line-strong)]"><Link to={`/cuenta/${a._id}`} aria-label={`Cuenta ${shortAcct(a.externalAccountNumber)}`} className="block px-3 py-2 text-fg no-underline">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-semibold">{shortAcct(a.externalAccountNumber)}</span>
-          <span className={`tag ${a.status === "burned" ? "tag-bad" : "tag-ok"}`}>{a.status === "burned" ? "quemada" : a.status === "passed" ? "pasada" : "cerrada"}</span>
+          <span className={`tag ${a.status === "burned" ? "tag-dead" : "tag-ok"}`}>{a.status === "burned" ? "quemada" : a.status === "passed" ? "pasada" : "cerrada"}</span>
         </div>
         <div className="text-muted">{plan(a)}</div>
         <div className="mt-1 flex justify-between text-faint">
