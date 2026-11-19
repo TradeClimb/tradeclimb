@@ -1,6 +1,9 @@
 import { Router } from "express";
 import Trade from "../models/Trade.js";
-import { edge, byHour, byDayAndAccount, summary, discipline, byKey, rootOf } from "../lib/metrics.js";
+import Account from "../models/Account.js";
+import Movement from "../models/Movement.js";
+import { TYPES } from "../lib/accounting.js";
+import { edge, byHour, byDayAndAccount, summary, ratios, discipline, byKey, rootOf } from "../lib/metrics.js";
 
 const router = Router();
 
@@ -19,7 +22,14 @@ async function tradesFor(req) {
 /** Todo lo que pinta la pantalla de estadisticas, en una sola llamada. */
 router.get("/overview", async (req, res) => {
   const trades = await tradesFor(req);
+  const q = { userId: req.user.id, ...(req.query.account ? { _id: req.query.account } : {}) };
+  const accounts = await Account.find(q).select("initialBalance").lean();
+  const feeTypes = Object.keys(TYPES).filter((t) => TYPES[t].fee);
+  const fees = (await Movement.find({ userId: req.user.id, account: { $in: accounts.map((a) => a._id) }, type: { $in: feeTypes } }).select("amount").lean())
+    .reduce((s, m) => s + m.amount, 0);
+  const capital = accounts.reduce((s, a) => s + (a.initialBalance || 0), 0);
   res.json({
+    ratios: ratios({ trades, capital, fees }),
     discipline: discipline(trades),
     byDirection: byKey(trades, (e) => e.direction),
     bySymbol: byKey(trades, (e) => rootOf(e.symbol)),

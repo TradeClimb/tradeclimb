@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { HourChart } from "../components/Charts.jsx";
+import { EquityChart, HourChart } from "../components/Charts.jsx";
 import { PageHead, Figure, Section, Status, Empty, Segmented } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
-import { duration, money, pct, shortAcct, tone } from "../lib/format.js";
+import { ACCOUNT_COLORS, duration, money, pct, shortAcct, tone } from "../lib/format.js";
+
+const num = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(2));
 
 
 
@@ -62,8 +64,15 @@ function Cut({ title, rows, label }) {
 export default function Stats() {
   const [acct, setAcct] = useState("");
   const params = acct ? { account: acct } : undefined;
-  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params]], [acct]);
-  const [accounts, ov] = data || [[], null];
+  const { data, error, loading } = useApi(["/accounts", ["/stats/overview", params], "/trades"], [acct]);
+  const [accounts, ov, trades] = data || [[], null, []];
+  const r = ov?.ratios;
+  // Curva solo de cuentas abiertas (o de la elegida).
+  const ids = accounts.map((a) => String(a._id));
+  const numberOf = Object.fromEntries(accounts.map((a) => [String(a._id), a.externalAccountNumber]));
+  const curveIds = acct ? [acct] : accounts.filter((a) => a.status === "active").map((a) => String(a._id));
+  const curve = trades.filter((t) => curveIds.includes(String(t.account))).map((t) => ({ ...t, accountNumber: numberOf[String(t.account)] }));
+  const curveAccts = curveIds.filter((id) => curve.some((t) => String(t.account) === id));
   const e = ov?.edge;
   const d = ov?.discipline;
 
@@ -89,6 +98,19 @@ export default function Stats() {
           </Section>
         )}
 
+        {r && (
+          <Section title="Ratios" hint={`${r.days} días`}>
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+              <Figure label="ROI (P&L neto / cuotas)" value={r.roiFees == null ? "—" : `${(r.roiFees * 100).toFixed(1)}%`} toneClass={tone(r.roiFees)} />
+              <Figure label="Sharpe" value={num(r.sharpe)} toneClass={tone(r.sharpe)} />
+              <Figure label="Sortino" value={num(r.sortino)} toneClass={tone(r.sortino)} />
+              <Figure label="profit factor" value={ov.summary.profitFactor === Infinity ? "∞" : num(ov.summary.profitFactor)} />
+              <Figure label="mejor día" value={money(r.bestDay)} toneClass={tone(r.bestDay)} />
+              <Figure label="peor día" value={money(r.worstDay)} toneClass={tone(r.worstDay)} />
+            </div>
+          </Section>
+        )}
+
         {d && (
           <Section title="Disciplina" hint={`${d.entries} entradas`}>
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
@@ -107,6 +129,9 @@ export default function Stats() {
           <Cut title="Por lado" label="Lado" rows={ov?.byDirection} />
           <Cut title="Por activo" label="Activo" rows={ov?.bySymbol} />
         </div>
+        <Section title="P&L acumulado">
+          {curve.length ? <EquityChart trades={curve} accounts={curveAccts} colors={curveAccts.map((id) => ACCOUNT_COLORS[ids.indexOf(id) % ACCOUNT_COLORS.length])} /> : <Empty>Sin trades.</Empty>}
+        </Section>
       </Status>
     </>
   );

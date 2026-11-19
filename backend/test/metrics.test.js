@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseTradovatePaste } from "../src/lib/tradovate.js";
-import { accountState, edge, dailyNets, discipline, byKey, rootOf } from "../src/lib/metrics.js";
+import { accountState, edge, dailyNets, ratios, discipline, byKey, rootOf } from "../src/lib/metrics.js";
 import { zonedTime } from "../src/lib/time.js";
 import { pasteByAccount } from "./helpers.js";
 
@@ -111,5 +111,28 @@ describe("disciplina", () => {
   it("por lado y por activo", () => {
     expect(byKey(trades, (e) => e.direction).find((r) => r.key === "short")).toMatchObject({ entries: 1, net: -30 });
     expect(byKey(trades, (e) => rootOf(e.symbol)).map((r) => r.key)).toEqual(["MNQ", "MES"]);
+  });
+});
+describe("ratios", () => {
+  const T = (day, net, h = 10) => ({ account: "a", entryAt: zonedTime(2026, 11, day, h), netPnl: net });
+  const r = ratios({ trades: [T(16, -100), T(17, 300), T(18, 100), T(18, -50, 11)], capital: 10000, fees: 50 });
+
+  it("ROI sobre capital y sobre cuotas", () => {
+    expect(r.net).toBe(250);
+    expect(r.roiCapital).toBeCloseTo(0.025, 6);
+    expect(r.roiFees).toBeCloseTo(5, 6);
+  });
+
+  it("Sharpe y Sortino diarios anualizados", () => {
+    // retornos diarios: -0.01, 0.03, 0.005 -> media 0.008333, desv 0.020207
+    expect(r.sharpe).toBeCloseTo((0.025 / 3 / 0.0202073) * Math.sqrt(252), 2);
+    expect(r.sortino).toBeCloseTo((0.025 / 3 / Math.sqrt(0.0001 / 3)) * Math.sqrt(252), 2);
+  });
+
+  it("drawdown, recuperacion y rachas", () => {
+    expect(r.maxDrawdown).toBe(-100);
+    expect(r.recoveryFactor).toBeCloseTo(2.5, 6);
+    expect(r.winningDays).toBeCloseTo(2 / 3, 6);
+    expect(r.maxLossStreak).toBe(1);
   });
 });
