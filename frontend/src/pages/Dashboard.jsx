@@ -101,7 +101,8 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
           <Figure big label="cuentas abiertas" value={open.length} />
           <Figure label="tasa de paso" value={closed.length ? pct(passed / closed.length) : "—"}/>
-          <Figure label="coste por fondeada" value={funded ? money(fees / funded, false) : "—"}/>
+          <Figure label="coste medio por cuenta" value={accounts.length ? money(fees / accounts.length, false) : "—"} />
+          <Figure label="coste por fondeada" value={funded ? money(fees / funded, false) : "—"} />
         </div>
 
         <Section title="Próximas acciones">
