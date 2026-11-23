@@ -18,6 +18,9 @@ export const RULE_LABELS = {
   max_inactivity_days: "Días máximos sin operar",
 };
 
+/** Limites propios vigentes, mas estrictos que los de la firma (decisiones 26 y 27, Drive · Decisiones). */
+export const OWN_LIMITS = { dailyLoss: 300, perTradeLoss: 150 };
+
 /**
  * Reglas efectivas de una cuenta: las del plan con las excepciones de la cuenta encima.
  * Devuelve { regla: { value | textValue, label } }, el formato que usa accountState.

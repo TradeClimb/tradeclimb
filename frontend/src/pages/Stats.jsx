@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { EquityChart, HourChart } from "../components/Charts.jsx";
 import { PageHead, Figure, Section, Status, Empty, Segmented } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
+import { WithRules } from "./Account.jsx";
 import { ACCOUNT_COLORS, dayKey, dayLabel, duration, money, pct, shortAcct, tone } from "../lib/format.js";
 
 const num = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(2));
@@ -58,6 +59,37 @@ function Cut({ title, rows, label }) {
           </tbody>
         </table>
       ) : <Empty>Sin trades.</Empty>}
+    </Section>
+  );
+}
+
+/** Post-mortem de todas las quemadas: suma lo que calcula cada cuenta y lo que se habria ahorrado cumpliendo las reglas. */
+function GlobalPostMortem({ accounts }) {
+  if (!accounts.length) return null;
+  const n = accounts.length;
+  const add = (f) => accounts.reduce((s, a) => s + f(a.pmStats), 0);
+  const over = { n: add((s) => s.overRule.n), net: add((s) => s.overRule.net) };
+  const entries = add((s) => s.entries);
+  const rows = accounts[0].pmStats.withRules.map((r, i) => ({
+    key: r.key,
+    label: r.label,
+    net: add((s) => s.withRules[i].net),
+    alive: accounts.filter((a) => a.pmStats.withRules[i].survives).length,
+    of: n,
+  }));
+  const saved = rows[rows.length - 1].net - rows[0].net;
+  const fees = accounts.reduce((s, a) => s + (a.money?.fees ?? 0), 0);
+  return (
+    <Section title="Post-mortem global" hint={`${n} cuentas quemadas`}>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
+          <Figure big label="ahorro cumpliendo las reglas" value={money(saved)} toneClass={tone(saved)} />
+          <Figure label="cuentas que habrían seguido vivas" value={`${rows[rows.length - 1].alive} de ${n}`} />
+          <Figure label="cuotas perdidas" value={money(fees, false)} />
+          <Figure label={`entradas por encima de 1 micro`} value={`${over.n} de ${entries} · ${money(over.net)}`} />
+        </div>
+        <WithRules rows={rows} />
+      </div>
     </Section>
   );
 }
@@ -131,6 +163,8 @@ export default function Stats() {
             </div>
           ) : <Empty>Sin cuentas.</Empty>}
         </Section>
+
+        <GlobalPostMortem accounts={accounts.filter((a) => a.status === "burned" && a.pmStats)} />
 
         <details className="section">
           <summary className="section-head cursor-pointer"><h2 className="inline">Ejecución</h2></summary>

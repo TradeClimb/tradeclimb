@@ -281,6 +281,38 @@ export function postMortemStats(trades, { riskMicros = 1, dll = null, tz = TRADI
   };
 }
 
+/**
+ * Que habria pasado cumpliendo las reglas, acumulandolas: 1 micro, sin promediar,
+ * DLL propio y tope por trade. Mismas entradas y salidas: es una estimacion optimista.
+ */
+export function withRules(trades, { riskMicros = 1, dailyLoss = null, perTradeLoss = null, initialBalance = 0, rules = {}, tz = TRADING_TZ } = {}) {
+  const entries = entriesOf(trades);
+  const run = ({ size = false, noAvg = false, dll = false, cap = false }) => {
+    const out = [];
+    let lastExit = null, day = null, dayNet = 0, stopped = false;
+    for (const e of entries) {
+      const d = dayKey(e.entryAt, tz);
+      if (d !== day) { day = d; dayNet = 0; stopped = false; }
+      if (stopped || (noAvg && lastExit && e.entryAt < lastExit)) continue;
+      let net = size && e.qty > riskMicros ? (e.net / e.qty) * riskMicros : e.net;
+      if (cap && perTradeLoss != null) net = Math.max(net, -perTradeLoss);
+      out.push({ entryAt: e.entryAt, exitAt: e.exitAt, netPnl: net });
+      dayNet += net;
+      if (!lastExit || e.exitAt > lastExit) lastExit = e.exitAt;
+      if (dll && dailyLoss != null && dayNet <= -dailyLoss) stopped = true;
+    }
+    const p = accountPath({ initialBalance, trades: out, rules, tz });
+    return { net: p.net, survives: !p.touchedFloor, maxProgress: p.maxProgress };
+  };
+  return [
+    { key: "real", label: "Real", ...run({}) },
+    { key: "size", label: `${riskMicros} micro`, ...run({ size: true }) },
+    { key: "noAvg", label: "+ sin promediar", ...run({ size: true, noAvg: true }) },
+    ...(dailyLoss != null ? [{ key: "dll", label: `+ DLL propio $${dailyLoss}`, ...run({ size: true, noAvg: true, dll: true }) }] : []),
+    ...(perTradeLoss != null ? [{ key: "cap", label: `+ tope $${perTradeLoss} por trade`, ...run({ size: true, noAvg: true, dll: true, cap: true }) }] : []),
+  ];
+}
+
 /** Resultado por una clave de la entrada (lado, activo…): entradas, acierto y neto. */
 export function byKey(trades, keyOf) {
   const out = {};

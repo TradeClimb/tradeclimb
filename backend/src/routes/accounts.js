@@ -3,8 +3,8 @@ import Account from "../models/Account.js";
 import Trade from "../models/Trade.js";
 import Movement from "../models/Movement.js";
 import { TYPES } from "../lib/accounting.js";
-import { rulesFor } from "../lib/rules.js";
-import { accountState, accountPath, accountsSummary, entriesOf, postMortemStats } from "../lib/metrics.js";
+import { rulesFor, OWN_LIMITS } from "../lib/rules.js";
+import { accountState, accountPath, accountsSummary, entriesOf, postMortemStats, withRules } from "../lib/metrics.js";
 
 const router = Router();
 
@@ -30,7 +30,13 @@ router.get("/", async (req, res) => {
       const ts = tradesByAccount[String(a._id)] ?? [];
       const state = accountState({ initialBalance: a.initialBalance, trades: ts, rules });
       const path = accountPath({ initialBalance: a.initialBalance, trades: ts, rules });
-      const pmStats = a.status === "active" ? null : postMortemStats(ts, { riskMicros: a.riskMicros ?? 1, dll: rules.daily_loss_limit?.value });
+      const pmStats =
+        a.status === "active"
+          ? null
+          : {
+              ...postMortemStats(ts, { riskMicros: a.riskMicros ?? 1, dll: rules.daily_loss_limit?.value }),
+              withRules: withRules(ts, { riskMicros: a.riskMicros ?? 1, ...OWN_LIMITS, initialBalance: a.initialBalance, rules }),
+            };
       return { ...a, rules, state, path, pmStats, entries: entriesOf(ts).length, money: money[String(a._id)] ?? { fees: 0, payouts: 0 } };
   });
   res.json(out);

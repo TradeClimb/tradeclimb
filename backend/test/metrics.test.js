@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseTradovatePaste } from "../src/lib/tradovate.js";
-import { accountState, edge, dailyNets, ratios, discipline, byKey, rootOf, accountPath, accountsSummary, postMortemStats } from "../src/lib/metrics.js";
+import { accountState, edge, dailyNets, ratios, discipline, byKey, rootOf, accountPath, accountsSummary, postMortemStats, withRules } from "../src/lib/metrics.js";
 import { zonedTime } from "../src/lib/time.js";
 import { pasteByAccount } from "./helpers.js";
 
@@ -176,5 +176,30 @@ describe("post-mortem", () => {
     expect(s.overRule).toEqual({ n: 2, net: -650 });
     expect(s.overlaps).toEqual({ n: 1, net: -450 });
     expect(s.dllDays).toBe(1);
+  });
+});
+
+describe("cumpliendo las reglas", () => {
+  const t = (entryAt, exitAt, qty, netPnl) => ({ account: "a", entryAt: new Date(entryAt), exitAt: new Date(exitAt), qty, netPnl });
+  const rules = { max_drawdown: { value: 1000 }, dd_type: { textValue: "trailing_eod" } };
+  it("reduce a 1 micro, quita las promediadas, para con el DLL propio y topa cada trade", () => {
+    const trades = [
+      t("2026-11-16T15:00:00Z", "2026-11-16T15:30:00Z", 2, -400),
+      t("2026-11-16T15:10:00Z", "2026-11-16T15:20:00Z", 2, -300),
+      t("2026-11-16T16:00:00Z", "2026-11-16T16:10:00Z", 1, -180),
+      t("2026-11-16T17:00:00Z", "2026-11-16T17:10:00Z", 1, 100),
+    ];
+    const s = Object.fromEntries(withRules(trades, { riskMicros: 1, dailyLoss: 300, perTradeLoss: 150, initialBalance: 25000, rules }).map((x) => [x.key, x]));
+    expect(s.real.net).toBe(-780);
+    expect(s.real.survives).toBe(true);
+    expect(s.size.net).toBe(-430);
+    expect(s.noAvg.net).toBe(-280);
+    expect(s.dll.net).toBe(-380);
+    expect(s.cap.net).toBe(-300);
+  });
+  it("marca si la cuenta habría tocado el suelo", () => {
+    const s = withRules([t("2026-11-16T15:00:00Z", "2026-11-16T15:30:00Z", 3, -1200)], { riskMicros: 1, initialBalance: 25000, rules });
+    expect(s[0].survives).toBe(false);
+    expect(s[1].survives).toBe(true);
   });
 });
