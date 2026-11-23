@@ -122,10 +122,9 @@ export default function Account() {
           )}
 
           <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
-            <Figure label="neto real" value={money(real)} toneClass={tone(real)} />
-            {a.status !== "active" && <Figure label="cuota" value={money(a.money?.fees ?? 0, false)} />}
-            <Figure label="máx. avance" value={a.path?.maxProgress == null ? "—" : pct(a.path.maxProgress)} />
-            <Figure label="colchón mín." value={a.path?.minCushion == null ? "—" : money(a.path.minCushion, false)} toneClass={a.path?.minCushion <= 0 ? "text-neg" : ""} />
+            <Figure label="neto" value={money(real)} toneClass={tone(real)} />
+            {a.status === "active" && <Figure label="máx. avance" value={a.path?.maxProgress == null ? "—" : pct(a.path.maxProgress)} />}
+            <Figure label="colchón" value={a.path?.minCushion == null ? "—" : money(a.path.minCushion, false)} toneClass={a.path?.minCushion <= 0 ? "text-neg" : ""} />
           </div>
 
           {a.status === "burned" && <PostMortem a={a} />}
