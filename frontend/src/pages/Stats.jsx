@@ -4,6 +4,7 @@ import { EquityChart, HourChart } from "../components/Charts.jsx";
 import { PageHead, Figure, Section, Status, Empty, Segmented } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
 import { WithRules } from "./Account.jsx";
+import { lostToRules } from "../lib/postmortem.js";
 import { ACCOUNT_COLORS, dayKey, dayLabel, duration, money, pct, shortAcct, tone } from "../lib/format.js";
 
 const num = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(2));
@@ -76,7 +77,7 @@ function GlobalPostMortem({ accounts }) {
     const alive = accounts.filter((a) => a.pmStats.withRules[i].survives);
     return { key: r.key, label: r.label, net: add((s) => s.withRules[i].net), alive: alive.length, of: n, saved: alive.reduce((s, a) => s + fee(a), 0) };
   });
-  const saved = rows[rows.length - 1].saved;
+  const saved = lostToRules(accounts);
   const fees = accounts.reduce((s, a) => s + fee(a), 0);
   return (
     <Section title="Post-mortem global" hint={`${n} cuentas quemadas`}>

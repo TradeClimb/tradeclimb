@@ -3,6 +3,7 @@ import Ascent, { liveStatus } from "../components/Ascent.jsx";
 import { PageHead, Figure, Section, Status, Empty } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
 import { dayKey, dayLabel, money, pct, shortAcct, tone } from "../lib/format.js";
+import { lostToRules } from "../lib/postmortem.js";
 
 const TAG = { pos: "tag-ok", warn: "tag-warn", neg: "tag-bad" };
 const sum = (xs, f) => xs.reduce((s, x) => s + (f(x) ?? 0), 0);
@@ -92,6 +93,7 @@ export default function Dashboard() {
   const funded = accounts.filter((a) => a.phase === "funded" || a.status === "passed").length;
   const fees = sum(accounts, (a) => a.money?.fees);
   const actions = nextActions(accounts);
+  const lost = lostToRules(accounts);
 
   const firms = Object.entries(accounts.reduce((m, a) => ((m[firmOf(a)] ??= []).push(a), m), {}));
 
@@ -104,6 +106,7 @@ export default function Dashboard() {
           <Figure label="tasa de paso" value={closed.length ? pct(passed / closed.length) : "—"}/>
           <Figure label="coste medio por cuenta" value={accounts.length ? money(fees / accounts.length, false) : "—"} />
           <Figure label="coste por fondeada" value={funded ? money(fees / funded, false) : "—"} />
+          {lost > 0 && <Figure label="perdido en cuotas por no cumplir las reglas" value={money(-lost)} toneClass="text-neg" />}
         </div>
 
         <Section title="Próximas acciones">
