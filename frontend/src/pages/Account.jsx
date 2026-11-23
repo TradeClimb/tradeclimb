@@ -41,6 +41,12 @@ export default function Account() {
             <header className="flex flex-col gap-1">
               <h1>{shortAcct(a.externalAccountNumber)}</h1>
               <span className="font-mono text-[12px] text-faint">{a.code}</span>
+              {a.status === "burned" &&
+                (a.postMortemUrl ? (
+                  <a href={a.postMortemUrl} target="_blank" rel="noreferrer" className="w-fit text-[13px]">Post-mortem ↗</a>
+                ) : (
+                  <span className="tag tag-bad w-fit">sin post-mortem</span>
+                ))}
             </header>
           )}
 

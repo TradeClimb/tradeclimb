@@ -69,6 +69,7 @@ function Card({ a }) {
 function nextActions(accounts) {
   const out = [];
   for (const a of accounts.filter((x) => x.status === "burned")) {
+    if (!a.postMortemUrl) out.push([`Post-mortem de ${shortAcct(a.externalAccountNumber)}`, "neg"]);
     const end = new Date(a.closedAt ?? a.updatedAt);
     const replaced = accounts.some((b) => b !== a && plan(b) === plan(a) && new Date(b.openedAt) > end);
     if (!replaced) out.push([`Reponer ${shortAcct(a.externalAccountNumber)}: ${plan(a)}, ${money(a.money?.fees ?? 0, false)}`, "warn"]);

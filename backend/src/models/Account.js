@@ -21,6 +21,8 @@ const accountSchema = new mongoose.Schema(
     closedAt: Date,
     /** La evaluacion de la que sale una fondeada. */
     previousAccount: { type: mongoose.Schema.Types.ObjectId, ref: "Account", default: null },
+    /** Enlace al post-mortem en Drive (Control). Obligatorio antes de reponer una quemada. */
+    postMortemUrl: { type: String, trim: true },
     /** Reglas que difieren del plan en esta cuenta. */
     ruleOverrides: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
