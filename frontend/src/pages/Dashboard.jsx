@@ -3,7 +3,7 @@ import Ascent, { liveStatus } from "../components/Ascent.jsx";
 import { PageHead, Figure, Section, Status, Empty } from "../components/ui.jsx";
 import { useApi } from "../lib/useApi.js";
 import { dayKey, dayLabel, money, pct, shortAcct, tone } from "../lib/format.js";
-import { lostToRules } from "../lib/postmortem.js";
+import { BOARD, lostToRules } from "../lib/postmortem.js";
 
 const TAG = { pos: "tag-ok", warn: "tag-warn", neg: "tag-bad" };
 const sum = (xs, f) => xs.reduce((s, x) => s + (f(x) ?? 0), 0);
@@ -69,11 +69,16 @@ function Card({ a }) {
 /** Que toca hacer: reponer cuentas cerradas y atender las abiertas. */
 function nextActions(accounts) {
   const out = [];
+  // Solo se repone si hay hueco bajo el máximo de cuentas abiertas que fija el board.
+  let free = BOARD.maxOpenAccounts - accounts.filter((x) => x.status === "active").length;
   for (const a of accounts.filter((x) => x.status === "burned")) {
     if (!a.postMortem?.cause) out.push([`Post-mortem de ${shortAcct(a.externalAccountNumber)}`, "neg"]);
     const end = new Date(a.closedAt ?? a.updatedAt);
     const replaced = accounts.some((b) => b !== a && plan(b) === plan(a) && new Date(b.openedAt) > end);
-    if (!replaced) out.push([`Reponer ${shortAcct(a.externalAccountNumber)}: ${plan(a)}, ${money(a.money?.fees ?? 0, false)}`, "warn"]);
+    if (!replaced && free > 0) {
+      out.push([`Reponer ${shortAcct(a.externalAccountNumber)}: ${plan(a)}, ${money(a.money?.fees ?? 0, false)}`, "warn"]);
+      free--;
+    }
   }
   for (const a of accounts.filter((x) => x.status === "active")) {
     const [status, t] = liveStatus(a.state);
