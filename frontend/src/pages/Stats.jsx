@@ -82,7 +82,7 @@ function GlobalPostMortem({ accounts }) {
     <Section title="Post-mortem global" hint={`${n} cuentas quemadas`}>
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
-          <Figure big label="cuotas ahorradas cumpliendo las reglas" value={money(saved, false)} toneClass={saved > 0 ? "text-pos" : ""} />
+          <Figure big label="perdido en cuotas por no cumplir las reglas" value={money(-saved)} toneClass={saved > 0 ? "text-neg" : ""} />
           <Figure label="cuentas que habrían seguido vivas" value={`${rows[rows.length - 1].alive} de ${n}`} />
           <Figure label="cuotas perdidas" value={money(fees, false)} />
           <Figure label={`entradas por encima de 1 micro`} value={`${over.n} de ${entries} · ${money(over.net)}`} />
