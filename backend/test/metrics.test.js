@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseTradovatePaste } from "../src/lib/tradovate.js";
-import { accountState, edge, dailyNets, ratios, discipline, byKey, rootOf, accountPath, accountsSummary } from "../src/lib/metrics.js";
+import { accountState, edge, dailyNets, ratios, discipline, byKey, rootOf, accountPath, accountsSummary, postMortemStats } from "../src/lib/metrics.js";
 import { zonedTime } from "../src/lib/time.js";
 import { pasteByAccount } from "./helpers.js";
 
@@ -158,5 +158,23 @@ describe("cuentas como unidad", () => {
   it("resumen de cartera: paso y quema", () => {
     const s = accountsSummary([{ status: "burned" }, { status: "passed" }, { status: "active" }]);
     expect(s).toMatchObject({ played: 3, open: 1, closed: 2, passRate: 0.5, burnRate: 0.5 });
+  });
+});
+
+describe("post-mortem", () => {
+  const t = (entryAt, exitAt, qty, netPnl) => ({ account: "a", entryAt: new Date(entryAt), exitAt: new Date(exitAt), qty, netPnl });
+  it("separa por tamaño, cuenta las entradas por encima del riesgo, las solapadas y los días con DLL", () => {
+    const trades = [
+      t("2026-11-16T15:00:00Z", "2026-11-16T15:05:00Z", 1, 50),
+      t("2026-11-16T15:10:00Z", "2026-11-16T15:30:00Z", 1, -100),
+      t("2026-11-16T15:10:00Z", "2026-11-16T15:20:00Z", 1, -100),
+      t("2026-11-16T15:15:00Z", "2026-11-16T15:25:00Z", 3, -450),
+    ];
+    const s = postMortemStats(trades, { riskMicros: 1, dll: 600 });
+    expect(s.entries).toBe(3);
+    expect(s.bySize.map((x) => [x.size, x.n, x.net])).toEqual([["1", 1, 50], ["2", 1, -200], ["3+", 1, -450]]);
+    expect(s.overRule).toEqual({ n: 2, net: -650 });
+    expect(s.overlaps).toEqual({ n: 1, net: -450 });
+    expect(s.dllDays).toBe(1);
   });
 });

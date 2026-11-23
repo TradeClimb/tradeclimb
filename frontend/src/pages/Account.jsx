@@ -8,6 +8,58 @@ import { ACCOUNT_COLORS, dayKey, dayLabel, money, pct, shortAcct, tone } from ".
 
 const TYPE = { EV: "Evaluación", RST: "Reset", ACT: "Activación", MEN: "Cuota", PY: "Payout", RF: "Devolución", CM: "Comisión" };
 
+/** Post-mortem de una quemada: las cifras salen de los trades; causa, fallos y cambios los escribe Claude. */
+function PostMortem({ a }) {
+  const s = a.pmStats;
+  const pm = a.postMortem;
+  const List = ({ title, items }) =>
+    items?.length ? (
+      <div>
+        <div className="text-[12px] uppercase tracking-wide text-faint">{title}</div>
+        <ul className="m-0 mt-1 pl-5 text-[14px]">{items.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+    ) : null;
+  return (
+    <Section title="Post-mortem">
+      <div className="flex flex-col gap-5">
+        {s && (
+          <>
+            <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
+              <Figure label={`por encima de ${a.riskMicros ?? 1} micro`} value={`${s.overRule.n} de ${s.entries}`} />
+              <Figure label="neto de esas entradas" value={money(s.overRule.net)} toneClass={tone(s.overRule.net)} />
+              <Figure label="solapadas" value={`${s.overlaps.n} · ${money(s.overlaps.net)}`} />
+              {s.dllDays != null && <Figure label="días con DLL" value={`${s.dllDays} de ${s.days}`} />}
+            </div>
+            <table className="text-[14px]">
+              <thead><tr><th className="th">Tamaño</th>{["Entradas", "Ganadoras", "Neto"].map((h) => <th key={h} className="th r">{h}</th>)}</tr></thead>
+              <tbody>
+                {s.bySize.map((x) => (
+                  <tr key={x.size}>
+                    <td className="td">{x.size} micro{x.size === "1" ? "" : "s"}</td>
+                    <td className="td r">{x.n}</td>
+                    <td className="td r">{x.wins}</td>
+                    <td className={`td r ${tone(x.net)}`}>{money(x.net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+        {pm?.cause ? (
+          <>
+            {pm.cause && <p className="m-0 text-[14px]">{pm.cause}</p>}
+            <List title="Qué falló o faltó" items={pm.failed} />
+            <List title="Qué cambia" items={pm.changes} />
+            {pm.decision && <div className="text-[13px] text-muted">{pm.decision}</div>}
+          </>
+        ) : (
+          <span className="tag tag-bad w-fit">sin post-mortem escrito</span>
+        )}
+      </div>
+    </Section>
+  );
+}
+
 /** Detalle de una cuenta: su recorrido, su dinero, sus dias y sus trades. */
 export default function Account() {
   const { id } = useParams();
@@ -41,12 +93,6 @@ export default function Account() {
             <header className="flex flex-col gap-1">
               <h1>{shortAcct(a.externalAccountNumber)}</h1>
               <span className="font-mono text-[12px] text-faint">{a.code}</span>
-              {a.status === "burned" &&
-                (a.postMortemUrl ? (
-                  <a href={a.postMortemUrl} target="_blank" rel="noreferrer" className="w-fit text-[13px]">Post-mortem ↗</a>
-                ) : (
-                  <span className="tag tag-bad w-fit">sin post-mortem</span>
-                ))}
             </header>
           )}
 
@@ -56,6 +102,8 @@ export default function Account() {
             <Figure label="máx. avance" value={a.path?.maxProgress == null ? "—" : pct(a.path.maxProgress)} />
             <Figure label="colchón mín." value={a.path?.minCushion == null ? "—" : money(a.path.minCushion, false)} toneClass={a.path?.minCushion <= 0 ? "text-neg" : ""} />
           </div>
+
+          {a.status === "burned" && <PostMortem a={a} />}
 
           <Section title="Días">
             {days.length ? (

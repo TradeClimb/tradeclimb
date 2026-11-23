@@ -253,6 +253,34 @@ export function discipline(trades, { revengeSec = 120, tz = TRADING_TZ } = {}) {
   };
 }
 
+/**
+ * La parte del post-mortem que sale de los datos: resultado por tamaño de entrada,
+ * entradas por encima del riesgo fijado, solapadas y días que tocaron el DLL.
+ */
+export function postMortemStats(trades, { riskMicros = 1, dll = null, tz = TRADING_TZ } = {}) {
+  const entries = entriesOf(trades);
+  const sizes = { 1: { size: "1", n: 0, net: 0, wins: 0 }, 2: { size: "2", n: 0, net: 0, wins: 0 }, 3: { size: "3+", n: 0, net: 0, wins: 0 } };
+  const over = { n: 0, net: 0 }, overlap = { n: 0, net: 0 };
+  let lastExit = null;
+  for (const e of entries) {
+    const s = sizes[Math.min(e.qty, 3)];
+    s.n++; s.net += e.net; if (e.net > 0) s.wins++;
+    if (e.qty > riskMicros) { over.n++; over.net += e.net; }
+    if (lastExit && e.entryAt < lastExit) { overlap.n++; overlap.net += e.net; }
+    if (!lastExit || e.exitAt > lastExit) lastExit = e.exitAt;
+  }
+  const days = Object.values(dailyNets(trades, tz));
+  return {
+    entries: entries.length,
+    net: sum(entries.map((e) => e.net)),
+    bySize: Object.values(sizes).filter((s) => s.n),
+    overRule: over,
+    overlaps: overlap,
+    dllDays: dll ? days.filter((net) => net <= -dll).length : null,
+    days: days.length,
+  };
+}
+
 /** Resultado por una clave de la entrada (lado, activo…): entradas, acierto y neto. */
 export function byKey(trades, keyOf) {
   const out = {};
