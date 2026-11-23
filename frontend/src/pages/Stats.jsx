@@ -70,20 +70,19 @@ function GlobalPostMortem({ accounts }) {
   const add = (f) => accounts.reduce((s, a) => s + f(a.pmStats), 0);
   const over = { n: add((s) => s.overRule.n), net: add((s) => s.overRule.net) };
   const entries = add((s) => s.entries);
-  const rows = accounts[0].pmStats.withRules.map((r, i) => ({
-    key: r.key,
-    label: r.label,
-    net: add((s) => s.withRules[i].net),
-    alive: accounts.filter((a) => a.pmStats.withRules[i].survives).length,
-    of: n,
-  }));
-  const saved = rows[rows.length - 1].net - rows[0].net;
-  const fees = accounts.reduce((s, a) => s + (a.money?.fees ?? 0), 0);
+  // Lo ahorrado es dinero real: la cuota de cada cuenta que habria seguido viva (no habria que reponerla).
+  const fee = (a) => a.money?.fees ?? 0;
+  const rows = accounts[0].pmStats.withRules.map((r, i) => {
+    const alive = accounts.filter((a) => a.pmStats.withRules[i].survives);
+    return { key: r.key, label: r.label, net: add((s) => s.withRules[i].net), alive: alive.length, of: n, saved: alive.reduce((s, a) => s + fee(a), 0) };
+  });
+  const saved = rows[rows.length - 1].saved;
+  const fees = accounts.reduce((s, a) => s + fee(a), 0);
   return (
     <Section title="Post-mortem global" hint={`${n} cuentas quemadas`}>
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
-          <Figure big label="ahorro cumpliendo las reglas" value={money(saved)} toneClass={tone(saved)} />
+          <Figure big label="cuotas ahorradas cumpliendo las reglas" value={money(saved, false)} toneClass={saved > 0 ? "text-pos" : ""} />
           <Figure label="cuentas que habrían seguido vivas" value={`${rows[rows.length - 1].alive} de ${n}`} />
           <Figure label="cuotas perdidas" value={money(fees, false)} />
           <Figure label={`entradas por encima de 1 micro`} value={`${over.n} de ${entries} · ${money(over.net)}`} />

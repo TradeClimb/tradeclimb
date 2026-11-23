@@ -9,19 +9,18 @@ import { ACCOUNT_COLORS, dayKey, dayLabel, money, pct, shortAcct, tone } from ".
 const TYPE = { EV: "Evaluación", RST: "Reset", ACT: "Activación", MEN: "Cuota", PY: "Payout", RF: "Devolución", CM: "Comisión" };
 
 /** Simulacion: los mismos trades cumpliendo las reglas, acumuladas. Exportada para el post-mortem global. */
-export function WithRules({ rows }) {
-  const real = rows[0].net;
+export function WithRules({ rows, fee = 0 }) {
   return (
     <div>
       <div className="text-[12px] uppercase tracking-wide text-faint">Cumpliendo las reglas (mismas entradas y salidas)</div>
       <table className="mt-1 text-[14px]">
-        <thead><tr><th className="th">Escenario</th>{["Neto", "Ahorro", "Cuenta"].map((h) => <th key={h} className="th r">{h}</th>)}</tr></thead>
+        <thead><tr><th className="th">Escenario</th>{["P&L de la cuenta", "Cuota ahorrada", "Cuenta"].map((h) => <th key={h} className="th r">{h}</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.key}>
               <td className="td">{r.label}</td>
               <td className={`td r ${tone(r.net)}`}>{money(r.net)}</td>
-              <td className="td r">{r.key === "real" ? "—" : money(r.net - real)}</td>
+              <td className="td r">{r.key === "real" ? "—" : money(r.saved ?? (r.survives ? fee : 0), false)}</td>
               <td className="td r">
                 {r.alive != null ? `${r.alive} de ${r.of} vivas` : <span className={`tag ${r.survives ? "tag-ok" : "tag-dead"}`}>{r.survives ? "viva" : "quemada"}</span>}
               </td>
@@ -68,7 +67,7 @@ function PostMortem({ a }) {
                 ))}
               </tbody>
             </table>
-            {s.withRules && <WithRules rows={s.withRules} />}
+            {s.withRules && <WithRules rows={s.withRules} fee={a.money?.fees ?? 0} />}
           </>
         )}
         {pm?.cause ? (
