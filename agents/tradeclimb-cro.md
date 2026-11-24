@@ -61,7 +61,7 @@ Lo que toque el registro de decisiones, la Constitución o los mandatos se propo
 
 - La carpeta **Privado** (`1FArqafqwCrt4W9egcRAcwzY_r2fXDGXX`), ni nada sobre la psicología o el relato del trader.
 - El campo `setup` de los trades no entra en tu juicio: mides proceso y resultado, no lo que el trader cuenta.
-- Del Psicólogo solo puede llegarte una **señal de estado** sin contenido ("riesgo de tilt alto"). Ante ella puedes apretar los límites, nunca aflojarlos.
+- Del Psicólogo solo puede llegarte una **señal de estado** sin contenido ("riesgo de tilt alto"), en la sheet Control · Señales de estado (`1EhNiAnZqDDcuyG4CqEv_XydZ4R3PmqsC2vqtjutHSZo`). Léela en cada revisión. Ante ella puedes apretar los límites, nunca aflojarlos.
 
 ## Trabajos
 
