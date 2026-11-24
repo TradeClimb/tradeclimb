@@ -424,3 +424,28 @@ export function accountsSummary(accounts) {
     burnRate: closed.length ? burned.length / closed.length : null,
   };
 }
+
+/** Lunes (AAAA-MM-DD) de la semana de un dia AAAA-MM-DD. */
+export function weekOf(day) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Incumplimientos de tamaño (decisiones 24 y 27): entradas de mas de `riskMicros`
+ * o abiertas con otra posicion viva (dos entradas a la vez suman tamaño).
+ * Cuenta solo las posteriores a `since` (la ultima revision del CRO) y las de la semana de `now`.
+ */
+export function sizeBreaches(trades, { riskMicros = 1, since = null, now = new Date(), tz = TRADING_TZ } = {}) {
+  const list = [];
+  let lastExit = null;
+  for (const e of entriesOf(trades)) {
+    const overlap = lastExit && e.entryAt < lastExit;
+    if (e.qty > riskMicros || overlap) list.push({ at: e.entryAt, qty: e.qty, overlap: !!overlap, net: e.net });
+    if (!lastExit || e.exitAt > lastExit) lastExit = e.exitAt;
+  }
+  const week = weekOf(dayKey(now, tz));
+  const live = list.filter((b) => (!since || b.at > new Date(since)) && weekOf(dayKey(b.at, tz)) === week);
+  return { week: live.length, list };
+}

@@ -26,6 +26,8 @@ const accountSchema = new mongoose.Schema(
      * Post-mortem de una cuenta quemada: lo que no sale de los datos (las cifras las calcula la app).
      * Lo escribe Claude con el CRO; obligatorio antes de reponer la cuenta.
      */
+    /** Ultima revision del CRO: los incumplimientos anteriores ya no paran la cuenta (decision 27). */
+    croReviewAt: Date,
     postMortem: {
       at: Date,
       cause: String,

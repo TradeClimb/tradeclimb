@@ -21,6 +21,9 @@ export const RULE_LABELS = {
 /** Limites propios vigentes, mas estrictos que los de la firma (decisiones 26 y 27, Drive · Decisiones). */
 export const OWN_LIMITS = { dailyLoss: 300, perTradeLoss: 150 };
 
+/** Decision 27: con 2 incumplimientos de tamaño en una semana la cuenta para hasta la revision del CRO. */
+export const STOP_AFTER_SIZE_BREACHES = 2;
+
 /**
  * Reglas efectivas de una cuenta: las del plan con las excepciones de la cuenta encima.
  * Devuelve { regla: { value | textValue, label } }, el formato que usa accountState.

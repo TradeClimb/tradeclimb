@@ -3,8 +3,8 @@ import Account from "../models/Account.js";
 import Trade from "../models/Trade.js";
 import Movement from "../models/Movement.js";
 import { TYPES } from "../lib/accounting.js";
-import { rulesFor, OWN_LIMITS } from "../lib/rules.js";
-import { accountState, accountPath, accountsSummary, entriesOf, postMortemStats, withRules } from "../lib/metrics.js";
+import { rulesFor, OWN_LIMITS, STOP_AFTER_SIZE_BREACHES } from "../lib/rules.js";
+import { accountState, accountPath, accountsSummary, entriesOf, postMortemStats, withRules, sizeBreaches } from "../lib/metrics.js";
 
 const router = Router();
 
@@ -28,7 +28,12 @@ router.get("/", async (req, res) => {
   const out = accounts.map((a) => {
       const rules = rulesFor(a.plan, a);
       const ts = tradesByAccount[String(a._id)] ?? [];
-      const state = accountState({ initialBalance: a.initialBalance, trades: ts, rules });
+      const breaches = sizeBreaches(ts, { riskMicros: a.riskMicros ?? 1, since: a.croReviewAt });
+      const state = {
+        ...accountState({ initialBalance: a.initialBalance, trades: ts, rules }),
+        sizeBreachesWeek: breaches.week,
+        stoppedByCro: a.status === "active" && breaches.week >= STOP_AFTER_SIZE_BREACHES,
+      };
       const path = accountPath({ initialBalance: a.initialBalance, trades: ts, rules });
       const pmStats =
         a.status === "active"

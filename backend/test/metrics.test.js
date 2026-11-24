@@ -203,3 +203,24 @@ describe("cumpliendo las reglas", () => {
     expect(s[1].survives).toBe(true);
   });
 });
+
+import { sizeBreaches, weekOf } from "../src/lib/metrics.js";
+describe("incumplimientos de tamaño", () => {
+  const t = (entry, exit, qty = 1) => ({ account: "a", entryAt: new Date(entry), exitAt: new Date(exit), qty, netPnl: 0 });
+  const trades = [
+    t("2026-11-23T15:43:00Z", "2026-11-23T15:50:00Z", 2),
+    t("2026-11-24T16:06:05Z", "2026-11-24T16:12:05Z"),
+    t("2026-11-24T16:10:59Z", "2026-11-24T16:12:05Z"),
+    t("2026-11-24T16:22:20Z", "2026-11-24T16:25:03Z"),
+  ];
+  it("cuenta tamaño y solapadas de la semana", () => {
+    const r = sizeBreaches(trades, { now: new Date("2026-11-24T22:00:00Z") });
+    expect(r.list.map((b) => b.overlap)).toEqual([false, true]);
+    expect(r.week).toBe(2);
+  });
+  it("la revision del CRO y la semana nueva reinician la cuenta", () => {
+    expect(sizeBreaches(trades, { now: new Date("2026-11-24T22:00:00Z"), since: "2026-11-24T00:00:00Z" }).week).toBe(1);
+    expect(sizeBreaches(trades, { now: new Date("2026-12-01T15:00:00Z") }).week).toBe(0);
+    expect(weekOf("2026-11-29")).toBe("2026-11-23");
+  });
+});

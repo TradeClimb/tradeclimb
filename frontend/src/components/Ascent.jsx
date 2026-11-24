@@ -86,6 +86,7 @@ function Num({ label, value, toneClass = "" }) {
 
 /** Estado vivo de una cuenta abierta: que toca hacer con ella hoy. */
 export function liveStatus(s) {
+  if (s.stoppedByCro) return ["Parada: revisión del CRO", "neg"]; // decisión 27
   if (s.toTarget === 0) return ["Objetivo alcanzado", "pos"];
   const room = roomToday(s);
   if (s.dllHit || room === 0) return ["Parada hoy", "neg"];
