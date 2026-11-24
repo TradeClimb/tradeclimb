@@ -213,13 +213,13 @@ describe("incumplimientos de tamaño", () => {
     t("2026-11-24T16:10:59Z", "2026-11-24T16:12:05Z"),
     t("2026-11-24T16:22:20Z", "2026-11-24T16:25:03Z"),
   ];
-  it("cuenta tamaño y solapadas de la semana", () => {
+  it("cuenta las entradas de mas de 1 micro; las solapadas de 1 micro no", () => {
     const r = sizeBreaches(trades, { now: new Date("2026-11-24T22:00:00Z") });
-    expect(r.list.map((b) => b.overlap)).toEqual([false, true]);
-    expect(r.week).toBe(2);
+    expect(r.list).toHaveLength(1);
+    expect(r.week).toBe(1);
   });
   it("la revision del CRO y la semana nueva reinician la cuenta", () => {
-    expect(sizeBreaches(trades, { now: new Date("2026-11-24T22:00:00Z"), since: "2026-11-24T00:00:00Z" }).week).toBe(1);
+    expect(sizeBreaches(trades, { now: new Date("2026-11-24T22:00:00Z"), since: "2026-11-24T00:00:00Z" }).week).toBe(0);
     expect(sizeBreaches(trades, { now: new Date("2026-12-01T15:00:00Z") }).week).toBe(0);
     expect(weekOf("2026-11-29")).toBe("2026-11-23");
   });

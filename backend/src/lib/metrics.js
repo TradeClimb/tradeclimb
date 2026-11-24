@@ -433,8 +433,8 @@ export function weekOf(day) {
 }
 
 /**
- * Incumplimientos de tamaño (decisiones 24 y 27): entradas de mas de `riskMicros`
- * o abiertas con otra posicion viva (dos entradas a la vez suman tamaño).
+ * Incumplimientos de tamaño (decisiones 24 y 27): entradas de mas de `riskMicros`.
+ * Las solapadas (otra entrada viva) se marcan, pero no cuentan: la regla es por trade.
  * Cuenta solo las posteriores a `since` (la ultima revision del CRO) y las de la semana de `now`.
  */
 export function sizeBreaches(trades, { riskMicros = 1, since = null, now = new Date(), tz = TRADING_TZ } = {}) {
@@ -442,7 +442,7 @@ export function sizeBreaches(trades, { riskMicros = 1, since = null, now = new D
   let lastExit = null;
   for (const e of entriesOf(trades)) {
     const overlap = lastExit && e.entryAt < lastExit;
-    if (e.qty > riskMicros || overlap) list.push({ at: e.entryAt, qty: e.qty, overlap: !!overlap, net: e.net });
+    if (e.qty > riskMicros) list.push({ at: e.entryAt, qty: e.qty, overlap: !!overlap, net: e.net });
     if (!lastExit || e.exitAt > lastExit) lastExit = e.exitAt;
   }
   const week = weekOf(dayKey(now, tz));
