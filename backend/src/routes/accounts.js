@@ -4,7 +4,7 @@ import Trade from "../models/Trade.js";
 import Movement from "../models/Movement.js";
 import { TYPES } from "../lib/accounting.js";
 import { rulesFor, OWN_LIMITS, STOP_AFTER_SIZE_BREACHES, OPEN_RULES } from "../lib/rules.js";
-import { accountState, accountPath, accountsSummary, entriesOf, postMortemStats, withRules, sizeBreaches, ruleBreaches } from "../lib/metrics.js";
+import { accountState, accountPath, accountsSummary, entriesOf, postMortemStats, withRules, sizeBreaches, ruleBreaches, currentLeg } from "../lib/metrics.js";
 
 const router = Router();
 
@@ -29,15 +29,16 @@ router.get("/", async (req, res) => {
       const rules = rulesFor(a.plan, a);
       const ts = tradesByAccount[String(a._id)] ?? [];
       const breaches = sizeBreaches(ts, { riskMicros: a.riskMicros ?? 1, since: a.croReviewAt });
+      const leg = currentLeg(a, ts); // el estado y el recorrido se miden desde el numero vigente
       const state = {
-        ...accountState({ initialBalance: a.initialBalance, trades: ts, rules }),
+        ...accountState({ initialBalance: leg.initialBalance, trades: leg.trades, rules }),
         sizeBreachesWeek: breaches.week,
         stoppedByCro: a.status === "active" && breaches.week >= STOP_AFTER_SIZE_BREACHES,
       };
       const open = ruleBreaches(ts, OPEN_RULES);
       state.ruleBreachesWeek = open.week;
       state.dayClosedByGiveBack = open.dayClosedToday;
-      const path = accountPath({ initialBalance: a.initialBalance, trades: ts, rules });
+      const path = accountPath({ initialBalance: leg.initialBalance, trades: leg.trades, rules });
       const pmStats =
         a.status === "active"
           ? null
@@ -58,6 +59,26 @@ router.get("/summary", async (req, res) => {
 router.post("/", async (req, res) => {
   const created = await Account.create({ ...req.body, userId: req.user.id });
   res.status(201).json(created);
+});
+
+/**
+ * Numero nuevo de la misma cuenta: la fondeada tras la evaluacion, o el que da la firma tras un payout.
+ * { number, phase?, startBalance?, from? }. El historial conserva los anteriores y los trades siguen en la cuenta.
+ */
+router.post("/:id/numbers", async (req, res) => {
+  const a = await Account.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!a) return res.status(404).json({ error: "No encontrada." });
+  const { number, phase = a.phase, startBalance = a.initialBalance, from = new Date() } = req.body;
+  if (!number) return res.status(400).json({ error: "Falta number." });
+  const taken = await Account.findOne({ userId: req.user.id, _id: { $ne: a._id }, $or: [{ externalAccountNumber: number }, { "numbers.number": number }] });
+  if (taken) return res.status(409).json({ error: `El numero ${number} ya es de la cuenta ${taken.code}.` });
+  if (!a.numbers.length) a.numbers.push({ number: a.externalAccountNumber, phase: a.phase, startBalance: a.initialBalance, from: a.openedAt });
+  a.numbers.push({ number, phase, startBalance, from });
+  a.externalAccountNumber = number;
+  a.phase = phase;
+  a.updatedBy = req.author;
+  await a.save();
+  res.status(201).json(a);
 });
 
 router.put("/:id", async (req, res) => {

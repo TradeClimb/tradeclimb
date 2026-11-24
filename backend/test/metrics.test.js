@@ -255,3 +255,17 @@ describe("reglas por fase", () => {
     expect(Object.keys(rulesFor(plan, { phase: "funded" }))).toEqual(["max_drawdown", "consistency"]);
   });
 });
+
+import { currentLeg } from "../src/lib/metrics.js";
+describe("una cuenta, varios números", () => {
+  const trades = [{ entryAt: "2026-11-24T15:00:00Z", netPnl: 1500 }, { entryAt: "2026-12-02T15:00:00Z", netPnl: 120 }];
+  it("sin tramos mide toda la cuenta", () => {
+    expect(currentLeg({ initialBalance: 25000 }, trades)).toMatchObject({ initialBalance: 25000, leg: null });
+  });
+  it("la fondeada arranca con su saldo y solo sus trades", () => {
+    const a = { initialBalance: 25000, numbers: [{ number: "E1", from: "2026-11-23" }, { number: "F1", phase: "funded", startBalance: 25000, from: "2026-12-01" }] };
+    const r = currentLeg(a, trades);
+    expect(r.trades).toHaveLength(1);
+    expect(r.leg.number).toBe("F1");
+  });
+});

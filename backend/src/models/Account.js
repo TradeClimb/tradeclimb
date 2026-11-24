@@ -20,8 +20,20 @@ const accountSchema = new mongoose.Schema(
     riskMicros: { type: Number, min: 0 },
     openedAt: { type: Date, required: true },
     closedAt: Date,
-    /** La evaluacion de la que sale una fondeada. */
-    previousAccount: { type: mongoose.Schema.Types.ObjectId, ref: "Account", default: null },
+    /**
+     * Numeros de plataforma que ha tenido esta cuenta, en orden: la evaluacion, la fondeada y los que
+     * da la firma tras cada payout (FTMO). Es una sola cuenta: el estado se mide desde el tramo vigente.
+     * externalAccountNumber es siempre el del ultimo tramo.
+     */
+    numbers: [
+      {
+        _id: false,
+        number: { type: String, required: true, trim: true },
+        phase: { type: String, enum: ["phase_1", "phase_2", "phase_3", "funded"] },
+        startBalance: Number,
+        from: Date,
+      },
+    ],
     /**
      * Post-mortem de una cuenta quemada: lo que no sale de los datos (las cifras las calcula la app).
      * Lo escribe Claude con el CRO; obligatorio antes de reponer la cuenta.
@@ -42,6 +54,7 @@ const accountSchema = new mongoose.Schema(
 );
 
 accountSchema.index({ userId: 1, externalAccountNumber: 1 }, { unique: true });
+accountSchema.index({ userId: 1, "numbers.number": 1 });
 
 accountSchema.plugin(authored);
 

@@ -52,6 +52,7 @@ En Drive puedes escribir en todo, salvo en `Privado/`, que no es tuyo. Tu sitio 
 | `GET /accounts` | Cuentas, con `money.fees` y `money.payouts` |
 | `PUT /accounts/:id` | Estado de la cuenta (`status`, `closedAt`) |
 | `POST /accounts` | Cuenta nueva comprada (con su plan, firma y código) |
+| `POST /accounts/:id/numbers` | **Número nuevo de la misma cuenta**: la fondeada tras pasar la evaluación, o el que da la firma tras un payout (FTMO). `{number, phase, startBalance, from}`. Nunca se crea una cuenta nueva por esto: es la misma unidad, con el mismo código, y el estado se mide desde el número vigente |
 | `POST /trades/import-paste` | Trades del día: `{accountNumber, text, platformTotal, source:"tradovate_sync"}` |
 | `GET /firms`, `GET /plans` | Catálogo |
 

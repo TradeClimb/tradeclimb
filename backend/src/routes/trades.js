@@ -49,7 +49,7 @@ router.delete("/:id", async (req, res) => {
 async function resolveTarget(userId, { accountId, accountNumber, feePerContract }) {
   const account = accountId
     ? await Account.findOne({ _id: accountId, userId })
-    : await Account.findOne({ userId, externalAccountNumber: accountNumber });
+    : await Account.findOne({ userId, $or: [{ externalAccountNumber: accountNumber }, { "numbers.number": accountNumber }] });
   if (!account) return { error: "Cuenta no encontrada." };
   let fee = feePerContract;
   if (fee == null || fee === "") {

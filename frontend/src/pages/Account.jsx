@@ -85,6 +85,18 @@ function PostMortem({ a }) {
   );
 }
 
+const PHASE = { phase_1: "evaluación", phase_2: "fase 2", phase_3: "fase 3", funded: "fondeada" };
+
+/** Los numeros de plataforma que ha tenido la cuenta, si son mas de uno. */
+function Numbers({ a }) {
+  if ((a.numbers?.length ?? 0) < 2) return null;
+  return (
+    <span className="text-[12px] text-faint">
+      {a.numbers.map((n) => `${shortAcct(n.number)} (${PHASE[n.phase] ?? n.phase}, ${dayLabel(dayKey(n.from))})`).join(" → ")}
+    </span>
+  );
+}
+
 /** Detalle de una cuenta: su recorrido, su dinero, sus dias y sus trades. */
 export default function Account() {
   const { id } = useParams();
@@ -97,9 +109,12 @@ export default function Account() {
   const days = [];
   if (a) {
     let bal = a.initialBalance;
+    // Cada numero nuevo (fondeada, o el que da la firma tras un payout) arranca con su saldo inicial.
+    const legs = (a.numbers ?? []).slice(1).map((n) => ({ day: dayKey(n.from), start: n.startBalance ?? a.initialBalance }));
     const by = {};
     for (const t of trades) (by[dayKey(t.entryAt)] ??= []).push(t);
     for (const [d, ts] of Object.entries(by).sort(([x], [y]) => x.localeCompare(y))) {
+      while (legs.length && legs[0].day <= d) bal = legs.shift().start;
       const net = ts.reduce((s, t) => s + (t.netPnl || 0), 0);
       bal += net;
       days.push({ d, n: ts.length, net, bal, dll: a.state.dll != null && net <= -a.state.dll });
@@ -113,11 +128,15 @@ export default function Account() {
         <>
           <Link to="/" className="w-fit text-[13px] text-muted no-underline hover:text-fg">← Rotación</Link>
           {a.status === "active" ? (
-            <ul className="-mt-6 m-0 list-none p-0"><Ascent account={a} /></ul>
+            <>
+              <ul className="-mt-6 m-0 list-none p-0"><Ascent account={a} /></ul>
+              <Numbers a={a} />
+            </>
           ) : (
             <header className="flex flex-col gap-1">
               <h1>{shortAcct(a.externalAccountNumber)}</h1>
               <span className="font-mono text-[12px] text-faint">{a.code}</span>
+              <Numbers a={a} />
             </header>
           )}
 

@@ -24,7 +24,7 @@ firms ──< plans ──< accounts ──< trades
 |---|---|---|
 | `firms` | `name`, `code` (LUC…), `platform`, `commissionPerContract` | Único por `name` |
 | `plans` | `firm`, `name` (Flex 25K), `assetClass`, `startBalance`, `price`, `rules` | `rules` es un objeto plano con los nombres de `lib/rules.js` |
-| `accounts` | `firm`, `plan`, `externalAccountNumber`, `code`, `phase`, `status`, `initialBalance`, `currency`, `riskMicros`, `openedAt`, `closedAt`, `previousAccount`, `ruleOverrides` | La unidad de la mesa. Reglas efectivas = `plan.rules` + `ruleOverrides` |
+| `accounts` | `firm`, `plan`, `externalAccountNumber` (el vigente), `numbers[]` (historial: evaluación, fondeada, nuevos tras payout; `{number, phase, startBalance, from}`), `code`, `phase`, `status`, `initialBalance`, `currency`, `riskMicros`, `openedAt`, `closedAt`, `previousAccount`, `ruleOverrides` | La unidad de la mesa. Reglas efectivas = `plan.rules` + `ruleOverrides` |
 | `trades` | `account`, `symbol`, `direction`, `qty`, precios y horas de entrada y salida, `grossPnl`, `commission`, `netPnl`, `setup`, `tags`, `initialStopPts`, `rMultiple`, `source`, `dedupeKey` | Sin relato: notas y emoción van a Drive |
 | `movements` | `code`, `date`, `type`, `segment`, `firm`, `account`, `amount`, `currency`, `fxRate`, `treasury`, `toTreasury`, `toAmount`, `toCurrency`, `note` | Catálogo de tipos y segmentos: Drive, `Finanzas/Códigos de referencia` |
 | `syncRuns` | `account`, `at`, `rows`, `imported`, `skipped`, `platformTotal`, `reconciled`, `error` | Una por importación de trades |

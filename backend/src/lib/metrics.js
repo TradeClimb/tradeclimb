@@ -479,3 +479,11 @@ export function ruleBreaches(trades, { since = null, giveBack = 0.5, now = new D
     dayClosedToday: !!(today?.closedAt && (!since || today.closedAt >= new Date(since))),
   };
 }
+
+/** Tramo vigente de una cuenta (el ultimo numero de plataforma) y sus trades. Sin tramos, toda la cuenta. */
+export function currentLeg(account, trades) {
+  const leg = account.numbers?.at(-1);
+  if (!leg?.from) return { initialBalance: account.initialBalance, trades, leg: null };
+  const from = new Date(leg.from);
+  return { initialBalance: leg.startBalance ?? account.initialBalance, trades: trades.filter((t) => new Date(t.entryAt) >= from), leg };
+}
