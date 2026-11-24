@@ -41,15 +41,15 @@ Investing queda fuera de la empresa.
 
 | Puesto | Skill | Agente |
 |---|---|---|
-| CRO · veto sobre la mesa | tradeclimb-risk + tradeclimb-analytics | Sí |
-| CFO + operaciones · veto sobre el gasto | tradeclimb-finance | Sí |
-| Estratega de prop firms | pendiente de escribir | Más adelante |
+| CRO · veto sobre la mesa | tradeclimb-risk + tradeclimb-analytics | Sí: `tradeclimb-cro` |
+| CFO + operaciones · veto sobre el gasto | tradeclimb-finance | Sí: `tradeclimb-cfo` |
+| Portfolio Manager (global, reporta al CEO) | dentro del agente | Sí: `tradeclimb-pm` |
 | Psicólogo | elite-performance-psychologist | No |
 | CTO | tradeclimb-cto | No |
 | Estratega operativo | — | Aplazado: no hay playbook |
 | Investigador | tradeclimb-strategy | Aplazado: no hay muestra |
 
-Los mandatos completos están en Drive: Dirección/Mandatos.
+Los mandatos completos están en Drive: Dirección/Mandatos. Los agentes se llaman con la herramienta Agent (`subagent_type`). Todos escriben firmando: `X-Author` en la app, columna Por o línea de firma en Drive (decisión 30).
 
 ## Dónde vive cada dato
 

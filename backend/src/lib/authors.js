@@ -2,7 +2,7 @@
  * Quien escribe en la app: cada puesto del organigrama, por la cabecera X-Author (decision 30).
  * Sin cabecera escribe el CEO, que es la sesion principal.
  */
-export const AUTHORS = ["chairman", "ceo", "cro", "cfo", "prop", "operativo", "psicologo", "investigador", "cto"];
+export const AUTHORS = ["chairman", "ceo", "cro", "cfo", "pm", "operativo", "psicologo", "investigador", "cto"];
 
 /** Plugin de mongoose: quien creo el documento y quien lo cambio por ultima vez. */
 export function authored(schema) {
