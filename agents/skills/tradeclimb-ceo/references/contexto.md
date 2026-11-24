@@ -45,7 +45,7 @@ Investing queda fuera de la empresa.
 | CFO + operaciones · veto sobre el gasto | tradeclimb-finance | Sí: `tradeclimb-cfo` |
 | Portfolio Manager (global, reporta al CEO) | dentro del agente | Sí: `tradeclimb-pm` |
 | Firms Analyst (reporta al PM; prepara la cola Próximas cuentas por adelantado, decisión 32) | dentro del agente | Sí: `tradeclimb-analyst` |
-| Psicólogo | elite-performance-psychologist | No |
+| Psicólogo | elite-performance-psychologist | Sí: `tradeclimb-psico` (único que escribe en Privado; decisión 36) |
 | CTO | tradeclimb-cto | No |
 | Estratega operativo | — | Aplazado: no hay playbook |
 | Investigador | tradeclimb-strategy | Aplazado: no hay muestra |
