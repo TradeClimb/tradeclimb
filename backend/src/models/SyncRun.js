@@ -13,6 +13,7 @@ const syncRunSchema = new mongoose.Schema(
     platformTotal: Number,
     reconciled: Boolean,
     error: String,
+    by: String,
   },
   { timestamps: false }
 );

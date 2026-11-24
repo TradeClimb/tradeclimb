@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { authored } from "../lib/authors.js";
 
 /** Cada cuenta concreta: la unidad de la mesa. La registra Claude. */
 const accountSchema = new mongoose.Schema(
@@ -39,5 +40,7 @@ const accountSchema = new mongoose.Schema(
 );
 
 accountSchema.index({ userId: 1, externalAccountNumber: 1 }, { unique: true });
+
+accountSchema.plugin(authored);
 
 export default mongoose.model("Account", accountSchema);

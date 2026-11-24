@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { authored } from "../lib/authors.js";
 
 const tradeSchema = new mongoose.Schema(
   {
@@ -45,5 +46,7 @@ tradeSchema.pre("validate", function deriveFields(next) {
   }
   next();
 });
+
+tradeSchema.plugin(authored);
 
 export default mongoose.model("Trade", tradeSchema);

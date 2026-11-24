@@ -8,7 +8,7 @@ import { parseTradovatePaste, tradeKeys } from "../lib/tradovate.js";
 const router = Router();
 
 // Campos que el cliente puede editar de un trade ya importado.
-const EDITABLE = ["setup", "tags", "initialStopPts", "riskAmount"];
+const EDITABLE = ["setup", "tags", "initialStopPts", "riskAmount", "updatedBy"];
 
 router.get("/", async (req, res) => {
   const { account, from, to, limit = 2000 } = req.query;
@@ -110,6 +110,8 @@ router.post("/import-paste", async (req, res) => {
       commission: r.commission,
       source,
       dedupeKey: r.dedupeKey,
+      createdBy: req.author,
+      updatedBy: req.author,
     }));
 
   let inserted = 0;
@@ -124,7 +126,7 @@ router.post("/import-paste", async (req, res) => {
   const platformTotal = req.body.platformTotal != null ? Number(req.body.platformTotal) : undefined;
   await SyncRun.create({
     userId: req.user.id, account: a.account._id, rows: a.rows.length, imported: inserted, skipped: a.rows.length - docs.length,
-    platformTotal, reconciled: platformTotal != null ? Math.abs(platformTotal - neto) < 0.005 : undefined,
+    by: req.author, platformTotal, reconciled: platformTotal != null ? Math.abs(platformTotal - neto) < 0.005 : undefined,
     error: a.errors.length ? a.errors.map((e) => `linea ${e.line}: ${e.reason}`).join("; ").slice(0, 500) : undefined,
   });
   res.status(201).json({

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { authored } from "../lib/authors.js";
 
 /**
  * Producto de una firma (Flex 25K) con sus reglas numericas.
@@ -19,5 +20,7 @@ const planSchema = new mongoose.Schema(
 );
 
 planSchema.index({ userId: 1, firm: 1, name: 1 }, { unique: true });
+
+planSchema.plugin(authored);
 
 export default mongoose.model("Plan", planSchema);

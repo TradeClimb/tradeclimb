@@ -5,6 +5,7 @@ import cors from "cors";
 
 import { connectDb } from "./config/db.js";
 import { requireAuth } from "./middleware/auth.js";
+import { stampAuthor } from "./lib/authors.js";
 
 import catalog from "./routes/catalog.js";
 import accounts from "./routes/accounts.js";
@@ -32,7 +33,8 @@ app.get("/api/health", (_req, res) =>
   res.json({ ok: true, service: "tradeclimb-api", version: "0.1.0" })
 );
 
-app.use("/api", requireAuth, catalog);
+app.use("/api", requireAuth, stampAuthor);
+app.use("/api", catalog);
 app.use("/api/accounts", requireAuth, accounts);
 app.use("/api/trades", requireAuth, trades);
 app.use("/api/movements", requireAuth, movements);

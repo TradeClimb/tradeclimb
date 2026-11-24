@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { authored } from "../lib/authors.js";
 import { TYPES, SEGMENTS } from "../lib/accounting.js";
 
 /**
@@ -30,5 +31,7 @@ const movementSchema = new mongoose.Schema(
 );
 
 movementSchema.index({ userId: 1, code: 1 }, { unique: true });
+
+movementSchema.plugin(authored);
 
 export default mongoose.model("Movement", movementSchema);

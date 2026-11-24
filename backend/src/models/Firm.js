@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { authored } from "../lib/authors.js";
 
 /** Prop firm o broker. Las explicaciones de sus reglas viven en Drive (Mesa/Firmas). */
 const firmSchema = new mongoose.Schema(
@@ -14,5 +15,7 @@ const firmSchema = new mongoose.Schema(
 );
 
 firmSchema.index({ userId: 1, name: 1 }, { unique: true });
+
+firmSchema.plugin(authored);
 
 export default mongoose.model("Firm", firmSchema);
