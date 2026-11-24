@@ -18,7 +18,7 @@ const movementSchema = new mongoose.Schema(
     currency: { type: String, enum: ["USD", "EUR"], required: true },
     /** EUR por unidad de `currency` en la fecha (BCE). 1 si es EUR. */
     fxRate: { type: Number, min: 0 },
-    /** Por donde paso: "WSE-USD", "WSE-EUR"… o "CEO" si lo pago el CEO con dinero personal. */
+    /** Por donde paso: "WSE-USD", "WSE-EUR"… o "CEO" si lo pago el Chairman con dinero personal (codigo historico). */
     treasury: { type: String, trim: true, uppercase: true },
     /** Solo CAM: destino del cambio. */
     toTreasury: { type: String, trim: true, uppercase: true },

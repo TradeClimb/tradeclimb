@@ -16,8 +16,8 @@ export const TYPES = {
   PY: { kind: "ingreso", label: "Payout" },
   RF: { kind: "ingreso", label: "Devolución de cuota" },
   COM: { kind: "ingreso", label: "Comisión de Betting" },
-  APO: { kind: "capital_in", label: "Aportación del CEO" },
-  RET: { kind: "capital_out", label: "Retirada del CEO" },
+  APO: { kind: "capital_in", label: "Aportación del Chairman" },
+  RET: { kind: "capital_out", label: "Retirada del Chairman" },
   CAM: { kind: "cambio", label: "Cambio de moneda" },
 };
 
@@ -31,9 +31,9 @@ export const SEGMENTS = {
   OPS: "Costes comunes",
 };
 
-/** Tesoreria especial: pagado por el CEO con dinero personal. Cuenta como aportacion. */
+/** Tesoreria especial: pagado por el Chairman con dinero personal (codigo historico "CEO", decision 25). Cuenta como aportacion. */
 export const PAID_BY_CEO = "CEO";
-/** Tope de aportacion del CEO en la resurreccion (decision 6). */
+/** Tope de aportacion del Chairman en la resurreccion (decision 6). */
 export const CONTRIBUTION_CAP_EUR = 350;
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -67,7 +67,7 @@ export function cashLegs(m) {
   return legs;
 }
 
-/** Aportacion neta del CEO en EUR (APO − RET + gastos pagados con dinero personal). */
+/** Aportacion neta del Chairman en EUR (APO − RET + gastos pagados con dinero personal). */
 export function contributionEur(m) {
   const k = TYPES[m.type]?.kind;
   const eur = toEur(m.amount, m.currency, m.fxRate);

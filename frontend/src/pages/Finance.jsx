@@ -7,8 +7,8 @@ import { dayKey, dayLabel, eur, inCurrency, tone } from "../lib/format.js";
 const KIND_IN = new Set(["PY", "RF", "COM", "APO"]);
 const TYPE_LABEL = {
   EV: "Evaluación", RST: "Reset", ACT: "Activación", MEN: "Cuota recurrente", CM: "Comisión", SW: "Software",
-  EDU: "Formación", PY: "Payout", RF: "Devolución de cuota", COM: "Comisión de Betting", APO: "Aportación del CEO",
-  RET: "Retirada del CEO", CAM: "Cambio de moneda",
+  EDU: "Formación", PY: "Payout", RF: "Devolución de cuota", COM: "Comisión de Betting", APO: "Aportación del Chairman",
+  RET: "Retirada del Chairman", CAM: "Cambio de moneda",
 };
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const monthLabel = (m) => `${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
@@ -56,7 +56,7 @@ export default function Finance() {
               <Figure label="ingresos" value={eur(summary.income)} />
               <Figure label="gastos" value={eur(summary.expenses)} />
               <Figure label="coste medio por cuenta" value={summary.costPerAccount == null ? "—" : eur(summary.costPerAccount)} />
-              <Figure label={`aportado por el CEO, de ${eur(c.cap)}`} value={eur(c.eur)}
+              <Figure label={`aportado por el Chairman, de ${eur(c.cap)}`} value={eur(c.eur)}
                 note={c.left >= 0 ? `quedan ${eur(c.left)}` : `${eur(-c.left)} por encima del tope`}
                 toneClass={c.left < 0 ? "text-neg" : ""} />
             </div>
@@ -137,7 +137,7 @@ export default function Finance() {
                     <td className="td whitespace-nowrap font-mono text-[12px]">{m.code}</td>
                     <td className="td">{TYPE_LABEL[m.type] ?? m.type}</td>
                     <td className="td text-muted">{m.note}</td>
-                    <td className="td">{m.treasury === "CEO" ? "Pagado por el CEO" : m.type === "CAM" ? `${m.treasury} → ${m.toTreasury}` : m.treasury || "—"}</td>
+                    <td className="td">{m.treasury === "CEO" ? "Pagado por el Chairman" : m.type === "CAM" ? `${m.treasury} → ${m.toTreasury}` : m.treasury || "—"}</td>
                     <td className={`td r whitespace-nowrap ${tone(sign)}`}>{sign < 0 ? "−" : sign > 0 ? "+" : ""}{inCurrency(m.amount, m.currency)}</td>
                     <td className="td r whitespace-nowrap text-muted">{eurV == null ? "sin cambio" : eur(eurV)}</td>
                   </tr>
