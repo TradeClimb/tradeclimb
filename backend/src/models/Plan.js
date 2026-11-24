@@ -14,7 +14,10 @@ const planSchema = new mongoose.Schema(
     assetClass: { type: String, enum: ["futures", "cfd"], default: "futures" },
     startBalance: { type: Number, required: true },
     price: Number,
+    /** Reglas de la evaluacion, verificadas en la fuente oficial de la firma. */
     rules: { type: mongoose.Schema.Types.Mixed, default: {} },
+    /** Reglas que cambian o se anaden en la fondeada (consistencia, payouts...). Sin objetivo. */
+    fundedRules: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true, minimize: false }
 );

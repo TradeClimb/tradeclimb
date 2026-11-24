@@ -153,6 +153,8 @@ Usar / en observación / abandonar · motivo en una línea
 - **En la app** (`http://localhost:4100/api`, con `curl -s`):
   - cada POST o PUT lleva la cabecera `-H "X-Author: analyst"`;
   - mantienes al día las firmas y los planes (`POST/PUT /firms` y `/plans`), con sus reglas verificadas;
+  - **las reglas de un plan van por fase y nunca se mezclan:** `rules` son las de la evaluación (lo que te para o te quema la cuenta ahora); `fundedRules` son las que cambian o se añaden en la fondeada (consistencia de payout, días mínimos, saldo mínimo, topes, reparto). La app aplica `rules` en evaluación y `rules` + `fundedRules` en fondeada. Una regla en la fase equivocada muestra al Chairman un límite que no existe;
+  - tras cada PUT, compruebas con `GET /accounts` que la cuenta viva muestra solo las reglas de su fase;
   - no borras nada: corriges.
 - **En Drive:**
   - puedes escribir en todo menos en `Privado/`, que no lees;

@@ -9,6 +9,7 @@ export const RULE_LABELS = {
   min_winning_days: "Días ganadores mínimos",
   min_winning_day_amount: "Mínimo de un día ganador",
   payout_min_balance: "Saldo mínimo para cobrar",
+  payout_min: "Mínimo por cobro",
   payout_max: "Tope por cobro",
   payout_fraction: "Fracción retirable",
   profit_split: "Reparto",
@@ -32,7 +33,11 @@ export const OPEN_RULES = { since: "2026-11-25T00:00:00-05:00", giveBack: 0.5 };
  * Devuelve { regla: { value | textValue, label } }, el formato que usa accountState.
  */
 export function rulesFor(plan, account) {
-  const merged = { ...(plan?.rules ?? {}), ...(account?.ruleOverrides ?? {}) };
+  // Las reglas dependen de la fase: la evaluacion usa plan.rules; la fondeada, plan.rules sin objetivo + plan.fundedRules.
+  const funded = account?.phase === "funded";
+  const { profit_target: _t, ...base } = plan?.rules ?? {};
+  const phase = funded ? { ...base, ...(plan?.fundedRules ?? {}) } : { ...(plan?.rules ?? {}) };
+  const merged = { ...phase, ...(account?.ruleOverrides ?? {}) };
   return Object.fromEntries(
     Object.entries(merged)
       .filter(([, v]) => v != null)

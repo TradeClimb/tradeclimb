@@ -244,3 +244,14 @@ describe("decisión 35: solapadas y devolución del 50 %", () => {
     expect(ruleBreaches(ts, { since: "2026-11-25T05:00:00Z", now: new Date("2026-11-24T22:00:00Z") }).list).toHaveLength(0);
   });
 });
+
+import { rulesFor } from "../src/lib/rules.js";
+describe("reglas por fase", () => {
+  const plan = { rules: { profit_target: 1500, max_drawdown: 1000 }, fundedRules: { consistency: 0.35 } };
+  it("la evaluacion no lleva las reglas de la fondeada", () => {
+    expect(Object.keys(rulesFor(plan, { phase: "phase_1" }))).toEqual(["profit_target", "max_drawdown"]);
+  });
+  it("la fondeada quita el objetivo y añade las suyas", () => {
+    expect(Object.keys(rulesFor(plan, { phase: "funded" }))).toEqual(["max_drawdown", "consistency"]);
+  });
+});
