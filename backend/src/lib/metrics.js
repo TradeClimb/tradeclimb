@@ -449,3 +449,33 @@ export function sizeBreaches(trades, { riskMicros = 1, since = null, now = new D
   const live = list.filter((b) => (!since || b.at > new Date(since)) && weekOf(dayKey(b.at, tz)) === week);
   return { week: live.length, list };
 }
+
+/**
+ * Limites propios de la decision 35 (desde `since`):
+ * - "solapada": entrada abierta con otra viva;
+ * - "devolucion": entrada despues de que el neto del dia cayera al `giveBack` (50 %) de su maximo positivo.
+ * Devuelve la lista, las de la semana de `now` y si hoy el dia ya esta cerrado por devolucion.
+ */
+export function ruleBreaches(trades, { since = null, giveBack = 0.5, now = new Date(), tz = TRADING_TZ } = {}) {
+  const list = [];
+  let lastExit = null;
+  const day = {}; // por dia: { net, max, closedAt }
+  for (const e of entriesOf(trades)) {
+    const d = dayKey(e.entryAt, tz);
+    const s = (day[d] ??= { net: 0, max: 0, closedAt: null });
+    const counts = !since || e.entryAt >= new Date(since);
+    if (counts && lastExit && e.entryAt < lastExit) list.push({ at: e.entryAt, rule: "solapada", net: e.net });
+    if (counts && s.closedAt && e.entryAt >= s.closedAt) list.push({ at: e.entryAt, rule: "devolucion", net: e.net });
+    if (!lastExit || e.exitAt > lastExit) lastExit = e.exitAt;
+    s.net += e.net;
+    s.max = Math.max(s.max, s.net);
+    if (!s.closedAt && s.max > 0 && s.net <= s.max * giveBack) s.closedAt = e.exitAt;
+  }
+  const today = day[dayKey(now, tz)];
+  const week = weekOf(dayKey(now, tz));
+  return {
+    list,
+    week: list.filter((b) => weekOf(dayKey(b.at, tz)) === week).length,
+    dayClosedToday: !!(today?.closedAt && (!since || today.closedAt >= new Date(since))),
+  };
+}

@@ -73,7 +73,9 @@ Lleva la decisión 26.5 y se hace sobre la semana cerrada, de lunes a viernes.
    - tamaño por encima de `riskMicros`;
    - trades que pierden más que el máximo por trade;
    - días que llegan al DLL propio;
-   - entradas solapadas;
+   - entradas solapadas (desde el 2026-11-25 son incumplimiento, decisión 35);
+   - entradas después de que el día devolviera el 50 % de su máximo (decisión 35);
+   - la app ya calcula las dos: `state.ruleBreachesWeek` y `state.dayClosedByGiveBack` en `/accounts`;
    - más cuentas operando a la vez de las que permite el board;
    - entradas sin stop, si el dato existe (si no existe, dilo).
 2. Cruza el resultado con la hoja Incumplimientos y añade lo que falte, con "Nº en la semana" bien contado.

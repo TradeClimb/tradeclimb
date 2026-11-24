@@ -24,6 +24,9 @@ export const OWN_LIMITS = { dailyLoss: 300, perTradeLoss: 150 };
 /** Decision 27: con 2 incumplimientos de tamaño en una semana la cuenta para hasta la revision del CRO. */
 export const STOP_AFTER_SIZE_BREACHES = 2;
 
+/** Decision 35: sin entradas solapadas y dia cerrado al devolver el 50 % de su maximo, desde esta fecha. */
+export const OPEN_RULES = { since: "2026-11-25T00:00:00-05:00", giveBack: 0.5 };
+
 /**
  * Reglas efectivas de una cuenta: las del plan con las excepciones de la cuenta encima.
  * Devuelve { regla: { value | textValue, label } }, el formato que usa accountState.

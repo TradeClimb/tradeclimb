@@ -90,6 +90,7 @@ export function liveStatus(s) {
   if (s.toTarget === 0) return ["Objetivo alcanzado", "pos"];
   const room = roomToday(s);
   if (s.dllHit || room === 0) return ["Parada hoy", "neg"];
+  if (s.dayClosedByGiveBack) return ["Día cerrado: devuelto el 50 %", "neg"]; // decisión 35
   if (s.dll && s.cushion < s.dll) return ["Suelo más cerca que el DLL", "warn"];
   if (s.effectiveTarget > s.target) return ["Objetivo subido por consistencia", "warn"];
   return ["Operable", "pos"];

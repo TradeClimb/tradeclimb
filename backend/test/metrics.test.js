@@ -224,3 +224,23 @@ describe("incumplimientos de tamaño", () => {
     expect(weekOf("2026-11-29")).toBe("2026-11-23");
   });
 });
+
+import { ruleBreaches } from "../src/lib/metrics.js";
+describe("decisión 35: solapadas y devolución del 50 %", () => {
+  const t = (entry, exit, netPnl) => ({ account: "a", entryAt: new Date(entry), exitAt: new Date(exit), qty: 1, netPnl });
+  it("marca la solapada y la entrada tras devolver la mitad del máximo", () => {
+    const ts = [
+      t("2026-11-25T15:00:00Z", "2026-11-25T15:10:00Z", 200), // max 200
+      t("2026-11-25T15:20:00Z", "2026-11-25T15:40:00Z", -120), // net 80 <= 100: dia cerrado
+      t("2026-11-25T15:30:00Z", "2026-11-25T15:45:00Z", 10), // solapada (y antes del cierre)
+      t("2026-11-25T16:00:00Z", "2026-11-25T16:05:00Z", 5), // tras el cierre
+    ];
+    const r = ruleBreaches(ts, { since: "2026-11-25T00:00:00Z", now: new Date("2026-11-25T20:00:00Z") });
+    expect(r.list.map((b) => b.rule)).toEqual(["solapada", "devolucion"]);
+    expect(r.dayClosedToday).toBe(true);
+  });
+  it("no cuenta nada anterior a la decisión", () => {
+    const ts = [t("2026-11-24T16:06:05Z", "2026-11-24T16:12:05Z", -63), t("2026-11-24T16:10:59Z", "2026-11-24T16:12:05Z", 92)];
+    expect(ruleBreaches(ts, { since: "2026-11-25T05:00:00Z", now: new Date("2026-11-24T22:00:00Z") }).list).toHaveLength(0);
+  });
+});
