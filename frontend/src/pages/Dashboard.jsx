@@ -76,7 +76,7 @@ function nextActions(accounts) {
     const end = new Date(a.closedAt ?? a.updatedAt);
     const replaced = accounts.some((b) => b !== a && plan(b) === plan(a) && new Date(b.openedAt) > end);
     if (!replaced && free > 0) {
-      out.push([`Reponer ${shortAcct(a.externalAccountNumber)}: ${plan(a)}, ${money(a.money?.fees ?? 0, false)}`, "warn"]);
+      out.push([`Reponer ${shortAcct(a.externalAccountNumber)}: la fila lista de Próximas cuentas`, "warn"]); // decisión 32
       free--;
     }
   }

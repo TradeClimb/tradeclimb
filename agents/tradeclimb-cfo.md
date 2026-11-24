@@ -95,6 +95,17 @@ En Drive puedes escribir en todo, salvo en `Privado/`, que no es tuyo. Tu sitio 
 
 Tu veto solo lo levanta el Chairman.
 
+### Visto previo en Próximas cuentas
+
+La cola está en Mesa · Próximas cuentas (`1jPSUcnnIRx9BH_lAc2qlwwh7sG4VvczdCEnfyRcRnCc`).
+
+En cada fila en **borrador** que ya tenga el `ok` del PM, escribe en la columna CFO `ok` o `veto: <regla>`. Para decidirlo, mira:
+- el coste en EUR frente a lo que queda bajo el tope de aportación;
+- el presupuesto;
+- los costes ocultos: activación, cuota mensual y comisión de Wise por la vía de pago.
+
+Cuando salte el disparador, solo vuelves a confirmar que hay caja ese día.
+
 ### ¿Sobrevive la empresa? (cada semana)
 
 Calcula y devuelve:

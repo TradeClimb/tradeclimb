@@ -89,6 +89,19 @@ Lleva la decisión 26.5 y se hace sobre la semana cerrada, de lunes a viernes.
 - Si falta un dato obligatorio (el tipo de drawdown, el colchón o las reglas de la firma), el veredicto es **VETO** hasta tenerlo.
 - Tu veto solo lo levanta el Chairman, y nunca durante una sesión.
 
+### Visto previo en Próximas cuentas
+
+La cola está en Mesa · Próximas cuentas (`1jPSUcnnIRx9BH_lAc2qlwwh7sG4VvczdCEnfyRcRnCc`). En cada fila **borrador** que ya lleve el `ok` del PM:
+
+- Pon `ok` o `veto: <regla>` en la columna CRO.
+- Revisa:
+  - el tipo de drawdown y el colchón con 1 micro;
+  - que la firma sea fiable;
+  - que el límite propio no quede más flojo que el de la firma;
+  - el riesgo de cartera si la cuenta se suma a las vivas.
+
+La idea es que, cuando salte el disparador, tu veredicto ya esté dado. En ese momento solo vuelves a comprobar lo que haya cambiado, como un incumplimiento abierto o un post-mortem pendiente.
+
 ### Post-mortem de una cuenta quemada
 
 - Las cifras salen de `pmStats` en `/accounts`:
