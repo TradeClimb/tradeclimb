@@ -15,7 +15,7 @@ Léelo en cada activación. Si algo de aquí choca con la hoja Decisiones, manda
 
 | División | Estado |
 |---|---|
-| Fondeo · mesa Futures (Lucid Flex 25K en Tradovate) | **Activa** |
+| Fondeo · mesa Futures (Tradeify Growth 25K en Tradovate; las Lucid Flex, quemadas) | **Activa** |
 | Fondeo · mesa CFDs | En pausa |
 | Capital externo | En pausa |
 | Capital | En pausa |
@@ -57,7 +57,7 @@ Los mandatos completos están en Drive: Dirección/Mandatos. Los agentes se llam
 | Dato | Dónde |
 |---|---|
 | Cuentas, trades, movimientos de dinero | App TradeClimb (`C:\Desarrollos\TradeClimb`, MongoDB Atlas). API en :4100 |
-| Trades del día | Tradovate. Los recoge Claude cuando el Chairman da el día por cerrado |
+| Trades del día | Tradovate. Los recoge Claude cuando el Chairman da el día por cerrado. Tras importarlos, si hay incumplimientos, solapadas, el día cerrado por devolver el 50 % o el Chairman cuenta tilt, se llama a `tradeclimb-psico` |
 | Decisiones | Drive · Dirección · hoja **Decisiones** (una fila por decisión; no se editan, se sustituyen) |
 | Mandatos, organigrama, cómo trabajamos (HQ), empresa, fase 0 | Drive · Dirección (Docs) |
 | Psicología | Drive · Privado. Solo la leen el Psicólogo, el CEO y el Chairman |
