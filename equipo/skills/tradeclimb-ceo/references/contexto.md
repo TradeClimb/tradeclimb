@@ -56,7 +56,8 @@ Los mandatos completos están en Drive: Dirección/Mandatos. Los agentes se llam
 
 | Dato | Dónde |
 |---|---|
-| Cuentas, trades, movimientos de dinero | App TradeClimb (`C:\Desarrollos\TradeClimb`, MongoDB Atlas). API en :4100 |
+| Cuentas, trades, movimientos de dinero | App TradeClimb (`Documents\TradeClimb\App`, MongoDB Atlas). API en :4100 |
+| Archivos locales (CSVs de Tradovate, research, marca, entregables) | `Documents\TradeClimb` (mapa en su README) |
 | Trades del día | Tradovate. Los recoge Claude cuando el Chairman da el día por cerrado. Tras importarlos, si hay incumplimientos, solapadas, el día cerrado por devolver el 50 % o el Chairman cuenta tilt, se llama a `tradeclimb-psico` |
 | Decisiones | Drive · Dirección · hoja **Decisiones** (una fila por decisión; no se editan, se sustituyen) |
 | Mandatos, organigrama, cómo trabajamos (HQ), empresa, fase 0 | Drive · Dirección (Docs) |
