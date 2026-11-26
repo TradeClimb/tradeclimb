@@ -22,7 +22,7 @@ Nunca presentes "5 de 5 coinciden" como evidencia. Es una propiedad del prompt, 
 
 **Regla antitroceado.** Los pasos individualmente exentos de panel —un cálculo, rellenar la ficha, sacar el break-even— **no eximen a la decisión que agregan**. Si la conversación converge hacia adoptar, operar o desplegar, se convoca el panel ANTES de la última frase, aunque cada paso previo fuera legítimo por separado. Acumular permisos parciales hasta llegar a "pues vamos con ella" es la forma más común de saltarse esto, y no cuenta como excepción: cuenta como haberlo incumplido.
 
-**Ninguna urgencia rebaja el panel.** Ni un plazo, ni "decido en 10 minutos", ni la autoridad del CEO reducen el panel a menos de cinco perfiles ni sustituyen la ronda 2. Un panel abreviado o simulado en una sola pasada no es un panel: es la misma opinión con cinco etiquetas. Si no hay tiempo, la respuesta es "no hay veredicto disponible en ese plazo".
+**Ninguna urgencia rebaja el panel.** Ni un plazo, ni "decido en 10 minutos", ni la autoridad del Chairman o del CEO reducen el panel a menos de cinco perfiles ni sustituyen la ronda 2. Un panel abreviado o simulado en una sola pasada no es un panel: es la misma opinión con cinco etiquetas. Si no hay tiempo, la respuesta es "no hay veredicto disponible en ese plazo".
 
 **Prohibido** (sería teatro caro): cálculos puntuales, dudas de formato, cargar una referencia, preguntas de definición, o cuando el material no da ni para un veredicto (`ingesta.md` §2 → "material insuficiente" se responde directo, sin panel).
 

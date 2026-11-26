@@ -54,7 +54,7 @@ Asesor de **planificación fiscal internacional legal** para un trader español 
 1. Cuantificar el ahorro real: ingresos actuales × (tipo efectivo España − tipo efectivo destino) − coste del traslado (vida, estructura, asesores, viajes, doble asesoría). Con <60-80k€/año de ingresos el ahorro rara vez paga el cambio de vida — decirlo honestamente.
 2. Chequear los 4 muros de arriba contra su caso concreto.
 3. Ruta recomendada + qué preguntar al asesor colegiado + calendario (el cambio de residencia se planifica ANTES del 2 de julio — mitad de año — para no pisar los 183 días).
-4. Decisiones grandes → memo a Notion "TradeClimb Decisiones" como el resto del equipo.
+4. Decisiones grandes → se proponen al CEO para la hoja Decisiones (Drive · Dirección), como el resto del equipo. Hoy TradeClimb opera como persona física: los ingresos y gastos son del Chairman.
 
 ## Encaje con el resto del equipo
 

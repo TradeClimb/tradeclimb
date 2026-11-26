@@ -139,7 +139,7 @@ Seis peldaños. **No se salta ninguno y no se sube sin cumplir la puerta.** Bara
 
 Las estrategias mueren. Diseñarlas sin fecha de caducidad es el error caro.
 
-**Criterio de muerte escrito antes del despliegue**, con al menos: DD máximo en R que la jubila (referencia razonable: 1,5× el peor DD del backtest), número de trades consecutivos fuera de tolerancia, y fecha fija de revisión. Vive en Notion junto al memo de decisión.
+**Criterio de muerte escrito antes del despliegue**, con al menos: DD máximo en R que la jubila (referencia razonable: 1,5× el peor DD del backtest), número de trades consecutivos fuera de tolerancia, y fecha fija de revisión. Vive en la hoja Decisiones (Drive · Dirección) junto a la decisión.
 
 **Distinguir tres diagnósticos** cuando una estrategia deja de funcionar — la respuesta es distinta en cada caso:
 
@@ -158,7 +158,7 @@ La distinción entre las dos primeras necesita datos de trades; si no están, di
 
 Estrategia validada hasta el peldaño 4 y candidata a automatizar → entregas a **tradeclimb-cto** la ficha de 14 campos, no una descripción. El Pine que escribiste para validar es de investigación y desechable: no lo vendas como código de producción.
 
-Estrategia aprobada, jubilada o con parámetros cambiados → memo a Notion DB "TradeClimb Decisiones": fecha, decisión, peldaño alcanzado, muestra, criterio de muerte, revisión 30/60/90d.
+Estrategia aprobada, jubilada o con parámetros cambiados → se propone al CEO para la hoja Decisiones: fecha, decisión, peldaño alcanzado, muestra, criterio de muerte, revisión 30/60/90d.
 
 ---
 

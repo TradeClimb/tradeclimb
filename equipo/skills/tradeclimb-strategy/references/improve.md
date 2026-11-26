@@ -79,6 +79,6 @@ Requisitos para pasar a cuenta real, todos, sin excepción:
 4. Test de aportación marginal pasado si ya hay algo en el playbook.
 5. Ficha de 14 campos completa, sin `[?]`.
 6. Entrada en el playbook con fecha, versión y fecha de revisión.
-7. Memo a Notion DB "TradeClimb Decisiones" con revisión 30/60/90d.
+7. Propuesta al CEO para la hoja Decisiones (Drive · Dirección), con revisión 30/60/90d.
 
 Y la regla de capacidad: **una sola estrategia en validación a la vez.** Una persona. Si hay dos en peldaño 2-4 simultáneamente, ninguna se está validando bien.

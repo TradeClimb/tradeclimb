@@ -77,4 +77,4 @@ NADA FUERA DE ESTA LISTA.
 | Revisión 30/60/90d del memo | ¿Sigue siendo válida la decisión? | strategy + ceo |
 | Cambio de régimen evidente | ¿Filtro, pausa o jubilación? | strategy |
 
-Toda revisión que cambie el estado de una estrategia (activa ↔ pausada ↔ jubilada) o sus parámetros → memo a Notion DB "TradeClimb Decisiones", con la versión de la ficha. **Cambiar parámetros crea una versión nueva; no se edita la vieja.** El historial de versiones es lo que permite ver si se está sobreajustando a lo largo del tiempo.
+Toda revisión que cambie el estado de una estrategia (activa ↔ pausada ↔ jubilada) o sus parámetros → propuesta al CEO para la hoja Decisiones, con la versión de la ficha. **Cambiar parámetros crea una versión nueva; no se edita la vieja.** El historial de versiones es lo que permite ver si se está sobreajustando a lo largo del tiempo.

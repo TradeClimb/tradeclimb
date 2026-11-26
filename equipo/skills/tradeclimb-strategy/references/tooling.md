@@ -9,10 +9,11 @@ Qué hay conectado, qué NO, y cómo usarlo sin producir números falsos.
 | Fuente | Qué da | Qué NO da |
 |---|---|---|
 | **TradingView MCP** | Precio, indicadores, Pine, strategy tester, replay, capturas | Nada del histórico real del usuario |
-| **TraderSync MCP** | Solo tres endpoints: métricas por hora, listado de portfolios, usuarios | **Detalle trade a trade.** Para eso, export CSV pedido al usuario |
-| **Manager.io** | Contabilidad en € | Trades, DD por cuenta, P&L por operación (`shared-canon.md` §2) |
+| **App TradeClimb** (`http://localhost:4100/api`) | Cada trade real (`/trades?account=<id>`: entrada, salida, cantidad, `netPnl`), el estado de cada cuenta (`/accounts`), las reglas por plan (`/plans`) y el dinero (`/movements`). Ver `shared-canon.md` §2 | Precio ni gráficos. Lo que el trader no haya operado |
+| **TraderSync MCP** | Solo tres endpoints: métricas por hora, listado de portfolios, usuarios | **Detalle trade a trade.** Para eso, la app |
+| **`Documents\TradeClimb\Mesa\Datos\Tradovate`** | Los CSV diarios exportados de Tradovate (copia de lo importado) | Nada que no esté ya en la app |
 
-**Consecuencia operativa:** cualquier veredicto que necesite la distribución de trades reales del usuario empieza pidiendo el export. Nunca reconstruyas estadística de trading desde contabilidad ni desde métricas agregadas.
+**Consecuencia operativa:** cualquier veredicto que necesite la distribución de trades reales sale de la app. Si faltan días o la API no responde, dilo en la línea 1. Nunca reconstruyas estadística de trading desde la contabilidad ni desde métricas agregadas.
 
 ---
 

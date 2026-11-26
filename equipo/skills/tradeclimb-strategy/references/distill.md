@@ -151,7 +151,7 @@ Lo que sobrevive a la matriz es una **hipótesis de familia**: el esqueleto inva
 
 Ningún parámetro cruza la frontera sin recalcularse.
 
-**a) Instrumento.** El material público disponible es casi todo NQ/ES; el usuario opera ~90 % XAUUSD. El oro tiene otra estructura de sesión (Londres pesa mucho más que la apertura de cash US), otra distribución de rango y otro comportamiento en noticias. **Se importa el esqueleto; los parámetros y la evidencia se re-derivan desde cero.**
+**a) Instrumento.** El material público disponible es casi todo NQ/ES. Hoy el Chairman opera MNQ en futuros (la mesa de CFDs, casi todo XAUUSD, está en pausa): si la fuente es de otro instrumento o de otra sesión, el ajuste es obligatorio. El oro, cuando vuelva, tiene otra estructura de sesión (Londres pesa mucho más que la apertura de cash US), otra distribución de rango y otro comportamiento en noticias. **Se importa el esqueleto; los parámetros y la evidencia se re-derivan desde cero.**
 
 **b) Vehículo: CFD vs futuros.** El mismo setup en MNQ (comisión fija, spread de 1 tick) y en oro CFD de prop firm (spread variable, y ensanchado justo en la apertura, que es cuando dispara el setup) tiene break-even distinto. Recalcula `c` y el BE neto con `design.md` §4 **antes** de valorar nada: un 1,3R con stop estrecho en oro CFD puede exigir 4 puntos porcentuales más de WR que en futuros.
 
@@ -173,7 +173,7 @@ Una fuente por dossier (o uno de síntesis si son varias). Orden fijo:
 6. **Falsación**: cobertura %, filtros invisibles descubiertos, casos que no encajan.
 7. **Residuo discrecional** con los dos números de §6.
 8. **Evidencia declarada**: tabla de claims con su autopsia. Columna final: verificable / declarado / trivia.
-9. **Traducción** a XAUUSD / ES-NQ.
+9. **Traducción** al instrumento real (hoy MNQ; XAUUSD si se reactiva la mesa de CFDs).
 10. **Qué copio / qué no / qué hay que re-derivar** — tres listas cortas.
 11. **Entrada en la escalera**: siempre peldaño 0 o 1 de `design.md`. **El backtest de otro no cuenta como el tuyo, ni aunque la fuente sea grado A.**
 

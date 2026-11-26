@@ -12,7 +12,7 @@ Objetivo 2: salir a buscar estrategias contrastadas que **no** estén ya en el p
 - **Dirección de la lógica**: si todo lo que tienes es reversión a la media, un edge de continuación diversifica de verdad; otro de reversión no.
 - **Régimen**: ¿qué tienes para volatilidad alta? ¿Y para rango muerto?
 - **Horizonte**: todo intradía de minutos, o hay hueco para swing de 1-3 días.
-- **Instrumento**: casi todo XAUUSD; ¿hay algo que solo funcione en índices?
+- **Instrumento**: hoy MNQ en futuros (XAUUSD en CFDs, en pausa); ¿hay algo que solo funcione en otro instrumento?
 
 El hueco es el criterio de búsqueda. Un candidato que no lo llena se descarta aunque sea excelente — lo dice el test de aportación marginal de `improve.md` §4, y es más barato aplicarlo antes de investigarlo que después.
 
