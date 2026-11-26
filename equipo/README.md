@@ -12,6 +12,21 @@ Aquí está la definición de cada puesto que hace Claude. Esta carpeta es la fu
 | Firms Analyst | Mesa | Portfolio Manager | `agentes/Firms Analyst.md` | Agente | `tradeclimb-analyst` |
 | Psicólogo | Mesa | CEO | `agentes/Psicólogo.md` | Agente | `tradeclimb-psico` |
 
+## Skills de método
+
+Son los manuales que usan los puestos. Se bajaron de claude.ai el 2026-11-26. Desde entonces, la fuente es esta carpeta: si cambian aquí, hay que volver a subirlas a claude.ai.
+
+| Skill | La usa | Carpeta | Nota |
+| --- | --- | --- | --- |
+| CEO | CEO | `skills/tradeclimb-ceo` | |
+| Riesgo | CRO | `skills/tradeclimb-risk` | Desactualizada: habla de Notion y de "CEO = Javier". Mandan la Constitución y el registro |
+| Finanzas | CFO | `skills/tradeclimb-finance` | Desactualizada (igual que la anterior) |
+| Analítica | CRO | `skills/tradeclimb-analytics` | |
+| Fiscal | CFO (deriva) | `skills/tradeclimb-fiscal` | |
+| CTO | CTO (sin agente) | `skills/tradeclimb-cto` | |
+| Estrategia | Estratega operativo | `skills/tradeclimb-strategy` | Incluye scripts de backtest y Pine |
+| Psicología del rendimiento | Psicólogo y CEO | `skills/elite-performance-psychologist` | |
+
 ## Cómo se cargan
 
 - **Agentes:** `Documents\TradeClimb\.claude\agents` apunta a `agentes/`. Solo se cargan en las sesiones abiertas en `Documents\TradeClimb`.

@@ -1,0 +1,128 @@
+//@version=6
+// Motor de investigacion: rango -> sweep -> reclaim -> target fraccional.
+// Gemelo de assets/backtest.py. MISMAS reglas, para poder cruzar resultados.
+// Si los dos motores no coinciden dentro de ~10%, uno tiene un bug: NO sigas.
+//
+// Cubre por parametrizacion: Magic Hour, ORB, Initial Balance, IB25/75, Lunchbox.
+// Pine DESECHABLE. El de produccion lo escribe tradeclimb-cto.
+
+strategy("Range Reclaim — research", overlay=true,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     initial_capital=100000,
+     commission_type=strategy.commission.percent, commission_value=0.0,
+     slippage=0, calc_on_every_tick=false, process_orders_on_close=true)
+
+// ------------------------------------------------------------------ inputs
+gS = "Ventana"
+sesRange = input.session("0930-1030", "Rango",           group=gS)
+sesTrade = input.session("1030-1600", "Ventana operable", group=gS)
+tzExch   = input.string("America/New_York", "Huso",      group=gS,
+     tooltip="Definelo SIEMPRE en hora del exchange. No traduzcas a hora local: el desfase EE.UU./UE cambia dos veces al ano.")
+
+gR = "Reglas"
+tFrac    = input.float(0.5, "Target (fraccion del rango)", minval=0.05, maxval=1.0, step=0.05, group=gR)
+useFixRR = input.bool(true,  "Stop por RR fijo",           group=gR)
+fixRR    = input.float(1.3,  "RR",  minval=0.1, step=0.1,  group=gR)
+padF     = input.float(0.05, "Colchon del stop estructural (frac. rango)", minval=0.0, step=0.01, group=gR)
+entryRT  = input.bool(false, "Entrada en el retest (si no, al cierre del reclaim)", group=gR)
+fadeMode = input.bool(true,  "Fade (reversion). Si no, continuacion", group=gR)
+maxTr    = input.int(1, "Max trades/dia", minval=1, maxval=5, group=gR)
+
+gQ = "Filtro de cuartil (test IB25/75)"
+useQ = input.bool(false, "Filtrar por cuartil de cierre del rango", group=gQ)
+qLo  = input.float(0.0,  "Desde", minval=0, maxval=1, step=0.05, group=gQ)
+qHi  = input.float(0.25, "Hasta", minval=0, maxval=1, step=0.05, group=gQ)
+
+gC = "Costes — OBLIGATORIO"
+costR = input.float(0.10, "Coste ida y vuelta como fraccion del stop", minval=0.0, step=0.01, group=gC,
+     tooltip="Oro CFD ~0.10, futuros micro ~0.04. Con 0 el backtest miente. Se aplica como comision equivalente sobre el riesgo.")
+
+// ------------------------------------------------------------------ sesion
+inRange = not na(time(timeframe.period, sesRange, tzExch))
+inTrade = not na(time(timeframe.period, sesTrade, tzExch))
+rangeStart = inRange and not inRange[1]
+rangeEnd   = not inRange and inRange[1]
+
+var float hi = na, var float lo = na, var float sz = na, var float qCl = na
+var bool  ready = false, var int taken = 0
+var int   swept = 0          // 0 ninguno, 1 alto, -1 bajo
+var float ext = na
+var float pendStop = na, var float pendTgt = na
+
+newDay = ta.change(time("D")) != 0
+if newDay
+    taken := 0
+    ready := false
+    swept := 0
+    hi := na, lo := na, ext := na
+
+if rangeStart
+    hi := high, lo := low
+else if inRange
+    hi := math.max(hi, high), lo := math.min(lo, low)
+
+if rangeEnd
+    sz    := hi - lo
+    qCl   := sz > 0 ? (close[1] - lo) / sz : na
+    ready := sz > 0 and (not useQ or (qCl >= qLo and qCl <= qHi))
+    swept := 0
+
+// ------------------------------------------------------------------ senal
+// Todo se evalua sobre la barra CERRADA: sin repintado.
+canTrade = ready and inTrade and taken < maxTr and strategy.position_size == 0
+
+if canTrade and swept == 0
+    if high > hi
+        swept := 1,  ext := high
+    else if low < lo
+        swept := -1, ext := low
+else if canTrade and swept != 0
+    ext := swept == 1 ? math.max(ext, high) : math.min(ext, low)
+
+reclaimH = canTrade and swept ==  1 and close < hi
+reclaimL = canTrade and swept == -1 and close > lo
+sig      = reclaimH or reclaimL
+
+isShort = fadeMode ? reclaimH : reclaimL
+level   = reclaimH ? hi : lo
+tgt     = reclaimH ? hi - tFrac * sz : lo + tFrac * sz
+
+if sig
+    entryPx = entryRT ? level : close
+    reward  = math.abs(entryPx - tgt)
+    risk    = useFixRR ? reward / fixRR
+                       : math.abs((isShort ? ext + padF * sz : ext - padF * sz) - entryPx)
+    if reward > 0 and risk > 0
+        stp = isShort ? entryPx + risk : entryPx - risk
+        pendStop := stp
+        pendTgt  := tgt
+        taken    += 1
+        swept    := 0
+        // El coste se descuenta moviendo el objetivo: equivalente a costR en unidades de riesgo.
+        adjT = isShort ? tgt + costR * risk : tgt - costR * risk
+        if entryRT
+            if isShort
+                strategy.entry("S", strategy.short, limit=level)
+                strategy.exit("Sx", "S", stop=stp, limit=adjT)
+            else
+                strategy.entry("L", strategy.long, limit=level)
+                strategy.exit("Lx", "L", stop=stp, limit=adjT)
+        else
+            if isShort
+                strategy.entry("S", strategy.short)
+                strategy.exit("Sx", "S", stop=stp, limit=adjT)
+            else
+                strategy.entry("L", strategy.long)
+                strategy.exit("Lx", "L", stop=stp, limit=adjT)
+
+// Cierre por hora de corte: nada se queda abierto fuera de la ventana.
+if strategy.position_size != 0 and not inTrade
+    strategy.close_all("cutoff")
+if not inTrade
+    strategy.cancel_all()
+
+// ------------------------------------------------------------------ visual
+plot(ready ? hi : na,  "Rango H",  color.new(color.gray, 0),  style=plot.style_linebr)
+plot(ready ? lo : na,  "Rango L",  color.new(color.gray, 0),  style=plot.style_linebr)
+plot(ready ? lo + tFrac * sz : na, "Target", color.new(color.teal, 0), style=plot.style_linebr)
+bgcolor(inRange ? color.new(color.blue, 92) : na)
