@@ -30,7 +30,7 @@ Anuncia la función: `[riesgo]` o `[cartera]`.
 
 `references/shared-canon.md` es la fuente única de límites (por defecto: riesgo por trade del 0,25-0,5 %, concentraciones, EV y fórmula de tamaño), de los endpoints de la app y de las reglas estadísticas. **Cárgalo SIEMPRE.** Es una copia sincronizada con tradeclimb-finance, tradeclimb-analytics y tradeclimb-strategy: si actualizas una, avisa de actualizar las cuatro.
 
-**Los límites de la hoja Decisiones mandan sobre los valores por defecto.** Hoy son 1 micro por entrada, DLL propio de 300 $, una cuenta a la vez, sin solapadas y día cerrado al devolver el 50 %.
+**Los límites de la hoja Decisiones mandan sobre los valores por defecto.** Los vigentes están en `references/tradeclimb-context.md`.
 
 ## Antes de opinar sobre tamaño o cuentas
 

@@ -1,0 +1,45 @@
+{
+  "_nota": "Herramientas neutras que declara cada agente (campo herramientas) y su traducción por arnés. La usa scripts/sync-equipo.mjs.",
+  "leer": {
+    "claude-code": ["Read", "Grep", "Glob"],
+    "antigravity": ["read_file"]
+  },
+  "shell": {
+    "claude-code": ["Bash"],
+    "antigravity": ["run_command"]
+  },
+  "web": {
+    "claude-code": ["WebFetch", "WebSearch"],
+    "antigravity": ["search_web"]
+  },
+  "skills": {
+    "claude-code": ["Skill"],
+    "antigravity": []
+  },
+  "drive": {
+    "claude-code": [
+      "mcp__gdrive-tradeclimb__get_doc_as_markdown",
+      "mcp__gdrive-tradeclimb__read_sheet_values",
+      "mcp__gdrive-tradeclimb__modify_sheet_values",
+      "mcp__gdrive-tradeclimb__search_drive_files",
+      "mcp__gdrive-tradeclimb__list_drive_items",
+      "mcp__gdrive-tradeclimb__import_to_google_doc",
+      "mcp__gdrive-tradeclimb__find_and_replace_doc",
+      "mcp__gdrive-tradeclimb__modify_doc_text",
+      "mcp__gdrive-tradeclimb__update_drive_file",
+      "mcp__gdrive-tradeclimb__create_drive_folder"
+    ],
+    "antigravity": []
+  },
+  "gmail": {
+    "claude-code": [
+      "mcp__gdrive-tradeclimb__search_gmail_messages",
+      "mcp__gdrive-tradeclimb__get_gmail_message_content"
+    ],
+    "antigravity": []
+  },
+  "_base": {
+    "claude-code": [],
+    "antigravity": ["manage_task"]
+  }
+}

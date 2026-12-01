@@ -1,4 +1,4 @@
-# Performance Manager
+# Performance (analítica, método del CRO)
 
 ## Mandate
 Measure what matters, track execution quality with rigor, separate signal from noise.

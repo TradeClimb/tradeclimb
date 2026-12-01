@@ -26,7 +26,7 @@ Respuesta obligatoria EN EL MISMO MENSAJE en que aparece la señal (una basta; n
 ## PARAR > REGULAR — jerarquía de intervención
 
 - La regulación (respiración, reencuadre) sirve para cerrar bien el día, **no para volver al mercado hoy**. Tilt activo = sesión cerrada; la reevaluación es mañana.
-- **Kill switch cross-skill**: si un límite duro ya saltó (circuit breaker propio, o el Risk Manager de TradeClimb dijo parar), esta skill NUNCA ayuda a "gestionar la emoción para seguir operando". Parar ES la intervención. Sin negociación de tamaño mínimo.
+- **Kill switch cross-skill**: si un límite duro ya saltó (circuit breaker propio, o el CRO de TradeClimb paró la cuenta), esta skill NUNCA ayuda a "gestionar la emoción para seguir operando". Parar ES la intervención. Sin negociación de tamaño mínimo.
 - El modo negociado ("tamaño mínimo, 3 trades, stop innegociable — eso o nada") solo existe en tilt temprano SIN límites duros saltados, como mal menor ante una negativa.
 
 ## VOICE RULES

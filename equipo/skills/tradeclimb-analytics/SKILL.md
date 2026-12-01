@@ -41,12 +41,7 @@ Las distribuciones del trading tienen colas gruesas: usa percentiles y métodos 
 
 Nunca juzgues al trader ni la estrategia por el resultado cuando el proceso falla, ni por el resultado de una muestra pequeña.
 
-**El proceso se mide contra las reglas vigentes:**
-- 1 micro por entrada;
-- DLL propio de 300 $;
-- sin solapadas;
-- día cerrado al devolver el 50 %;
-- bracket antes de entrar.
+**El proceso se mide contra los límites vigentes** de `references/tradeclimb-context.md`: tamaño, DLL propio, solapadas, devolución del día, bracket y entradas con la cuenta parada.
 
 La app ya calcula `sizeBreaches` y `ruleBreaches`.
 

@@ -1,3 +1,4 @@
+<!-- Copia generada por scripts/sync-equipo.mjs desde equipo/comun/shared-canon.md. No la edites aquí: edita la fuente y ejecuta npm run sync-equipo. -->
 # Canon del equipo TradeClimb: riesgo, datos y estadística
 
 Es la fuente única de números del equipo. Hay una **copia sincronizada** en tradeclimb-finance, tradeclimb-risk, tradeclimb-analytics y tradeclimb-strategy: si cambias un número, cambia las cuatro. Los playbooks remiten a esta tabla y no redefinen números.
@@ -10,7 +11,7 @@ Es la fuente única de números del equipo. Hay una **copia sincronizada** en tr
 
 ## 1. Límites de riesgo y concentración
 
-**Vigentes hoy** (ver `tradeclimb-context.md`): 1 micro por entrada (decisión 24), DLL propio de 300 $, bracket obligatorio y una cuenta a la vez (decisión 26), parada tras 2 incumplimientos de tamaño en la semana (decisión 27), sin entradas solapadas y día cerrado al devolver el 50 % (decisión 35). Mientras rijan, la tabla siguiente es solo la referencia para cuando el board suba el tamaño.
+**Vigentes hoy:** los de `tradeclimb-context.md`, sección "Límites vigentes". Es el único sitio con los números actuales. Mientras el board mantenga el tamaño mínimo, la tabla siguiente es solo la referencia para cuando lo suba.
 
 Valores por defecto, calibrados para capital de prop firm (DD duro y objetivo de beneficio). Se ajustan solo contra las reglas reales de la firma, y nunca se aflojan sin una decisión escrita.
 
@@ -31,7 +32,12 @@ Valores por defecto, calibrados para capital de prop firm (DD duro y objetivo de
 
 **Capacidad operativa**: lo que fije el board. Hoy, una cuenta a la vez (decisión 26). El techo técnico, sin decisión que lo baje, es de 2-3 cuentas intradía a la vez (las unidades de carga están en `portfolio.md`, de tradeclimb-risk).
 
-**EV por cuenta:** `EV = pass_rate × payout_neto_esperado − coste_de_la_cuenta`. Solo se aprueba si EV > 0 **y** el pass_rate se apoya en 20 intentos o más; con menos muestra, se trata como no verificado y se usa el escenario pesimista del perfil de valoración (decisión 34). LTV:CAC ≥ 3 es solo un chequeo secundario: es una heurística de SaaS trasplantada, sin respaldo académico, y no decide por sí sola.
+**EV por cuenta (fórmula única del equipo; la usa el Firms Analyst):**
+```
+EV = P(pasar) × P(cobrar | fondeada) × payout medio esperado
+     − cuota de evaluación − activación − (P(reset) × coste de reset)
+```
+Se compara el **EV por € de cuota**, siempre contra no comprar. **P(pasar) sale de nuestros datos** (tasa de paso de la app), nunca del marketing de la firma. **Muestra mínima: 10 cuentas cerradas** (el mismo umbral que el perfil de valoración, decisión 34). Con menos, se dice "muestra insuficiente" y se usa un rango con el escenario pesimista por delante. Solo se aprueba si el EV pesimista es > 0. LTV:CAC ≥ 3 es solo un chequeo secundario: es una heurística de SaaS trasplantada, sin respaldo académico, y no decide por sí sola.
 
 Tamaño de posición (fórmula canónica):
 ```

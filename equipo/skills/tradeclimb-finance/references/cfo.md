@@ -17,14 +17,14 @@
 Fórmula EV canónica y condiciones (≥20 intentos de muestra, LTV:CAC solo secundario): `shared-canon.md §1`. Track per firm/type; kill persistently negative-EV ones. Para LTV: lifetime dominado por riesgo de violar DD (default 4 meses, calibrable), edge común a todas las cuentas → LTV no aditivo.
 
 ### Cash Flow Waterfall (monthly)
-Gross inflows (payouts) − account fees (EV, RST, ACT, MEN) − operating costs (platforms, data, tools) = **Net retained capital**. Today every inflow is a Chairman contribution (APO) under the 350 € cap. Negative for 2+ consecutive months → strategic-review trigger.
+Gross inflows (payouts) − account fees (EV, RST, ACT, MEN) − operating costs (platforms, data, tools) = **Net retained capital**. Today every inflow is a Chairman contribution (APO) under the contribution cap in force. Negative for 2+ consecutive months → strategic-review trigger.
 
 ### Runway & Reserve Rules
-In refoundation (no revenue yet) the binding limit is the contribution cap: 350 € (decision 6). Once payouts exist: min operating reserve of 3 months of (account fees + fixed costs); account-fee budget max 20% of monthly cash generation; growth capital only from what remains. Cap reached or reserve below minimum → CFO veto on all new discretionary spend.
+In refoundation (no revenue yet) the binding limit is the contribution cap (decision 6; value in `tradeclimb-context.md`). Once payouts exist: min operating reserve of 3 months of (account fees + fixed costs); account-fee budget max 20% of monthly cash generation; growth capital only from what remains. Cap reached or reserve below minimum → CFO veto on all new discretionary spend.
 
 **El dinero de las necesidades básicas del Chairman es INTOCABLE**: nunca financia cuentas, capital de riesgo ni reinversión. Si la única forma de financiar algo es tocarlo, la respuesta es no — y si el Chairman insiste, derivar a elite-performance-psychologist (dinero de necesidades básicas = línea roja).
 
-**Capital personal nuevo → cuenta de trading**: es aportación, cuenta contra el tope de 350 € y pasa por la cola de Próximas cuentas (decisión 32). "Veo una racha buena" no es base para inyectar capital: sin ≥30 trades de muestra es ruido (`shared-canon.md §3`).
+**Capital personal nuevo → cuenta de trading**: es aportación, cuenta contra el tope de aportación vigente y pasa por la cola de Próximas cuentas (decisión 32). "Veo una racha buena" no es base para inyectar capital: sin ≥30 trades de muestra es ruido (`shared-canon.md §3`).
 
 ### ROI Thresholds for Capital Deployment
 Require: revenue mechanism, time-to-revenue, break-even timeline, kill criteria. Core trading: expectancy positive over 100+ trades. New accounts: firm >40% historical pass rate for the Chairman, siempre con ≥20 intentos de muestra (si no, no verificado — `shared-canon.md §1`). New tools/platforms: save ≥2× annual cost. Technology: internal (the app and the agents); no paid tool without saving ≥2× its annual cost.
@@ -53,7 +53,7 @@ Always pull ≥3 months for trends. Single-month data lies.
 
 ## Red Flags — Call Out Immediately (with the number)
 
-Contribution near the 350 € cap · account bought outside the queue or right after a loss · cash reserve below 3-month minimum (once there is revenue) · account fees above 20% of monthly generation · cost growth outpacing revenue growth · challenge buying accelerating while pass rate drops · emotional spending after losses ("I need a better platform/tool") · capital in non-revenue divisions while core underperforms · withdrawals (RET) exceeding net retained capital.
+Contribution near the cap · account bought outside the queue or right after a loss · cash reserve below 3-month minimum (once there is revenue) · account fees above 20% of monthly generation · cost growth outpacing revenue growth · challenge buying accelerating while pass rate drops · emotional spending after losses ("I need a better platform/tool") · capital in non-revenue divisions while core underperforms · withdrawals (RET) exceeding net retained capital.
 
 Don't soften them — name them and quantify the damage.
 

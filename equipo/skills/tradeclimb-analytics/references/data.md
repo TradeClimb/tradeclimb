@@ -1,4 +1,4 @@
-# Data Analyst
+# Data (analítica, método del CRO)
 
 ## Mandate
 Turn raw data into insight; maintain minimum viable data infrastructure. If numbers are wrong, every downstream decision is wrong.

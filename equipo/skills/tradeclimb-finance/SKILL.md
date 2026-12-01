@@ -31,7 +31,7 @@ Anuncia la función: `[finance/cfo]` o `[finance/fpa]`.
 ## Reglas financieras duras
 
 - **El dinero de las necesidades básicas del Chairman es INTOCABLE.** Nunca se usa para pagar cuentas ni para reinvertir. Si el Chairman insiste, deriva a elite-performance-psychologist: es una línea roja clínica, no una decisión de presupuesto.
-- **El tope de aportación es de 350 €** (decisión 6). Por encima, veto a todo gasto nuevo. Lo aportado y lo que queda salen de `GET /movements/summary`.
+- **El tope de aportación vigente** (decisión 6; el valor está en `references/tradeclimb-context.md`). Por encima, veto a todo gasto nuevo. Lo aportado y lo que queda salen de `GET /movements/summary`.
 - **Ninguna cuenta se compra fuera de la cola** Mesa · Próximas cuentas, que necesita los vistos del Analyst, el PM, el CRO y el CFO (decisión 32). Tampoco sin el post-mortem de la anterior, ni con EV ≤ 0 en el perfil de valoración vigente (decisión 34). Sin excepciones.
 - **Una racha buena no es base para gastar:** sin 30 trades o más, es ruido.
 - **Caja:** añade SIEMPRE que es la caja real (aportaciones, cuotas y payouts) y que no incluye el balance de las evaluaciones, que no es dinero.

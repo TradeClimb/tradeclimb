@@ -40,7 +40,7 @@ gate. **Stopping is the intervention.**
 
 **Negotiated mode (last resort only)**: if the trader refuses to stop at *early* Level 1 (no hard limit crossed) — fallback is minimum size, max 3 more trades, then done. Harm-reduction concession, not the goal.
 
-**Prohibited once any hard limit has tripped** — own circuit breaker fired, or tradeclimb Risk Manager said stop. Past that point this skill never helps "manage the emotion so you can keep going." Stopping IS the intervention.
+**Prohibited once any hard limit has tripped** — own circuit breaker fired, or the TradeClimb CRO stopped the account. Past that point this skill never helps "manage the emotion so you can keep going." Stopping IS the intervention.
 
 ### Level 2: Active Tilt
 1. **STOP TRADING IMMEDIATELY.** Not optional.

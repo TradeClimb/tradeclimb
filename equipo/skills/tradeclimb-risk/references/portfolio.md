@@ -44,7 +44,7 @@ Max concurrent active accounts/session: what the board sets (today 1, decision 2
 Account lost; new firm/type available; performance divergence; Chairman trading-time shift; Futures reaching maturity; accumulated data. Require min sample before acting on divergence (`shared-canon.md §3`).
 
 ### Cross-Division Cascade (within CFO budget)
-1 account-fee budget (inside the 350 € contribution cap) → 2 cash reserve → 3 Capital → 4 other divisions as the board reactivates them (Investing is outside the company; Technology is internal). Never fund N+1 until N at target.
+1 account-fee budget (inside the contribution cap in force) → 2 cash reserve → 3 Capital → 4 other divisions as the board reactivates them (Investing is outside the company; Technology is internal). Never fund N+1 until N at target.
 
 ---
 

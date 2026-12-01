@@ -1,3 +1,4 @@
+<!-- Copia generada por scripts/sync-equipo.mjs desde equipo/comun/tradeclimb-context.md. No la edites aquí: edita la fuente y ejecuta npm run sync-equipo. -->
 # TradeClimb: contexto común
 
 Léelo en cada activación. Es una copia sincronizada en tradeclimb-risk, tradeclimb-finance, tradeclimb-analytics y tradeclimb-strategy. Si algo de aquí choca con la **Constitución** o con la hoja **Decisiones**, mandan ellas.
@@ -5,7 +6,7 @@ Léelo en cada activación. Es una copia sincronizada en tradeclimb-risk, tradec
 ## Quién es quién
 
 - **Chairman: Javier.** Fundador y head trader, el único que opera. Es la autoridad final y quien aprueba el plan. Cuando un texto antiguo diga "el CEO" refiriéndose a quien opera o decide en última instancia, léelo como "el Chairman".
-- **CEO:** la sesión principal de Claude (skill `tradeclimb-ceo`). Lleva el día a día dentro del plan del Chairman, coordina los puestos y escribe el registro de decisiones.
+- **CEO:** la sesión principal del arnés, sea Claude Code o Antigravity (skill `tradeclimb-ceo`). Lleva el día a día dentro del plan del Chairman, coordina los puestos y escribe el registro de decisiones.
 - **Puestos:**
 
 | Puesto | Qué hace | Método | Agente |
@@ -54,6 +55,7 @@ Mandan sobre cualquier valor por defecto de `shared-canon.md`.
 | Fichas de firma, cola de Próximas cuentas, perfil de valoración | Drive · Mesa |
 | Psicología | Drive · Privado. Solo la leen el Psicólogo, el CEO y el Chairman |
 | Archivos locales y código | `Documents\TradeClimb` (`App` es el repo) |
+| Agentes y skills | `App/equipo`: un archivo por puesto en `agentes/`, las skills en `skills/` y lo común en `comun/`. `npm run sync-equipo` genera las versiones de cada arnés |
 
 Drive se lee con el conector `gdrive-tradeclimb` (cuenta javier.tradeclimb). Nunca con la cuenta personal del Chairman.
 
