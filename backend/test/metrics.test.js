@@ -223,6 +223,26 @@ describe("incumplimientos de tamaño", () => {
     expect(sizeBreaches(trades, { now: new Date("2026-12-01T15:00:00Z") }).week).toBe(0);
     expect(weekOf("2026-11-29")).toBe("2026-11-23");
   });
+  it("la parada (decisión 27) dura hasta la revisión del CRO, no hasta el lunes", () => {
+    const two = [...trades, t("2026-11-25T15:41:13Z", "2026-11-25T15:43:51Z", 2)];
+    const monday = new Date("2026-11-30T15:00:00Z");
+    expect(sizeBreaches(two, { now: monday, stopAfter: 2 })).toMatchObject({ week: 0, stopped: true });
+    expect(sizeBreaches(two, { now: monday, stopAfter: 2, since: "2026-11-28T18:00:00Z" }).stopped).toBe(false);
+    expect(sizeBreaches(trades, { now: monday, stopAfter: 2 }).stopped).toBe(false);
+  });
+  it("cuenta los días operados con la cuenta parada (decisión 38)", () => {
+    const two = [
+      ...trades,
+      t("2026-11-25T15:41:13Z", "2026-11-25T15:43:51Z", 2), // se para aquí
+      t("2026-11-25T16:00:00Z", "2026-11-25T16:05:00Z"), // mismo día: no aplaza
+      t("2026-11-26T15:00:00Z", "2026-11-26T15:05:00Z"),
+      t("2026-11-26T16:00:00Z", "2026-11-26T16:05:00Z"),
+      t("2026-11-30T15:00:00Z", "2026-11-30T15:05:00Z"),
+    ];
+    const r = sizeBreaches(two, { now: new Date("2026-11-30T20:00:00Z"), stopAfter: 2 });
+    expect(r.stoppedAt).toEqual(new Date("2026-11-25T15:41:13Z"));
+    expect(r.stoppedDays).toBe(2);
+  });
 });
 
 import { ruleBreaches } from "../src/lib/metrics.js";

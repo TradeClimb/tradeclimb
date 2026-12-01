@@ -40,6 +40,8 @@ const accountSchema = new mongoose.Schema(
      */
     /** Ultima revision del CRO: los incumplimientos anteriores ya no paran la cuenta (decision 27). */
     croReviewAt: Date,
+    /** Captura de Tradovate con DLL propio y tope por trade activos, verificada por el Chairman (decision 37). Sin ella, la cuenta esta parada. */
+    locksVerifiedAt: Date,
     postMortem: {
       at: Date,
       cause: String,

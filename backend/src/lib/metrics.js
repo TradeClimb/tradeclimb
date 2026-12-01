@@ -435,9 +435,11 @@ export function weekOf(day) {
 /**
  * Incumplimientos de tamaño (decisiones 24 y 27): entradas de mas de `riskMicros`.
  * Las solapadas (otra entrada viva) se marcan, pero no cuentan: la regla es por trade.
- * Cuenta solo las posteriores a `since` (la ultima revision del CRO) y las de la semana de `now`.
+ * `week`: las de la semana de `now` posteriores a `since` (la ultima revision del CRO).
+ * `stopped`: alguna semana posterior a `since` llego a `stopAfter`. La parada dura hasta la
+ * siguiente revision del CRO (decision 27), no hasta el lunes.
  */
-export function sizeBreaches(trades, { riskMicros = 1, since = null, now = new Date(), tz = TRADING_TZ } = {}) {
+export function sizeBreaches(trades, { riskMicros = 1, since = null, stopAfter = Infinity, now = new Date(), tz = TRADING_TZ } = {}) {
   const list = [];
   let lastExit = null;
   for (const e of entriesOf(trades)) {
@@ -445,9 +447,20 @@ export function sizeBreaches(trades, { riskMicros = 1, since = null, now = new D
     if (e.qty > riskMicros) list.push({ at: e.entryAt, qty: e.qty, overlap: !!overlap, net: e.net });
     if (!lastExit || e.exitAt > lastExit) lastExit = e.exitAt;
   }
-  const week = weekOf(dayKey(now, tz));
-  const live = list.filter((b) => (!since || b.at > new Date(since)) && weekOf(dayKey(b.at, tz)) === week);
-  return { week: live.length, list };
+  const after = list.filter((b) => !since || b.at > new Date(since));
+  const byWeek = {};
+  let stoppedAt = null;
+  for (const b of after) {
+    const w = weekOf(dayKey(b.at, tz));
+    byWeek[w] = (byWeek[w] ?? 0) + 1;
+    if (!stoppedAt && byWeek[w] >= stopAfter) stoppedAt = b.at;
+  }
+  const week = byWeek[weekOf(dayKey(now, tz))] ?? 0;
+  // Decision 38: cada dia operado con la cuenta parada aplaza una semana la revision.
+  const stoppedDays = stoppedAt
+    ? new Set(entriesOf(trades).filter((e) => e.entryAt > stoppedAt && dayKey(e.entryAt, tz) !== dayKey(stoppedAt, tz)).map((e) => dayKey(e.entryAt, tz))).size
+    : 0;
+  return { week, stopped: !!stoppedAt, stoppedAt, stoppedDays, list };
 }
 
 /**

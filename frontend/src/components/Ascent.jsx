@@ -86,7 +86,11 @@ function Num({ label, value, toneClass = "" }) {
 
 /** Estado vivo de una cuenta abierta: que toca hacer con ella hoy. */
 export function liveStatus(s) {
-  if (s.stoppedByCro) return ["Parada: revisión del CRO", "neg"]; // decisión 27
+  if (s.stoppedByCro) {
+    const n = s.daysTradedWhileStopped; // decisión 38: cada día operado parada aplaza una semana
+    return [n ? `Parada: revisión del CRO, +${n} sem. por operarla parada` : "Parada: revisión del CRO", "neg"]; // decisión 27
+  }
+  if (s.locksPending) return ["Parada: falta captura de bloqueos", "neg"]; // decisión 37
   if (s.toTarget === 0) return ["Objetivo alcanzado", "pos"];
   const room = roomToday(s);
   if (s.dllHit || room === 0) return ["Parada hoy", "neg"];

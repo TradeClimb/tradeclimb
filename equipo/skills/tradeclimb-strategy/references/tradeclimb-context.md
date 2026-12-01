@@ -34,7 +34,10 @@ Mandan sobre cualquier valor por defecto de `shared-canon.md`.
 
 - **1 micro por entrada** en todas las cuentas hasta tener muestra (decisión 24). El riesgo se mide en micros.
 - **DLL propio de 300 $** por cuenta, **bracket stop obligatorio** y **una cuenta a la vez** hasta llevar 2 semanas sin incumplimientos de tamaño (decisión 26).
-- **2 incumplimientos de tamaño en una semana** paran la cuenta hasta la revisión del CRO (decisión 27). El CRO revisa los incumplimientos cada semana.
+- **2 incumplimientos de tamaño en una semana** paran la cuenta hasta la revisión del CRO (decisión 27), que la registra en la app (`croReviewAt`). El CRO revisa los incumplimientos cada semana.
+- **Ninguna cuenta se opera sin una captura de Tradovate** con el DLL propio y el tope por trade activos, archivada en Control y verificada por el Chairman fuera de sesión. En la app queda en `locksVerifiedAt`; sin ella, la cuenta está parada (decisión 37).
+- **Operar una cuenta parada es un incumplimiento grave:** cada día operado parada aplaza una semana la revisión y el veto a compras. La app lo cuenta en `state.daysTradedWhileStopped` (decisión 38).
+- **El stop de cada entrada** se importará de las órdenes de Tradovate (decisión 39). Hasta entonces, el cumplimiento del bracket es desconocido.
 - **Desde el 2026-11-25:** no se abren entradas con otra viva, y el día se cierra cuando devuelve el 50 % de su máximo (decisión 35).
 - **Ninguna cuenta se compra fuera de la cola** Mesa · Próximas cuentas, que necesita los vistos del Analyst, el PM, el CRO y el CFO (decisión 32). Ninguna se repone sin el post-mortem de la anterior.
 - **Valoración de planes:** la hace el perfil de valoración vigente (decisión 34). Hoy es "Resurrección": coste 35 %, EV por € pesimista 30 %, encaje 20 % y tiempo hasta el payout 15 %.

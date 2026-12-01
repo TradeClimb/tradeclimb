@@ -28,12 +28,14 @@ router.get("/", async (req, res) => {
   const out = accounts.map((a) => {
       const rules = rulesFor(a.plan, a);
       const ts = tradesByAccount[String(a._id)] ?? [];
-      const breaches = sizeBreaches(ts, { riskMicros: a.riskMicros ?? 1, since: a.croReviewAt });
+      const breaches = sizeBreaches(ts, { riskMicros: a.riskMicros ?? 1, since: a.croReviewAt, stopAfter: STOP_AFTER_SIZE_BREACHES });
       const leg = currentLeg(a, ts); // el estado y el recorrido se miden desde el numero vigente
       const state = {
         ...accountState({ initialBalance: leg.initialBalance, trades: leg.trades, rules }),
         sizeBreachesWeek: breaches.week,
-        stoppedByCro: a.status === "active" && breaches.week >= STOP_AFTER_SIZE_BREACHES,
+        stoppedByCro: a.status === "active" && breaches.stopped,
+        daysTradedWhileStopped: breaches.stoppedDays, // decision 38: cada uno aplaza una semana
+        locksPending: a.status === "active" && !a.locksVerifiedAt, // decision 37
       };
       const open = ruleBreaches(ts, OPEN_RULES);
       state.ruleBreachesWeek = open.week;
